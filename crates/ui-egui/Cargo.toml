@@ -104,7 +104,7 @@ egui_kittest = { workspace = true, features = ["eframe", "wgpu"] }
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 # Glyph-coverage test of the interface fonts; the same skrifa papel-fonts already uses.
-skrifa = "0.50"
+skrifa = "0.44"
 proptest = { workspace = true }
 
 [target.'cfg(target_os = "macos")'.dev-dependencies]
