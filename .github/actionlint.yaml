@@ -1,4 +1,5 @@
-# actionlint: runner labels that existed in an earlier organisation but not on GitHub-hosted runners.
+# Runner labels that the pinned actionlint version does not recognize.
 self-hosted-runner:
   labels:
     - macos-release
+    - ubuntu-26.04
