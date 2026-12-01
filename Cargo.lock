@@ -1312,9 +1312,9 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "curve25519-dalek"
-version = "5.0.0"
+version = "5.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5eed333089e2e1c1ac8c6c0398e5e2497b4c9926ca6d0365ed1e099afa5bc23"
+checksum = "94c1aa5a9b7626ed65ac0cf5ea9d4f1547af89017fbac20bd4de40022fff516f"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
@@ -1838,7 +1838,7 @@ dependencies = [
  "emath",
  "epaint_default_fonts",
  "font-types 0.12.7",
- "harfrust 0.12.0",
+ "harfrust",
  "log",
  "nohash-hasher",
  "parking_lot",
@@ -2519,19 +2519,6 @@ dependencies = [
  "bytemuck",
  "read-fonts 0.41.0",
  "smallvec",
-]
-
-[[package]]
-name = "harfrust"
-version = "0.16.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d29463af2039b1bd7ccf60cb9f11fafbfe14b18ab6fb1790dab57aba456e155f"
-dependencies = [
- "bitflags 2.13.2",
- "bytemuck",
- "read-fonts 0.47.0",
- "smallvec",
- "yoke",
 ]
 
 [[package]]
@@ -4470,7 +4457,7 @@ dependencies = [
 name = "papel-fonts"
 version = "0.2.3"
 dependencies = [
- "harfrust 0.16.2",
+ "harfrust",
  "papel-cos",
  "skrifa 0.50.0",
  "unicode-bidi",
