@@ -152,22 +152,22 @@ lopdf = { path = "vendor/lopdf" }
 vello_common = { path = "vendor/vello_common" }
 vello_cpu = { path = "vendor/vello_cpu" }
 # The egui and winit crates below are pinned to immutable getnodalia/foundation revisions (egui
-# 725a39fca940f77149ffbb9c58eef405a16997bc, winit a517b3846ee8457d84ee4975110bfda6797c44dc).
+# d737b0f96bbaea5f88a5ea870a88531686de1a2b, winit a517b3846ee8457d84ee4975110bfda6797c44dc).
 # Only the retained `vendor/winit` and `vendor/egui-wgpu` copies are provenance for the app's
 # earlier patches and their source guards, not path patches; the other `vendor/` entries above
 # remain real path patches. See vendor/README.md and the migration plan.
-ecolor = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
-emath = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
-epaint = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
-epaint_default_fonts = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
-egui = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
-egui-winit = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
-egui-wgpu = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
-egui_glow = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
-egui_extras = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
-egui_kittest = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
-egui_system_font_provider = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
-eframe = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
-egui_demo_lib = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
-egui_inspection = { git = "https://github.com/getnodalia/foundation", rev = "725a39fca940f77149ffbb9c58eef405a16997bc" }
+ecolor = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+emath = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+epaint = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+epaint_default_fonts = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+egui = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+egui-winit = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+egui-wgpu = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+egui_glow = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+egui_extras = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+egui_kittest = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+egui_system_font_provider = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+eframe = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+egui_demo_lib = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+egui_inspection = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
 winit = { git = "https://github.com/getnodalia/foundation", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
