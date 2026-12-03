@@ -8,7 +8,7 @@ param(
   [Parameter(Mandatory)] [string] $Path,
   # 1 when package.ps1 staged nodalia-fonts OFL notices, 0 when the binaries embed no nodalia-fonts.
   # -1 (the default) skips the check when the MSI is inspected by hand.
-  [int] $CraftFontLicences = -1,
+  [int] $NodaliaFontLicences = -1,
   [string] $ExpectedFontNoticesDirectory
 )
 $ErrorActionPreference = 'Stop'
@@ -58,16 +58,16 @@ try {
     if ($name -like '*OFL-*') { $fontNotices += $name }
   }
 } finally { [void] $fileView.Close() }
-if ($CraftFontLicences -eq 1 -and $fontNotices.Count -eq 0) {
+if ($NodaliaFontLicences -eq 1 -and $fontNotices.Count -eq 0) {
   throw 'the MSI carries no craft-font OFL notices'
 }
-if ($CraftFontLicences -eq 0 -and $fontNotices.Count -gt 0) {
+if ($NodaliaFontLicences -eq 0 -and $fontNotices.Count -gt 0) {
   throw "the MSI carries craft-font notices that packaging did not stage: $($fontNotices -join ', ')"
 }
 if ($ExpectedFontNoticesDirectory) {
   . (Join-Path $PSScriptRoot 'font-notices.ps1')
   $expected = @(Get-ChildItem -LiteralPath $ExpectedFontNoticesDirectory -File -Filter 'OFL-*.txt' | ForEach-Object { $_.Name })
-  Assert-CraftFontNoticeNames $expected $fontNotices
+  Assert-NodaliaFontNoticeNames $expected $fontNotices
 }
 $status = Read-Row 'SELECT `Text` FROM `Control` WHERE `Dialog_` = ''InstallProgress'' AND `Control` = ''Status''' 1
 Assert-Equal $status[0] 'Please wait while setup completes.' 'Persistent progress message'
@@ -158,7 +158,7 @@ function Assert-MenuSearch([string] $Found, [string] $Key, [string] $Release, [s
     try {
       [void]$loaders.Execute()
       while ($row = $loaders.Fetch()) {
-        if ($row.StringData(1) -match ('^CraftLoadOption[0-9]+' + $context[0] + '$')) { $cache = $row.StringData(2).Trim('[]') }
+        if ($row.StringData(1) -match ('^NodaliaLoadOption[0-9]+' + $context[0] + '$')) { $cache = $row.StringData(2).Trim('[]') }
       }
     } finally { [void]$loaders.Close() }
     if (-not $cache) { throw "$What has no context-specific loader." }

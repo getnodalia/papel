@@ -182,7 +182,7 @@ neither the MSI nor the portable zip needs the Visual C++ redistributable.
   settings, logs, crash recovery and new digital IDs in `PapelData\` next to the exe instead of
   `%APPDATA%` and `%LOCALAPPDATA%` (`crates/ui-egui/src/platform/portable.rs`). The MSI carries the same
   OFL notices; `-SkipBuild` requires `NODALIA_FONTS_DIR` so they can be staged, or
-  `-BuiltWithoutCraftFonts` for binaries built without that input, and `test-msi.ps1` checks that
+  `-BuiltWithoutNodaliaFonts` for binaries built without that input, and `test-msi.ps1` checks that
   the compiled MSI has OFL notice rows when expected (and none for a no-font build).
   Before either package is created, `font-notices.ps1` validates every declared OFL notice in
   `fonts/manifest.txt` and the native `fonts/simplified-chinese-manifest.txt` when present

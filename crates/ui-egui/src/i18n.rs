@@ -5,7 +5,7 @@
 //! incrementally, and a missing translation never fails a build, a test or a release.
 //!
 //! The catalogs live in [getnodalia/foundation (vendor/nodalia-i18n)](https://github.com/getnodalia/foundation/tree/nodalia/i18n)
-//! (`locales/<code>/common.tsv`, shared by the Crafting Apps, and `papel.tsv`), not in this
+//! (`locales/<code>/common.tsv`, shared by the Nodalia apps, and `papel.tsv`), not in this
 //! repository. `build.rs` embeds them from `NODALIA_I18N_DIR` (CI and releases check out the commit
 //! in `nodalia-i18n.rev`); without it the build is English only. Lookup, fallback (Papel's rows
 //! over shared ones), plural forms (CLDR) and language names are the `nodalia-i18n` crate's
