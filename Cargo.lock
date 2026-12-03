@@ -3539,6 +3539,15 @@ version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=d7130bd0ce460e49116c86a8b11a9824801be4bb#d7130bd0ce460e49116c86a8b11a9824801be4bb"
 
 [[package]]
+name = "nodalia-global-menu"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=fa9f561bd22930a4f75dad023234125e4f8192ae#fa9f561bd22930a4f75dad023234125e4f8192ae"
+dependencies = [
+ "serde",
+ "zbus",
+]
+
+[[package]]
 name = "nodalia-i18n"
 version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=d7130bd0ce460e49116c86a8b11a9824801be4bb#d7130bd0ce460e49116c86a8b11a9824801be4bb"
@@ -4202,13 +4211,13 @@ dependencies = [
  "egui",
  "fmv-macos-events",
  "log",
+ "nodalia-global-menu",
  "nodalia-menu",
  "papel-engine",
  "papel-platform",
  "papel-ui-egui",
  "pollster 1.0.1",
  "raw-window-handle",
- "serde",
  "serde_json",
  "uds_windows",
  "wayland-client",
@@ -4217,7 +4226,6 @@ dependencies = [
  "winit",
  "winresource",
  "winsafe",
- "zbus",
 ]
 
 [[package]]
