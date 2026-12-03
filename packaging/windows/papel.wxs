@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <?ifndef HasCraftFontLicences ?>
-  <?define HasCraftFontLicences=0 ?>
+  <?ifndef HasNodaliaFontLicences ?>
+  <?define HasNodaliaFontLicences=0 ?>
   <?endif?>
   <Package Name="Papel" Manufacturer="Nodalia" Version="$(var.Version)" UpgradeCode="96D1F25F-8732-4E1C-A0A0-C130CFE52FE6" Scope="perUserOrMachine" Compressed="yes" Language="1033">
     <SummaryInformation Description="Papel PDF workbench" Manufacturer="Nodalia" />
@@ -39,9 +39,9 @@
         <FileSearch Name="Papel.lnk" />
       </DirectorySearch>
     </Property>
-    <SetProperty Id="EXISTINGDESKTOPSHORTCUT" Action="CraftExistingMachineShortcut" Value="[EXISTINGDESKTOPSHORTCUT_MACHINE]" After="CraftLoadOption2U" Sequence="first" Condition="ALLUSERS = 1 AND EXISTINGDESKTOPSHORTCUT_MACHINE" />
-    <SetProperty Id="EXISTINGDESKTOPSHORTCUT" Action="CraftExistingUserShortcut" Value="[EXISTINGDESKTOPSHORTCUT_USER]" After="CraftExistingMachineShortcut" Sequence="first" Condition="ALLUSERS &lt;&gt; 1 AND EXISTINGDESKTOPSHORTCUT_USER" />
-    <SetProperty Id="INSTALLDESKTOPSHORTCUT" Value="1" After="CraftExistingUserShortcut" Sequence="first" Condition="NOT INSTALLDESKTOPSHORTCUT AND (NOT WIX_UPGRADE_DETECTED OR EXISTINGDESKTOPSHORTCUT)" />
+    <SetProperty Id="EXISTINGDESKTOPSHORTCUT" Action="NodaliaExistingMachineShortcut" Value="[EXISTINGDESKTOPSHORTCUT_MACHINE]" After="NodaliaLoadOption2U" Sequence="first" Condition="ALLUSERS = 1 AND EXISTINGDESKTOPSHORTCUT_MACHINE" />
+    <SetProperty Id="EXISTINGDESKTOPSHORTCUT" Action="NodaliaExistingUserShortcut" Value="[EXISTINGDESKTOPSHORTCUT_USER]" After="NodaliaExistingMachineShortcut" Sequence="first" Condition="ALLUSERS &lt;&gt; 1 AND EXISTINGDESKTOPSHORTCUT_USER" />
+    <SetProperty Id="INSTALLDESKTOPSHORTCUT" Value="1" After="NodaliaExistingUserShortcut" Sequence="first" Condition="NOT INSTALLDESKTOPSHORTCUT AND (NOT WIX_UPGRADE_DETECTED OR EXISTINGDESKTOPSHORTCUT)" />
     <!-- The File Explorer menus: "Edit with Papel" for PDF files (#682) and "Create PDF with
          Papel…" for images (#190). Each is on by default for a first install and has a property
          to leave it out of unattended installs: INSTALLPDFCONTEXTMENU=0 (also a welcome-dialog
@@ -58,15 +58,15 @@
     <Property Id="INSTALLPDFCONTEXTMENU" Secure="yes" />
     <Property Id="EXISTINGPDFCONTEXTMENU" Secure="yes">
       </Property>
-    <SetProperty Id="INSTALLPDFCONTEXTMENU" Value="1" After="CraftLoadOption2U" Sequence="first" Condition="NOT INSTALLPDFCONTEXTMENU AND (NOT PDFCONTEXTMENURELEASE OR EXISTINGPDFCONTEXTMENU)" />
+    <SetProperty Id="INSTALLPDFCONTEXTMENU" Value="1" After="NodaliaLoadOption2U" Sequence="first" Condition="NOT INSTALLPDFCONTEXTMENU AND (NOT PDFCONTEXTMENURELEASE OR EXISTINGPDFCONTEXTMENU)" />
     <Property Id="INSTALLIMAGECONTEXTMENU" Secure="yes" />
     <Property Id="EXISTINGIMAGECONTEXTMENU" Secure="yes">
       </Property>
-    <SetProperty Id="INSTALLIMAGECONTEXTMENU" Value="1" After="CraftLoadOption2U" Sequence="first" Condition="NOT INSTALLIMAGECONTEXTMENU AND (NOT IMAGECONTEXTMENURELEASE OR EXISTINGIMAGECONTEXTMENU)" />
+    <SetProperty Id="INSTALLIMAGECONTEXTMENU" Value="1" After="NodaliaLoadOption2U" Sequence="first" Condition="NOT INSTALLIMAGECONTEXTMENU AND (NOT IMAGECONTEXTMENURELEASE OR EXISTINGIMAGECONTEXTMENU)" />
     <UIRef Id="PapelInstallerUI" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
-      <Directory Id="CraftSuiteFolder" Name="Nodalia">
+      <Directory Id="NodaliaSuiteFolder" Name="Nodalia">
         <Directory Id="INSTALLFOLDER" Name="Papel">
         <Directory Id="ModelsFolder" Name="models" />
       </Directory>
@@ -76,21 +76,21 @@
     <StandardDirectory Id="DesktopFolder" />
 
     <Feature Id="Main" Title="Papel" Level="1">
-      <?if $(var.HasCraftFontLicences) = 1 ?>
-      <ComponentGroupRef Id="CraftFontLicences" />
+      <?if $(var.HasNodaliaFontLicences) = 1 ?>
+      <ComponentGroupRef Id="NodaliaFontLicences" />
       <?endif?>
       <ComponentGroupRef Id="PapelFiles" />
       <ComponentGroupRef Id="PapelModels" />
     </Feature>
-  <Property Id="CRAFT_OPTION_1_M" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_1_MSearch" Root="HKLM" Key="Software\Classes\SystemFileAssociations\.pdf\shell\Papel.Edit" Type="raw" />
-    </Property><SetProperty Id="EXISTINGPDFCONTEXTMENU" Action="CraftLoadOption1M" Value="[CRAFT_OPTION_1_M]" After="LaunchConditions" Sequence="both" Condition="ALLUSERS = 1" /><Property Id="CRAFT_OPTION_1_U" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_1_USearch" Root="HKCU" Key="Software\Classes\SystemFileAssociations\.pdf\shell\Papel.Edit" Type="raw" />
-    </Property><SetProperty Id="EXISTINGPDFCONTEXTMENU" Action="CraftLoadOption1U" Value="[CRAFT_OPTION_1_U]" After="CraftLoadOption1M" Sequence="both" Condition="ALLUSERS &lt;&gt; 1" /><Property Id="CRAFT_OPTION_2_M" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_2_MSearch" Root="HKLM" Key="Software\Classes\SystemFileAssociations\.png\shell\Papel.CreatePdf" Type="raw" />
-    </Property><SetProperty Id="EXISTINGIMAGECONTEXTMENU" Action="CraftLoadOption2M" Value="[CRAFT_OPTION_2_M]" After="CraftLoadOption1U" Sequence="both" Condition="ALLUSERS = 1" /><Property Id="CRAFT_OPTION_2_U" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_2_USearch" Root="HKCU" Key="Software\Classes\SystemFileAssociations\.png\shell\Papel.CreatePdf" Type="raw" />
-    </Property><SetProperty Id="EXISTINGIMAGECONTEXTMENU" Action="CraftLoadOption2U" Value="[CRAFT_OPTION_2_U]" After="CraftLoadOption2M" Sequence="both" Condition="ALLUSERS &lt;&gt; 1" /></Package>
+  <Property Id="NODALIA_OPTION_1_M" Secure="yes"><RegistrySearch Id="NODALIA_OPTION_1_MSearch" Root="HKLM" Key="Software\Classes\SystemFileAssociations\.pdf\shell\Papel.Edit" Type="raw" />
+    </Property><SetProperty Id="EXISTINGPDFCONTEXTMENU" Action="NodaliaLoadOption1M" Value="[NODALIA_OPTION_1_M]" After="LaunchConditions" Sequence="both" Condition="ALLUSERS = 1" /><Property Id="NODALIA_OPTION_1_U" Secure="yes"><RegistrySearch Id="NODALIA_OPTION_1_USearch" Root="HKCU" Key="Software\Classes\SystemFileAssociations\.pdf\shell\Papel.Edit" Type="raw" />
+    </Property><SetProperty Id="EXISTINGPDFCONTEXTMENU" Action="NodaliaLoadOption1U" Value="[NODALIA_OPTION_1_U]" After="NodaliaLoadOption1M" Sequence="both" Condition="ALLUSERS &lt;&gt; 1" /><Property Id="NODALIA_OPTION_2_M" Secure="yes"><RegistrySearch Id="NODALIA_OPTION_2_MSearch" Root="HKLM" Key="Software\Classes\SystemFileAssociations\.png\shell\Papel.CreatePdf" Type="raw" />
+    </Property><SetProperty Id="EXISTINGIMAGECONTEXTMENU" Action="NodaliaLoadOption2M" Value="[NODALIA_OPTION_2_M]" After="NodaliaLoadOption1U" Sequence="both" Condition="ALLUSERS = 1" /><Property Id="NODALIA_OPTION_2_U" Secure="yes"><RegistrySearch Id="NODALIA_OPTION_2_USearch" Root="HKCU" Key="Software\Classes\SystemFileAssociations\.png\shell\Papel.CreatePdf" Type="raw" />
+    </Property><SetProperty Id="EXISTINGIMAGECONTEXTMENU" Action="NodaliaLoadOption2U" Value="[NODALIA_OPTION_2_U]" After="NodaliaLoadOption2M" Sequence="both" Condition="ALLUSERS &lt;&gt; 1" /></Package>
 
   <Fragment>
-    <?if $(var.HasCraftFontLicences) = 1 ?>
-    <ComponentGroup Id="CraftFontLicences" Directory="INSTALLFOLDER">
+    <?if $(var.HasNodaliaFontLicences) = 1 ?>
+    <ComponentGroup Id="NodaliaFontLicences" Directory="INSTALLFOLDER">
       <Files Include="$(var.DocsDir)\**" />
     </ComponentGroup>
     <?endif?>

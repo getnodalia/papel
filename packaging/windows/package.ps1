@@ -16,7 +16,7 @@
 
 .EXAMPLE
   pwsh packaging/windows/package.ps1 -Arch x64
-  pwsh packaging/windows/package.ps1 -Arch x86 -SkipBuild   # set NODALIA_FONTS_DIR, or -BuiltWithoutCraftFonts
+  pwsh packaging/windows/package.ps1 -Arch x86 -SkipBuild   # set NODALIA_FONTS_DIR, or -BuiltWithoutNodaliaFonts
   pwsh packaging/windows/package.ps1 -Arch arm64     # cross-compiled; needs the MSVC ARM64 build tools
 #>
 param(
@@ -25,19 +25,19 @@ param(
   # -SkipBuild only: the existing binaries were built without NODALIA_FONTS_DIR, so they embed no
   # nodalia-fonts faces. Without NODALIA_FONTS_DIR this assertion is required: package.ps1 cannot
   # otherwise know whether the binaries need the fonts' OFL notices.
-  [switch] $BuiltWithoutCraftFonts
+  [switch] $BuiltWithoutNodaliaFonts
 )
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 
-if ($BuiltWithoutCraftFonts -and -not $SkipBuild) {
-  throw '-BuiltWithoutCraftFonts describes an existing build made without NODALIA_FONTS_DIR; use it only with -SkipBuild.'
+if ($BuiltWithoutNodaliaFonts -and -not $SkipBuild) {
+  throw '-BuiltWithoutNodaliaFonts describes an existing build made without NODALIA_FONTS_DIR; use it only with -SkipBuild.'
 }
-if ($BuiltWithoutCraftFonts -and $env:NODALIA_FONTS_DIR) {
-  throw '-BuiltWithoutCraftFonts cannot be combined with NODALIA_FONTS_DIR.'
+if ($BuiltWithoutNodaliaFonts -and $env:NODALIA_FONTS_DIR) {
+  throw '-BuiltWithoutNodaliaFonts cannot be combined with NODALIA_FONTS_DIR.'
 }
-if ($SkipBuild -and -not $env:NODALIA_FONTS_DIR -and -not $BuiltWithoutCraftFonts) {
-  throw 'package.ps1 -SkipBuild needs NODALIA_FONTS_DIR to stage the OFL notices of embedded nodalia-fonts, or -BuiltWithoutCraftFonts when the binaries were built without it.'
+if ($SkipBuild -and -not $env:NODALIA_FONTS_DIR -and -not $BuiltWithoutNodaliaFonts) {
+  throw 'package.ps1 -SkipBuild needs NODALIA_FONTS_DIR to stage the OFL notices of embedded nodalia-fonts, or -BuiltWithoutNodaliaFonts when the binaries were built without it.'
 }
 
 function Invoke-Native([string] $What, [scriptblock] $Block) {
@@ -128,15 +128,15 @@ if (-not (Test-Path (Join-Path $Models 'ATTRIBUTION.txt')) -or -not (Get-ChildIt
 # The portable ZIP already carries these notices; stage the complete files before MSI creation too.
 $Docs = Join-Path $Stage 'font-licences'
 New-Item -ItemType Directory -Force -Path $Docs | Out-Null
-$HasCraftFontLicences = 0
+$HasNodaliaFontLicences = 0
 if ($env:NODALIA_FONTS_DIR) {
   . (Join-Path $PSScriptRoot 'font-notices.ps1')
   # Validate both native manifests before copying anything. One family's notice cannot
   # stand in for another's; retain complete files, including copyright and reserved names.
-  $fontNotices = @(Get-CraftFontNotices $env:NODALIA_FONTS_DIR (Test-Path Env:NODALIA_FONTS_REQUIRED))
+  $fontNotices = @(Get-NodaliaFontNotices $env:NODALIA_FONTS_DIR (Test-Path Env:NODALIA_FONTS_REQUIRED))
   foreach ($ofl in $fontNotices) {
     Copy-Item -LiteralPath $ofl.FullName -Destination (Join-Path $Docs "OFL-$($ofl.Directory.Name).txt")
-    $HasCraftFontLicences = 1
+    $HasNodaliaFontLicences = 1
   }
 }
 # ---- end font notices for the MSI --------------------------------------------------------------
@@ -147,14 +147,14 @@ Invoke-Native 'wix build' {
   wix build (Join-Path $PSScriptRoot 'papel.wxs') -arch $Arch `
     (Join-Path $PSScriptRoot 'installer-ui.wxs') `
     -d "Version=$MsiVersion" -d "BinDir=$Stage" -d "ModelsDir=$Models" -d "IconPath=$(Join-Path $Root 'assets\app-icon\papel.ico')" `
-    -d "DocsDir=$Docs" -d "HasCraftFontLicences=$HasCraftFontLicences" `
+    -d "DocsDir=$Docs" -d "HasNodaliaFontLicences=$HasNodaliaFontLicences" `
     -o $Msi
 }
 # Inspect the built MSI, not just the XML, before signing/publishing it. In a child process, so
 # its Windows Installer database handle is gone before signtool opens the MSI.
 Invoke-Native 'test-msi' {
   & (Get-Process -Id $PID).Path -NoProfile -File (Join-Path $PSScriptRoot 'test-msi.ps1') $Msi `
-    -CraftFontLicences $HasCraftFontLicences -ExpectedFontNoticesDirectory $Docs
+    -NodaliaFontLicences $HasNodaliaFontLicences -ExpectedFontNoticesDirectory $Docs
 }
 # Check the compiled scope, path and registration contract before signing.
 & (Join-Path $PSScriptRoot 'check-install-policy.ps1') -MsiPath $Msi
@@ -177,7 +177,7 @@ foreach ($f in 'README.md', 'LICENSE', 'LICENSE-MIT', 'LICENSE-APACHE') {
 }
 # Builds made with nodalia-fonts (NODALIA_FONTS_DIR, set for every release) embed its fonts: ship the
 # same verified notices the MSI carries, fonts\<family>\OFL.txt -> OFL-<family>.txt.
-if ($HasCraftFontLicences -eq 1) {
+if ($HasNodaliaFontLicences -eq 1) {
   Copy-Item (Join-Path $Docs 'OFL-*.txt') $Portable
 }
 # portable.txt beside papel.exe switches on portable mode: settings, logs, recovery files and new
