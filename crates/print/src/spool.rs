@@ -272,7 +272,7 @@ fn lpoptions_label(label: &str) -> String {
 
 /// Whether `choice` is a custom-value template. For a choice the user has to type, `lpoptions -l`
 /// prints `Custom`, `Custom.<TYPE>` (`Custom.PASSCODE`, `Custom.STRING`, …) or `Custom.WIDTHxHEIGHT`
-/// in place of the choices, and the value is not something Craft can collect: it would be sent to
+/// in place of the choices, and the value is not something Papel can collect: it would be sent to
 /// the driver as the literal text. The prefix is reserved by CUPS, case-insensitively.
 #[cfg(all(unix, not(target_arch = "wasm32")))]
 fn is_lpoptions_custom_template(choice: &str) -> bool {
@@ -286,7 +286,7 @@ fn is_lpoptions_custom_template(choice: &str) -> bool {
 /// the fallback when the PPD cannot be read, so there is no group information: every option lands in
 /// one unnamed group, and the listing cannot say which options sit under `InstallableOptions`, so an
 /// optional-hardware entry that [`parse_ppd`] drops may appear here. The starred choice is the
-/// driver's default. Options Craft handles itself ([`HANDLED_OPTIONS`]) and custom-value templates
+/// driver's default. Options Papel handles itself ([`HANDLED_OPTIONS`]) and custom-value templates
 /// ([`is_lpoptions_custom_template`]) are skipped.
 ///
 /// The line is split at its **last** colon, not its first: `list_group()` prints the option as

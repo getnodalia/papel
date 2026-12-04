@@ -141,7 +141,7 @@ pub fn face_has(bytes: &[u8], ch: char) -> bool {
 
 /// Return one glyph of `face` (a nodalia-fonts face), bounded so hostile replacement text cannot
 /// allocate unbounded outline data.
-pub fn craft_glyph(face: &crate::NodaliaFont, ch: char) -> Result<GlyphOutline, GlyphError> {
+pub fn nodalia_glyph(face: &crate::NodaliaFont, ch: char) -> Result<GlyphOutline, GlyphError> {
     glyph_in_face(face.bytes, ch)
 }
 
