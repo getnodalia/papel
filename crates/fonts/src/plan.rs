@@ -13,7 +13,7 @@ use std::collections::HashMap;
 
 use papel_cos::ObjRef;
 
-use crate::{GlyphOutline, NodaliaFont, craft_glyph, document_japanese_font, face_has, fits_win_ansi, win_ansi_char};
+use crate::{GlyphOutline, NodaliaFont, document_japanese_font, face_has, fits_win_ansi, nodalia_glyph, win_ansi_char};
 
 /// Unique characters per Type3 font: the same bound the text-editing fallback uses, so one
 /// hostile word cannot balloon into thousands of glyph streams. A face with more characters
@@ -100,7 +100,7 @@ impl TextPlan {
                     run = Some(where_.0);
                     continue;
                 }
-                if let Ok(glyph) = craft_glyph(face, ch)
+                if let Ok(glyph) = nodalia_glyph(face, ch)
                     && plan.planned_glyphs() < MAX_PLAN_GLYPHS
                     && let Some((fi, code)) = plan.add_glyph(face, ch, glyph)
                 {
@@ -191,7 +191,7 @@ impl TextPlan {
         if let Some(code) = self.fonts[fi].glyphs.iter().position(|(c, _)| *c == '?') {
             return Some((fi, code as u8 + 1));
         }
-        let glyph = craft_glyph(face, '?').ok()?;
+        let glyph = nodalia_glyph(face, '?').ok()?;
         let code = self.fonts[fi].push('?', glyph);
         Some((fi, code))
     }

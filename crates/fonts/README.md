@@ -62,7 +62,7 @@ set). Without that variable `NODALIA_FONTS` is empty and everything below copes:
   text boxes, Fill & Sign text, form fields, headers, footers and watermarks all write with it
   (`shaped_text::appearance_lines` for appearances, whose glyph streams `store_streams` moves into
   the document). `wrap_with` never breaks a line before a Thai mark.
-- `craft_glyph(face, ch)` and `face_has(bytes, ch)`: bounded outlines and glyph coverage for any bundled face.
+- `nodalia_glyph(face, ch)` and `face_has(bytes, ch)`: bounded outlines and glyph coverage for any bundled face.
 - `SHIPPORI_MINCHO`: Shippori Mincho's bytes, or `None`.
 - `TextPlan::for_words`: how the OCR output writes text beyond WinAnsi — per word the first
   face (document face first) whose glyphs cover it, planned once per page into Type 3 fonts

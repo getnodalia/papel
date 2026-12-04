@@ -1,7 +1,7 @@
 //! The one chain Papel follows when a document does not embed a font program, and a record of
 //! what it chose and why.
 //!
-//! Substitution used to be decided per caller and never written down: `edit` picked a craft face
+//! Substitution used to be decided per caller and never written down: `edit` picked a nodalia-fonts face
 //! by the script of the text it was drawing, `Std14::from_base_font` matched Latin names, and the
 //! renderer did its own thing. Nothing told the *user* that the glyphs they are looking at are not
 //! the ones the document asked for, which is the difference between "Papel shows nothing for my
@@ -53,7 +53,7 @@ pub enum Face {
     /// One of the standard 14, whose metrics are exact.
     Standard14(Std14),
     /// A face from the optional nodalia-fonts build input.
-    Craft(&'static NodaliaFont),
+    Nodalia(&'static NodaliaFont),
     /// No face at all. The caller must draw nothing rather than draw the wrong glyphs.
     None,
 }
@@ -65,7 +65,7 @@ impl PartialEq for Face {
             (Self::Standard14(a), Self::Standard14(b)) => a == b,
             // nodalia-fonts entries are unique statics, so identity is the comparison that means
             // what we want: two styles of one family are different faces and must not be equal.
-            (Self::Craft(a), Self::Craft(b)) => std::ptr::eq(*a, *b),
+            (Self::Nodalia(a), Self::Nodalia(b)) => std::ptr::eq(*a, *b),
             _ => false,
         }
     }
@@ -79,7 +79,7 @@ impl std::fmt::Debug for Face {
             Self::Embedded => f.write_str("Embedded"),
             Self::Standard14(s) => write!(f, "Standard14({})", s.base_font()),
             // The name, never the bytes.
-            Self::Craft(c) => write!(f, "Craft({})", c.name()),
+            Self::Nodalia(c) => write!(f, "Nodalia({})", c.name()),
             Self::None => f.write_str("None"),
         }
     }
@@ -96,7 +96,7 @@ pub enum Why {
     /// "Mono"). A guess from the name, and reported as one.
     NameHintedStandard14,
     /// nodalia-fonts holds this exact family.
-    ExactCraftFamily,
+    ExactNodaliaFamily,
     /// A nodalia-fonts face for the script named by `/CIDSystemInfo /Ordering`.
     ScriptFace,
     /// The ordering names a script with no licensed face available.
@@ -114,7 +114,7 @@ impl Why {
             Self::NameHintedStandard14 => {
                 "not embedded and not a known family, but its name hints at one (Serif, Roman or Mono),                  so the nearest standard-14 face was chosen from that hint"
             }
-            Self::ExactCraftFamily => "this exact family is available, so no other family was chosen",
+            Self::ExactNodaliaFamily => "this exact family is available, so no other family was chosen",
             Self::ScriptFace => "substituted by a face for the script the font declares",
             Self::NoFaceForScript => {
                 "no licensed face is available for the script this font declares, so nothing is drawn for it \
@@ -143,7 +143,7 @@ impl Substitution {
         match self.face {
             Face::Embedded => None,
             Face::Standard14(f) => Some(f.base_font().to_owned()),
-            Face::Craft(f) => Some(f.name()),
+            Face::Nodalia(f) => Some(f.name()),
             Face::None => None,
         }
     }
@@ -177,12 +177,12 @@ pub fn substitute(req: &Request<'_>) -> Substitution {
         };
     }
     if let Some(f) = crate::embedding::matching_faces(req.base_font).first() {
-        return at(Face::Craft(f), Why::ExactCraftFamily);
+        return at(Face::Nodalia(f), Why::ExactNodaliaFamily);
     }
     if let Some(script) = req.ordering.and_then(script_for) {
         // A script we hold a face for; otherwise there is no honest substitute to offer.
         return match crate::NODALIA_FONTS.iter().find(|f| f.covers(script)) {
-            Some(f) => at(Face::Craft(f), Why::ScriptFace),
+            Some(f) => at(Face::Nodalia(f), Why::ScriptFace),
             None => at(Face::None, Why::NoFaceForScript),
         };
     }
@@ -321,7 +321,7 @@ mod tests {
         let s = substitute(&req("SomeJapaneseFont", false, 0, Some("Japan1")));
         if crate::NODALIA_FONTS.iter().any(|f| f.covers("Jpan")) {
             assert_eq!(s.why, Why::ScriptFace);
-            assert!(matches!(s.face, Face::Craft(_)));
+            assert!(matches!(s.face, Face::Nodalia(_)));
             assert!(s.face_name().is_some_and(|n| !n.is_empty()));
         } else {
             assert_eq!(s.why, Why::NoFaceForScript);
@@ -336,7 +336,7 @@ mod tests {
             Why::Embedded,
             Why::NamedStandard14,
             Why::NameHintedStandard14,
-            Why::ExactCraftFamily,
+            Why::ExactNodaliaFamily,
             Why::ScriptFace,
             Why::NoFaceForScript,
             Why::StyleMatched,
