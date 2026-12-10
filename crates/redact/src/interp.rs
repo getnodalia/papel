@@ -324,11 +324,17 @@ fn res_dict(doc: &Document, res: &Dict, key: &[u8]) -> Dict {
     res.get(key).map(|o| doc.resolve(o)).and_then(|o| o.as_dict().cloned()).unwrap_or_default()
 }
 
+/// The name under `key`, read through an indirect reference when the entry is one (a valid PDF may
+/// write `/Subtype 9 0 R`); `dict.name` alone would miss it and treat the object as unknown.
+fn resolved_name(doc: &Document, dict: &Dict, key: &[u8]) -> Option<Vec<u8>> {
+    dict.get(key).and_then(|o| doc.resolve(o).as_name().map(<[u8]>::to_vec))
+}
+
 /// Does this font write vertically? Only a Type0 (composite) font can: its `/Encoding` is a
 /// predefined CMap name ending in `-V` (Identity-V and the like), or an embedded CMap stream
 /// whose `/WMode` is 1 (ISO 32000-2 §9.7.5).
 fn is_vertical(doc: &Document, font: &Dict) -> bool {
-    if font.name(b"Subtype") != Some(b"Type0".as_slice()) {
+    if resolved_name(doc, font, b"Subtype").as_deref() != Some(b"Type0".as_slice()) {
         return false;
     }
     match font.get(b"Encoding").map(|e| doc.resolve(e)).as_deref() {
@@ -1027,7 +1033,8 @@ fn xobject(
     let r = xobjects.get(&name)?.as_ref()?;
     let obj = doc.get(r);
     let Object::Stream(s) = &*obj else { return None };
-    match s.dict.name(b"Subtype") {
+    let subtype = resolved_name(doc, &s.dict, b"Subtype");
+    match subtype.as_deref() {
         _ if s.dict.get(b"OC").is_some_and(|oc| scope.xobject_layer_hidden(doc, r, oc)) => {
             // Verify mode must count hidden XObjects too: scan uses that count to decide
             // whether the HiddenLayers pass is necessary.
@@ -1245,5 +1252,6 @@ fn extgstate_type3_inherits(doc: &Document, ext_gstates: &Dict, name: &[u8]) -> 
 /// A Type 3 font whose glyph descriptions use the resources of whatever shows them: no
 /// `/Resources`, or `/Resources null`, which is the same thing.
 fn type3_without_resources(doc: &Document, font: &Dict) -> bool {
-    font.name(b"Subtype") == Some(b"Type3") && font.get(b"Resources").is_none_or(|r| matches!(&*doc.resolve(r), Object::Null))
+    resolved_name(doc, font, b"Subtype").as_deref() == Some(b"Type3".as_slice())
+        && font.get(b"Resources").is_none_or(|r| matches!(&*doc.resolve(r), Object::Null))
 }
