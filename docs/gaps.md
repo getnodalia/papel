@@ -217,7 +217,7 @@ update the numbers.
 ### 10. Signatures: no PKCS #11, timestamp servers or online revocation
 
 - **Missing:** PKCS #11 tokens and smart cards on macOS and Linux; timestamp-server preferences;
-  fetching OCSP/CRL online for LTV; FieldMDP and locking fields on signing; the OS trust store; EU
+  fetching OCSP/CRL online for LTV; locking fields on signing (FieldMDP is only checked when validating); the OS trust store; EU
   Trusted Lists; signature graphics and saved appearances; compare signed version; signing in the
   browser.
 - **Evidence:** `sign.pkcs11`, `sign.timestamp-servers`, `sign.field-mdp`, `sign.os-trust`,

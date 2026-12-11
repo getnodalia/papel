@@ -6340,11 +6340,11 @@ title = "Field locks (FieldMDP)"
 area = "H"
 tier = "P1"
 milestone = "M9"
-status = "planned"
+status = "partial"
 commands = []
 tools = []
-evidence = []
-notes = ""
+evidence = ["crates/sign/src/pdf/revision_classification_tests.rs::filling_a_locked_field_invalidates_the_signature", "crates/sign/src/pdf/revision_classification_tests.rs::a_lock_covers_the_fields_below_a_name", "crates/sign/src/pdf/revision_classification_tests.rs::locks_are_read_from_the_field_and_from_the_signature_reference"]
+notes = "Validation only: a later revision that fills a field the signature locks (the signature field's /Lock, or a FieldMDP /Reference of its value; All, Include, Exclude; a name covers the fields below it) makes the changes not permitted, whatever the DocMDP level. A lock that is malformed locks everything. Not done: writing /Lock or a FieldMDP reference when signing, a lock set by a certification signature on fields added later, and a lock named on a parent field when only a kid changes. Checked on synthetic revisions, not against another viewer."
 
 [[feature]]
 id = "sign.document-timestamp"
