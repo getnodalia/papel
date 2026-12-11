@@ -7,9 +7,92 @@ use std::cell::{Cell, OnceCell};
 /// the lists are not compared, and the change is refused.
 const MAX_ANNOT_ENTRIES: usize = 1 << 22;
 
+/// A field lock a signature carries (FieldMDP, ISO 32000-2 §12.8.2.4): from the signature field's
+/// `/Lock` dictionary or a `/Reference` of the signature value with `/TransformMethod /FieldMDP`.
+/// Filling a field it covers after signing invalidates that signature, whatever the DocMDP level.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum FieldLock {
+    /// Every field of the form.
+    All,
+    /// Only these fields (a name also covers the fields below it).
+    Include(Vec<String>),
+    /// Every field but these.
+    Exclude(Vec<String>),
+}
+
+impl FieldLock {
+    /// A lock from its dictionary (`/Lock`, or `/TransformParams`). An action that is missing, or
+    /// a field list that cannot be read, locks everything: a lock is never dropped by being malformed.
+    fn from_params(doc: &Document, params: &Dict) -> FieldLock {
+        let names = params
+            .get(b"Fields")
+            .map(|f| doc.resolve(f))
+            .and_then(|f| f.as_array().map(|a| a.iter().filter_map(|n| doc.resolve(n).as_string().map(|s| s.to_text())).collect::<Vec<String>>()));
+        match (params.name(b"Action"), names) {
+            (Some(b"Include"), Some(n)) => FieldLock::Include(n),
+            (Some(b"Exclude"), Some(n)) => FieldLock::Exclude(n),
+            _ => FieldLock::All,
+        }
+    }
+
+    /// The locks signature value `v` carries, in its signature field `field` (both as signed in `doc`).
+    pub(super) fn of(doc: &Document, field: &Dict, v: &Dict) -> Vec<FieldLock> {
+        let mut locks = Vec::new();
+        if let Some(lock) = field.get(b"Lock").map(|l| doc.resolve(l)).and_then(|l| l.as_dict().cloned()) {
+            locks.push(FieldLock::from_params(doc, &lock));
+        }
+        let references = v.get(b"Reference").map(|r| doc.resolve(r)).and_then(|r| r.as_array().cloned()).unwrap_or_default();
+        for reference in references.iter().filter_map(|r| doc.resolve(r).as_dict().cloned()) {
+            if reference.name(b"TransformMethod") == Some(b"FieldMDP") {
+                let params = reference.get(b"TransformParams").map(|p| doc.resolve(p)).and_then(|p| p.as_dict().cloned()).unwrap_or_default();
+                locks.push(FieldLock::from_params(doc, &params));
+            }
+        }
+        locks
+    }
+
+    /// Whether the field called `name` (fully qualified) is locked.
+    fn covers(&self, name: &str) -> bool {
+        let listed = |names: &[String]| names.iter().any(|n| name == n || name.strip_prefix(n.as_str()).is_some_and(|rest| rest.starts_with('.')));
+        match self {
+            FieldLock::All => true,
+            FieldLock::Include(names) => listed(names),
+            FieldLock::Exclude(names) => !listed(names),
+        }
+    }
+}
+
+/// The most `/Parent` links followed to name a field.
+const MAX_FIELD_DEPTH: usize = 32;
+
+/// The fully qualified name of the form field or widget `d` (object `num`) in `doc`, or `None`
+/// when it is neither or has no name.
+fn field_name(doc: &Document, num: u32, d: &Dict) -> Option<String> {
+    if !(d.contains(b"FT") || d.contains(b"T") || d.name(b"Subtype") == Some(b"Widget")) {
+        return None;
+    }
+    let mut parts = Vec::new();
+    let (mut current, mut seen) = (d.clone(), HashSet::from([num]));
+    for _ in 0..MAX_FIELD_DEPTH {
+        if let Some(t) = super::listing::text(doc, &current, b"T") {
+            parts.push(t);
+        }
+        let Some(parent) = current.get(b"Parent").and_then(Object::as_ref).filter(|r| seen.insert(r.num)) else { break };
+        let Some(next) = doc.get(parent).as_dict().cloned() else { break };
+        current = next;
+    }
+    parts.reverse();
+    (!parts.is_empty()).then(|| parts.join("."))
+}
+
 /// What later revisions changed, classified as Acrobat reports it, under DocMDP `p` (or none:
 /// an approval signature permits form fill, comments and further signatures).
 pub(super) fn classify_changes(doc: &Document, old: Option<Document>, p: Option<u8>) -> Modification {
+    classify_changes_locked(doc, old, p, &[])
+}
+
+/// [`classify_changes`] for a signature that locks fields: filling one of them is not permitted.
+pub(super) fn classify_changes_locked(doc: &Document, old: Option<Document>, p: Option<u8>, locks: &[FieldLock]) -> Modification {
     let Some(old) = old else {
         return Modification::Disallowed(vec![kind::UNREADABLE]);
     };
@@ -138,6 +221,15 @@ pub(super) fn classify_changes(doc: &Document, old: Option<Document>, p: Option<
         old_info,
         dss: &dss,
     };
+    // Whether `num` is a form field or widget of the signed revision that a lock of the signature covers.
+    let locked = |num: u32| -> Option<bool> {
+        if locks.is_empty() {
+            return None;
+        }
+        let before = old.try_get(num).ok()?;
+        let name = field_name(&old, num, before.as_dict()?)?;
+        Some(locks.iter().any(|l| l.covers(&name)))
+    };
     for num in doc.object_numbers() {
         if same_place(num) {
             continue;
@@ -185,7 +277,8 @@ pub(super) fn classify_changes(doc: &Document, old: Option<Document>, p: Option<
         let Some(what) = classifier.classify(r, &new, before.as_deref()) else { continue };
         let ok = match (what, p) {
             (kind::SIGNATURE | kind::SECURITY_STORE, _) => true,
-            (kind::FORM_FILL, Some(2 | 3) | None) => true,
+            // A field the signature locks cannot be filled whatever DocMDP allows (FieldMDP).
+            (kind::FORM_FILL, Some(2 | 3) | None) => locked(num) != Some(true),
             (kind::COMMENTS, Some(3) | None) => true,
             // Every save updates /Info (ModDate), signing included.
             (kind::METADATA, _) => true,

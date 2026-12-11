@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use papel_cos::{Document, ObjRef, Object};
+use papel_cos::{Dict, Document, ObjRef, Object};
 
 use super::Modification;
-use super::changes::classify_changes;
+use super::changes::{FieldLock, classify_changes, classify_changes_locked};
 
 /// One cross-reference row: an object written with header generation `.0` under row generation `.1`.
 enum Row<'a> {
@@ -396,4 +396,95 @@ fn a_widget_rect_saved_back_as_integers_is_a_form_fill() {
     assert_eq!(verdict(&filled, signed.open(), Some(2)), Modification::Allowed(vec![super::kind::FORM_FILL]));
     let moved = save(Some(20.5));
     assert_eq!(verdict(&moved, signed.open(), Some(2)), Modification::Disallowed(vec![super::kind::PAGE_CONTENT]));
+}
+
+/// A form whose text field "Name" (object 5) was filled in a later revision, judged under the
+/// locks a signature carries.
+fn filled_under(locks: &[FieldLock]) -> Modification {
+    let signed = form("/Annots [5 0 R]");
+    let filled = TEXT_FIELD.replace("(Ann)", "(Bob)");
+    let now = signed.clone().revision(&[(5, Row::Obj(0, 0, &filled))]);
+    classify_changes_locked(&now.open(), Some(signed.open()), Some(2), locks)
+}
+
+/// FieldMDP: a field the signature locks cannot be filled after signing, even where DocMDP
+/// permits form fill. Without a lock, or with one that leaves the field out, it can.
+#[test]
+fn filling_a_locked_field_invalidates_the_signature() {
+    let fill = Modification::Allowed(vec![super::kind::FORM_FILL]);
+    let refused = Modification::Disallowed(vec![super::kind::FORM_FILL]);
+    assert_eq!(filled_under(&[]), fill);
+    assert_eq!(filled_under(&[FieldLock::All]), refused);
+    assert_eq!(filled_under(&[FieldLock::Include(vec!["Name".into()])]), refused);
+    assert_eq!(filled_under(&[FieldLock::Include(vec!["Other".into()])]), fill);
+    assert_eq!(filled_under(&[FieldLock::Exclude(vec!["Name".into()])]), fill);
+    assert_eq!(filled_under(&[FieldLock::Exclude(vec!["Other".into()])]), refused);
+}
+
+/// A lock named by a parent covers the fields below it, and a name that merely starts with the
+/// same letters does not.
+#[test]
+fn a_lock_covers_the_fields_below_a_name() {
+    let lock = FieldLock::Include(vec!["Person".into()]);
+    assert!(lock_covers(&lock, "Person.Name"));
+    assert!(lock_covers(&lock, "Person"));
+    assert!(!lock_covers(&lock, "Personal"));
+}
+
+fn lock_covers(lock: &FieldLock, name: &str) -> bool {
+    // The same question the classifier asks, through a one-field form.
+    let signed = File::new().revision(&[
+        (1, Row::Obj(0, 0, "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [5 0 R] >> >>")),
+        (2, Row::Obj(0, 0, PAGES)),
+        (3, Row::Obj(0, 0, &page("/Annots [6 0 R]"))),
+        (4, Row::Obj(0, 0, &page("/Annots []"))),
+        (5, Row::Obj(0, 0, &parent_of(name))),
+        (6, Row::Obj(0, 0, &child_of(name))),
+    ]);
+    let filled = child_of(name).replace("(Ann)", "(Bob)");
+    let now = signed.clone().revision(&[(6, Row::Obj(0, 0, &filled))]);
+    matches!(classify_changes_locked(&now.open(), Some(signed.open()), Some(2), std::slice::from_ref(lock)), Modification::Disallowed(_))
+}
+
+fn parent_of(name: &str) -> String {
+    let (head, _) = name.split_once('.').unwrap_or((name, ""));
+    format!("<< /T ({head}) /Kids [6 0 R] >>")
+}
+
+fn child_of(name: &str) -> String {
+    match name.split_once('.') {
+        Some((_, leaf)) => format!("<< /Type /Annot /Subtype /Widget /FT /Tx /T ({leaf}) /V (Ann) /Rect [20 20 120 40] /P 3 0 R /Parent 5 0 R >>"),
+        None => "<< /Type /Annot /Subtype /Widget /FT /Tx /V (Ann) /Rect [20 20 120 40] /P 3 0 R /Parent 5 0 R >>".to_string(),
+    }
+}
+
+/// The locks come from the signature field's /Lock and from a FieldMDP /Reference of the value.
+#[test]
+fn locks_are_read_from_the_field_and_from_the_signature_reference() {
+    let signed = File::new().revision(&[
+        (1, Row::Obj(0, 0, "<< /Type /Catalog /Pages 2 0 R >>")),
+        (2, Row::Obj(0, 0, PAGES)),
+        (3, Row::Obj(0, 0, &page(""))),
+        (4, Row::Obj(0, 0, &page(""))),
+        (5, Row::Obj(0, 0, "<< /FT /Sig /T (Sig1) /Lock << /Action /Include /Fields [(Name) (Date)] >> /V 6 0 R >>")),
+        (
+            6,
+            Row::Obj(
+                0,
+                0,
+                "<< /Type /Sig /Reference [<< /TransformMethod /FieldMDP /TransformParams << /Action /Exclude /Fields [(Notes)] >> >> << /TransformMethod /DocMDP >>] >>",
+            ),
+        ),
+        (7, Row::Obj(0, 0, "<< /FT /Sig /T (Sig2) /Lock << /Action /Include >> /V 8 0 R >>")),
+        (8, Row::Obj(0, 0, "<< /Type /Sig >>")),
+    ]);
+    let doc = signed.open();
+    let dict = |n: u32| doc.get(r(n, 0)).as_dict().cloned().unwrap();
+    assert_eq!(
+        FieldLock::of(&doc, &dict(5), &dict(6)),
+        vec![FieldLock::Include(vec!["Name".into(), "Date".into()]), FieldLock::Exclude(vec!["Notes".into()])]
+    );
+    // A lock whose field list cannot be read locks everything.
+    assert_eq!(FieldLock::of(&doc, &dict(7), &dict(8)), vec![FieldLock::All]);
+    assert_eq!(FieldLock::of(&doc, &Dict::new(), &dict(8)), Vec::<FieldLock>::new());
 }

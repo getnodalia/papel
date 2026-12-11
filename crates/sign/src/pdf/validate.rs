@@ -1,4 +1,4 @@
-use super::changes::classify_changes;
+use super::changes::{FieldLock, classify_changes, classify_changes_locked};
 use super::listing::{DigestCache, list, nums, sig_fields, text};
 use super::types::{Detail, Fill, Modification, Status, TrustStore};
 use super::{
@@ -276,13 +276,14 @@ fn finish_validation(context: SignatureValidation<'_>, verified: VerifiedSignatu
         let signed = old.as_ref().and_then(|old| {
             sig_fields(old)
                 .iter()
-                .filter_map(|f| f.signature(old))
-                .find(|v| nums(old, v, b"ByteRange").is_some_and(|b| b.len() == 4 && b[2] + b[3] == covered as f64))
+                .filter_map(|f| f.signature(old).map(|v| (f.dict.clone(), v)))
+                .find(|(_, v)| nums(old, v, b"ByteRange").is_some_and(|b| b.len() == 4 && b[2] + b[3] == covered as f64))
         });
         match (old, signed) {
-            (Some(old), Some(v)) => {
+            (Some(old), Some((field, v))) => {
                 set_certification(&old, &v, info);
-                classify_changes(doc, Some(old), info.certify)
+                let locks = FieldLock::of(&old, &field, &v);
+                classify_changes_locked(doc, Some(old), info.certify, &locks)
             }
             _ => classify_changes(doc, None, info.certify),
         }
