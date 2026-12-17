@@ -5,7 +5,7 @@ exclude = ["vendor"]
 default-members = ["crates/*", "apps/papel", "apps/papel-cli", "xtask"]
 
 [workspace.package]
-version = "0.2.6"
+version = "0.2.7"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
@@ -30,7 +30,7 @@ nodalia-docpath = { version = "0.1.0", git = "https://github.com/getnodalia/foun
 # In-app updates from this app's GitHub releases, with the update windows for egui.
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", version = "0.1.0-alpha.1", features = ["egui"] }
 # The Nodalia Design Language: palette, icons, window controls and the office apps' shared parts.
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "44bfd0a37e6bd2837c473b4e5607b70e8d169e61", version = "0.1.0-alpha.1", features = ["egui", "creator"] }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "a25f7f9edb27f7e225ecc45720d1e64d7ec59b67", version = "0.1.0-alpha.1", features = ["egui", "creator"] }
 # internal
 papel-geom = { path = "crates/geom", version = "0.2.2" }
 papel-filters = { path = "crates/filters", version = "0.2.2" }
