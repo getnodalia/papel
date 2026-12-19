@@ -478,7 +478,25 @@ pub(crate) fn preferences_header(ui: &mut egui::Ui, t: &Tokens) {
     }
 }
 
+/// Id the selected Preferences pane is kept under.
+pub(crate) fn pane_id() -> egui::Id {
+    egui::Id::new("papel_preferences_pane")
+}
+
+/// The panes of the column beside the settings: id, label and NDL icon.
+pub(crate) fn panes() -> [(&'static str, String, &'static str); 6] {
+    [
+        ("general", tl!("General & Interface").to_string(), "settings"),
+        ("appearance", tl_ctx!("theme", "Appearance").to_string(), "sun"),
+        ("documents", tl!("Documents and view").to_string(), "file-text"),
+        ("comment", tl!("Comment").to_string(), "comment"),
+        ("sign", tl!("Fill & Sign").to_string(), "signature"),
+        ("javascript", "JavaScript".to_string(), "code"),
+    ]
+}
+
 /// The body of the Preferences dialog with card layout and browser-style in-situ text scanning.
+/// One pane shows at a time; a search shows every pane's matches.
 pub(crate) fn preferences_body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens) {
     let search_id = egui::Id::unique("papel_preferences_search_query");
     let query: String = ui.data(|d| d.get_temp(search_id)).unwrap_or_default();
@@ -489,48 +507,63 @@ pub(crate) fn preferences_body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens
 
     let should_scroll = !query.trim().is_empty() && query != last_scrolled_query;
     let mut ctx = PrefSearchContext::new(&query, should_scroll);
+    let pane: String = ui.data(|d| d.get_temp(pane_id())).unwrap_or_else(|| "general".to_owned());
+    let searching = !query.trim().is_empty();
+    let shows = |id: &str| searching || pane == id;
 
     // Card 1: General & Interface
     let title1 = tl!("General & Interface");
-    preference_card(ui, t, title1, Some("settings"), &mut ctx, |ui, ctx| {
-        card_general(ui, app, t, ctx);
-    });
-    ui.add_space(12.0);
+    if shows("general") {
+        preference_card(ui, t, title1, Some("settings"), &mut ctx, |ui, ctx| {
+            card_general(ui, app, t, ctx);
+        });
+        ui.add_space(12.0);
+    }
 
     // Card 2: Appearance & Theme
     let title2 = tl_ctx!("theme", "Appearance");
-    preference_card(ui, t, title2, Some("sun"), &mut ctx, |ui, ctx| {
-        card_appearance(ui, app, t, ctx);
-    });
-    ui.add_space(12.0);
+    if shows("appearance") {
+        preference_card(ui, t, title2, Some("sun"), &mut ctx, |ui, ctx| {
+            card_appearance(ui, app, t, ctx);
+        });
+        ui.add_space(12.0);
+    }
 
     // Card 3: Documents and View
     let title3 = tl!("Documents and view");
-    preference_card(ui, t, title3, Some("file-text"), &mut ctx, |ui, ctx| {
-        card_documents_and_view(ui, app, t, ctx);
-    });
-    ui.add_space(12.0);
+    if shows("documents") {
+        preference_card(ui, t, title3, Some("file-text"), &mut ctx, |ui, ctx| {
+            card_documents_and_view(ui, app, t, ctx);
+        });
+        ui.add_space(12.0);
+    }
 
     // Card 4: Comment
     let title4 = tl!("Comment");
-    preference_card(ui, t, title4, Some("message-square-text"), &mut ctx, |ui, ctx| {
-        card_identity(ui, app, t, ctx);
-    });
-    ui.add_space(12.0);
+    if shows("comment") {
+        preference_card(ui, t, title4, Some("message-square-text"), &mut ctx, |ui, ctx| {
+            card_identity(ui, app, t, ctx);
+        });
+        ui.add_space(12.0);
+    }
 
     // Card 5: Fill & Sign
     let title5 = tl!("Fill & Sign");
-    preference_card(ui, t, title5, Some("pen-tool"), &mut ctx, |ui, ctx| {
-        card_fill_and_sign(ui, app, t, ctx);
-    });
-    ui.add_space(12.0);
+    if shows("sign") {
+        preference_card(ui, t, title5, Some("pen-tool"), &mut ctx, |ui, ctx| {
+            card_fill_and_sign(ui, app, t, ctx);
+        });
+        ui.add_space(12.0);
+    }
 
     // Card 6: JavaScript
     let title6 = "JavaScript";
-    preference_card(ui, t, title6, Some("code-xml"), &mut ctx, |ui, ctx| {
-        card_javascript(ui, app, t, ctx);
-    });
-    ui.add_space(12.0);
+    if shows("javascript") {
+        preference_card(ui, t, title6, Some("code-xml"), &mut ctx, |ui, ctx| {
+            card_javascript(ui, app, t, ctx);
+        });
+        ui.add_space(12.0);
+    }
 
     if ctx.first_match_scrolled {
         ui.data_mut(|d| d.insert_temp(last_scrolled_id, query.clone()));

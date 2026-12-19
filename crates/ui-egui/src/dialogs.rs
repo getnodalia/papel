@@ -162,7 +162,7 @@ fn dialogs(app: &mut PapelApp, ctx: &egui::Context) {
             Dialog::Properties(_) => 640.0,
             Dialog::Print => 820.0,
             Dialog::FieldProps | Dialog::BulkFieldProps => 600.0,
-            Dialog::Preferences => 610.0,
+            Dialog::Preferences => 860.0,
             Dialog::About => nodalia_theme::about::measures::WIDTH,
             Dialog::PinTool => 540.0,
             _ => 520.0,
@@ -1467,7 +1467,7 @@ fn dialog_signature(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending) ->
 
 /// `Dialog::Preferences` content. Returns `false` when it has its own buttons and no footer is wanted.
 fn dialog_preferences(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending) -> bool {
-    ui.set_width(610.0);
+    ui.set_width(860.0);
     let t = Tokens::get(ui.ctx());
     preferences::preferences_header(ui, &t);
     ui.add_space(10.0);
@@ -1480,7 +1480,18 @@ fn dialog_preferences(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending) 
     // (which only applies when the settings overflow it) opens the dialog at full size.
     // A scrollbar of its own: the floating one lies over the right edge of the theme
     // cards and other full-width rows (#3557).
-    preferences_scroll(ui, max, |ui| preferences::preferences_body(ui, app, &t));
+    let look = nodalia_theme::office::Look::new(theme::palette(t.kind));
+    let list = preferences::panes();
+    let panes: Vec<nodalia_theme::office_prefs::Pane> =
+        list.iter().map(|(id, label, icon)| nodalia_theme::office_prefs::Pane::new(id, label, icon)).collect();
+    let selected: String = ui.data(|d| d.get_temp(preferences::pane_id())).unwrap_or_else(|| "general".to_owned());
+    let picked = nodalia_theme::office_prefs::preferences(ui, &look, &panes, &selected, |ui| {
+        preferences_scroll(ui, max, |ui| preferences::preferences_body(ui, app, &t));
+    });
+    if let Some(id) = picked {
+        ui.data_mut(|d| d.insert_temp(preferences::pane_id(), id));
+        ui.ctx().request_repaint();
+    }
     req.close = preferences::preferences_buttons(ui);
     false
 }
