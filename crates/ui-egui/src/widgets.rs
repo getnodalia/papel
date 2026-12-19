@@ -68,15 +68,18 @@ pub fn show_modal_sized<R>(ctx: &egui::Context, id: &str, remeasure: bool, conte
 pub fn begin_dialog(ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     let w = &mut ui.visuals_mut().widgets;
-    w.inactive.bg_stroke = Stroke::new(1.0, t.border);
-    w.inactive.weak_bg_fill = t.field;
+    w.inactive.bg_stroke = Stroke::NONE;
+    w.inactive.weak_bg_fill = t.soft(t.card);
     // Slider rails and check-box interiors use the plain fill.
     w.inactive.bg_fill = t.hover;
-    w.hovered.bg_stroke = Stroke::new(1.0, t.text_muted);
+    w.hovered.bg_stroke = Stroke::NONE;
+
     for state in [&mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
         state.corner_radius = CornerRadius::same(4);
     }
     ui.visuals_mut().selection.stroke = Stroke::new(1.5, t.accent);
+    // Text fields: the fill alone sets them off the card, as in the Office apps.
+    ui.visuals_mut().extreme_bg_color = t.soft(t.card);
     ui.spacing_mut().interact_size.y = FIELD_MIN_HEIGHT;
 }
 
@@ -176,7 +179,7 @@ pub fn pill_button_marked(ui: &mut egui::Ui, label: &str, primary: bool, marked:
     let (fill, stroke) = if primary {
         (press.fill(t.accent, t.accent_text, t.accent.lerp_to_gamma(Color32::BLACK, 0.22)), Stroke::NONE)
     } else {
-        (press.fill(t.card, t.hover, t.pressed), Stroke::new(1.0, t.border))
+        (press.fill(t.soft(t.card), t.hover, t.pressed), Stroke::NONE)
     };
     ui.painter().rect(rect, CornerRadius::same(14), fill, stroke, egui::StrokeKind::Inside);
     if marked {
@@ -681,7 +684,7 @@ pub fn split_pill(ui: &mut egui::Ui, icon: &str, label: &str, more: &str) -> (Re
     main.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label));
     arrow.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), more));
     let radius = CornerRadius::same(15);
-    ui.painter().rect(rect, radius, t.card, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+    ui.painter().rect_filled(rect, radius, t.soft(t.panel));
     let left = CornerRadius { nw: 15, sw: 15, ne: 0, se: 0 };
     let right = CornerRadius { nw: 0, sw: 0, ne: 15, se: 15 };
     let main_press = theme::Press::track(ui, &main);
@@ -712,7 +715,7 @@ pub fn icon_pill(ui: &mut egui::Ui, icon: &str, label: &str, primary: bool) -> R
     let (fill, stroke, text) = if primary {
         (press.fill(t.accent, t.accent_text, t.accent.lerp_to_gamma(Color32::BLACK, 0.22)), Stroke::NONE, Color32::WHITE)
     } else {
-        (press.fill(t.card, t.hover, t.pressed), Stroke::new(1.0, t.border), t.text)
+        (press.fill(t.soft(t.card), t.hover, t.pressed), Stroke::NONE, t.text)
     };
     ui.painter().rect(rect, CornerRadius::same(15), fill, stroke, egui::StrokeKind::Inside);
     let body = rect.translate(press.offset());

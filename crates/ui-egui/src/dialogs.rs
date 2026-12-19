@@ -1487,9 +1487,8 @@ fn dialog_preferences(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending) 
 
 fn preferences_scroll(ui: &mut egui::Ui, max: f32, add_contents: impl FnOnce(&mut egui::Ui)) {
     ui.scope(|ui| {
-        ui.spacing_mut().scroll.floating = false;
-        ui.spacing_mut().scroll.bar_inner_margin = 14.0;
-        ui.spacing_mut().scroll.bar_outer_margin = 2.0;
+        // Room is kept for the handle, so it never lies over the cards' right edge.
+        ui.spacing_mut().scroll.floating_allocated_width = 12.0;
         if ui.style().scroll_animation != egui::style::ScrollAnimation::none() {
             ui.style_mut().scroll_animation = egui::style::ScrollAnimation::duration(0.25);
         }
