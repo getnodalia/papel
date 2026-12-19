@@ -566,9 +566,10 @@ impl eframe::App for PapelApp {
 
     /// The window's colour under everything, so no other colour shows at the window's edges or
     /// between the islands while the window resizes.
-    fn clear_color(&self, visuals: &egui::Visuals) -> [f32; 4] {
-        let kind = if visuals.dark_mode { theme::ThemeKind::Dark } else { theme::ThemeKind::Light };
-        theme::Tokens::for_kind(kind).titlebar.to_normalized_gamma_f32()
+    fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
+        // Papel's own theme, not egui's: the saved choice can differ from the system's (a light
+        // Papel on a dark Mac), and the window must clear to the colour the chrome is drawn in.
+        theme::Tokens::for_kind(self.theme).titlebar.to_normalized_gamma_f32()
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -922,5 +923,22 @@ impl PapelApp {
             control.finish_frame(&ctx, self);
             self.control = Some(control);
         }
+    }
+}
+
+#[cfg(test)]
+mod clear_color_tests {
+    use super::*;
+    use eframe::App;
+
+    #[test]
+    fn a_light_papel_clears_to_the_light_window_colour_even_when_the_system_is_dark() {
+        let mut app = PapelApp::new();
+        app.theme = theme::ThemeKind::Light;
+        let light = theme::Tokens::for_kind(theme::ThemeKind::Light).titlebar.to_normalized_gamma_f32();
+        assert_eq!(app.clear_color(&egui::Visuals::dark()), light);
+        app.theme = theme::ThemeKind::Dark;
+        let dark = theme::Tokens::for_kind(theme::ThemeKind::Dark).titlebar.to_normalized_gamma_f32();
+        assert_eq!(app.clear_color(&egui::Visuals::light()), dark);
     }
 }

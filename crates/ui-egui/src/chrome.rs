@@ -679,9 +679,8 @@ const RAIL_FIELD_MARGIN: egui::Vec2 = egui::vec2(1.0, 4.0);
 /// fields match and fit the rail's width. Sized outright: a text field is at least a control wide.
 fn rail_field(ui: &mut egui::Ui, t: &Tokens, edit: egui::TextEdit<'_>) -> egui::Response {
     egui::Frame::NONE
-        .fill(t.field)
-        .stroke(Stroke::new(1.0, t.border))
-        .corner_radius(CornerRadius::same(5))
+        .fill(t.soft(t.panel))
+        .corner_radius(CornerRadius::same(6))
         .show(ui, |ui| {
             ui.spacing_mut().interact_size.x = 0.0;
             ui.add_sized(RAIL_FIELD_SIZE, edit)
