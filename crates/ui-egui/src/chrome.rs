@@ -575,6 +575,10 @@ pub fn mode_bar(app: &mut PapelApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     // The document in the active tab may hide the menu or the tools (`crate::viewer_prefs`).
     let hidden = app.hidden_interface();
+    // The island's rounded corners and the gaps beside it are not part of the panel's frame, so
+    // they showed whatever lies behind the window (black on a transparent or unpainted window).
+    let row = ui.max_rect();
+    ui.painter().rect_filled(egui::Rect::from_min_size(row.min, egui::vec2(row.width(), 48.0)), 0.0, t.titlebar);
     egui::Panel::top("mode_bar")
         .show_separator_line(false)
         .exact_size(48.0)

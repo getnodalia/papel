@@ -480,7 +480,7 @@ pub(crate) fn preferences_header(ui: &mut egui::Ui, t: &Tokens) {
 
 /// Id the selected Preferences pane is kept under.
 pub(crate) fn pane_id() -> egui::Id {
-    egui::Id::new("papel_preferences_pane")
+    egui::Id::unique("papel_preferences_pane")
 }
 
 /// The panes of the column beside the settings: id, label and NDL icon.
