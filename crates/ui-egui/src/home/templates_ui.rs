@@ -74,7 +74,7 @@ fn tile(ui: &mut egui::Ui, t: &Tokens, name: &str, summary: &str, texture: Optio
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
     let press = theme::Press::track(ui, &resp);
     super::card_lift(ui, t, rect, press);
-    ui.painter().rect(rect, CornerRadius::same(10), press.fill(t.card, t.hover, t.pressed), Stroke::new(1.0, t.divider), egui::StrokeKind::Inside);
+    ui.painter().rect(rect, CornerRadius::same(10), press.fill(t.soft(t.panel), t.hover, t.pressed), Stroke::NONE, egui::StrokeKind::Inside);
     let body = rect.translate(press.offset());
 
     // The page, centred on a quiet mat.

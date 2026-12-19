@@ -133,6 +133,12 @@ impl Tokens {
         ctx.data(|d| d.get_temp::<Tokens>(egui::Id::unique("papel-theme"))).unwrap_or_else(|| Self::for_kind(ThemeKind::Light))
     }
 
+    /// A fill a shade off `base`, for controls that carry no outline (NDL: the fill alone sets a
+    /// field, a card or a button off the surface it sits on).
+    pub fn soft(&self, base: Color32) -> Color32 {
+        base.lerp_to_gamma(self.text, if self.dark() { 0.09 } else { 0.055 })
+    }
+
     pub fn dark(&self) -> bool {
         self.kind == ThemeKind::Dark
     }
