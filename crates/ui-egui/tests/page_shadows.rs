@@ -159,6 +159,8 @@ fn checkbox_and_multiple_documents_do_not_edit_pdf_state() {
         .collect();
     h.state_mut().set_option("dialog", "preferences").unwrap();
     h.run_steps(3);
+    h.get_by_role_and_label(egui::accesskit::Role::Tab, "Appearance").click();
+    h.run_steps(3);
     let checkbox = h.get_by_label("Show Page Edge Shadows");
     checkbox.click();
     h.run_steps(2);
