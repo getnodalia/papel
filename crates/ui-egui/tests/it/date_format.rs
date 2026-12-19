@@ -19,7 +19,8 @@ fn shows(h: &Harness<'static, PapelApp>, text: &str) -> bool {
 }
 
 fn retype(h: &mut Harness<'static, PapelApp>, text: &str) {
-    // The preferences scroll; bring the field into view before clicking it.
+    // The date format lives in the Fill & Sign pane.
+    crate::support::preferences_pane(h, "Fill & Sign");
     h.get_by_role_and_label(Role::TextInput, "Pattern").scroll_to_me();
     h.run_steps(4);
     h.get_by_role_and_label(Role::TextInput, "Pattern").click();

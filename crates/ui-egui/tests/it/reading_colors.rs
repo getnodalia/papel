@@ -77,6 +77,7 @@ fn reading_colours_preference_round_trips() {
     });
     h.run_steps(4);
     assert_eq!(h.state().reading_colors, ReadingColors::default());
+    crate::support::preferences_pane(&mut h, "Appearance");
     h.get_by(|n| n.role() == Role::Button && n.label().as_deref() == Some("White on black")).scroll_to_me();
     h.run_steps(4);
     h.get_by(|n| n.role() == Role::Button && n.label().as_deref() == Some("White on black")).click();
@@ -113,12 +114,12 @@ fn reading_presets_follow_appearance_and_do_not_change_the_interface_theme() {
         app
     });
     h.run_steps(6);
+    crate::support::preferences_pane(&mut h, "Appearance");
     assert!(h.query_by_label("Original").is_some());
     let theme = h.state().theme_preference;
     let appearance = h.get_by_label("Light theme").rect();
     let preset = h.get_by(|n| n.role() == Role::Button && n.label().as_deref() == Some("White on black")).rect();
-    let documents = h.get_by_label("Documents and view").rect();
-    assert!(appearance.bottom() < preset.top() && preset.bottom() < documents.top());
+    assert!(appearance.bottom() < preset.top());
     for (label, expected) in [
         ("White on black", ReadingColors::WHITE_ON_BLACK),
         ("Yellow on black", ReadingColors::YELLOW_ON_BLACK),

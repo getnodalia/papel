@@ -1459,6 +1459,7 @@ fn preferences_selects_default_workspace_for_next_open() {
     use egui::accesskit::Role;
     use papel_ui_egui::Mode;
     let mut h = harness(|app| app.set_option("dialog", "preferences").unwrap());
+    crate::support::preferences_pane(&mut h, "Documents and view");
     h.get_by_label("Default workspace mode");
     h.get_by_role_and_label(Role::RadioButton, "Read").scroll_to_me();
     h.run_steps(4);

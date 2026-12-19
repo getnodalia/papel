@@ -1485,8 +1485,9 @@ fn dialog_preferences(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending) 
     let panes: Vec<nodalia_theme::office_prefs::Pane> =
         list.iter().map(|(id, label, icon)| nodalia_theme::office_prefs::Pane::new(id, label, icon)).collect();
     let selected: String = ui.data(|d| d.get_temp(preferences::pane_id())).unwrap_or_else(|| "general".to_owned());
-    let picked = nodalia_theme::office_prefs::preferences(ui, &look, &panes, &selected, |ui| {
-        preferences_scroll(ui, max, |ui| preferences::preferences_body(ui, app, &t));
+    // The pane column scrolls with the settings, so a short window never pushes OK off the screen.
+    let picked = preferences_scroll(ui, max, |ui| {
+        nodalia_theme::office_prefs::preferences(ui, &look, &panes, &selected, |ui| preferences::preferences_body(ui, app, &t))
     });
     if let Some(id) = picked {
         ui.data_mut(|d| d.insert_temp(preferences::pane_id(), id));
@@ -1496,7 +1497,7 @@ fn dialog_preferences(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending) 
     false
 }
 
-fn preferences_scroll(ui: &mut egui::Ui, max: f32, add_contents: impl FnOnce(&mut egui::Ui)) {
+fn preferences_scroll<R>(ui: &mut egui::Ui, max: f32, add_contents: impl FnOnce(&mut egui::Ui) -> R) -> R {
     ui.scope(|ui| {
         // Room is kept for the handle, so it never lies over the cards' right edge.
         ui.spacing_mut().scroll.floating_allocated_width = 12.0;
@@ -1508,8 +1509,10 @@ fn preferences_scroll(ui: &mut egui::Ui, max: f32, add_contents: impl FnOnce(&mu
             .max_height(max)
             .min_scrolled_height(max)
             .animated(true)
-            .show(ui, add_contents);
-    });
+            .show(ui, add_contents)
+            .inner
+    })
+    .inner
 }
 
 /// `Dialog::NumberPages` content. Returns `false` when it has its own buttons and no footer is wanted.
