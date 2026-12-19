@@ -1,7 +1,7 @@
 //! Home tab: recommended tools, open card, pinned folders and recent files (local only, never
 //! another app's list).
 
-use egui::{Align2, CornerRadius, Rect, Sense, Stroke, vec2};
+use egui::{Align2, CornerRadius, Rect, Sense, vec2};
 use papel_engine::catalog;
 
 use crate::theme::{self, Tokens};
@@ -28,8 +28,8 @@ fn tool_card(app: &mut PapelApp, ui: &mut egui::Ui, t: &Tokens, g: &'static cata
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!(g.label)));
     let press = theme::Press::track(ui, &resp);
     card_lift(ui, t, rect, press);
-    let fill = press.fill(t.card, t.hover, t.pressed);
-    ui.painter().rect(rect, CornerRadius::same(10), fill, Stroke::new(1.0, t.divider), egui::StrokeKind::Inside);
+    let fill = press.fill(t.soft(t.panel), t.hover, t.pressed);
+    ui.painter().rect_filled(rect, CornerRadius::same(10), fill);
     let body = rect.translate(press.offset());
     let color = egui::Color32::from_rgb(g.hue[0], g.hue[1], g.hue[2]);
     icons::paint(ui, Rect::from_min_size(body.min + vec2(14.0, 14.0), vec2(22.0, 22.0)), g.icon, 21.0, color);
@@ -84,43 +84,32 @@ pub fn show(app: &mut PapelApp, ui: &mut egui::Ui) {
                     .font(theme::regular(14.0)),
             );
             ui.add_space(14.0);
-            egui::Frame::NONE
-                .fill(t.card)
-                .stroke(Stroke::new(1.0, t.border))
-                .corner_radius(CornerRadius::same(12))
-                .inner_margin(egui::Margin::same(18))
-                .show(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    ui.label(egui::RichText::new(tl!("Recommended tools")).font(theme::semibold(15.0)));
-                    ui.add_space(10.0);
-                    ui.horizontal_wrapped(|ui| {
-                        ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
-                        for id in RECOMMENDED {
-                            if app.is_tool_pinned(id) {
-                                continue;
-                            }
-                            let Some(g) = catalog::group(id) else { continue };
-                            tool_card(app, ui, &t, g, false);
+            egui::Frame::NONE.inner_margin(egui::Margin::ZERO).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(egui::RichText::new(tl!("Recommended tools")).font(theme::semibold(15.0)));
+                ui.add_space(10.0);
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
+                    for id in RECOMMENDED {
+                        if app.is_tool_pinned(id) {
+                            continue;
                         }
-                        let (rect, resp) = ui.allocate_exact_size(vec2(170.0, 104.0), Sense::click());
-                        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("Open file")));
-                        let press = theme::Press::track(ui, &resp);
-                        card_lift(ui, &t, rect, press);
-                        ui.painter().rect(
-                            rect,
-                            CornerRadius::same(10),
-                            press.fill(t.pasteboard, t.hover, t.pressed),
-                            Stroke::new(1.0, t.divider),
-                            egui::StrokeKind::Inside,
-                        );
-                        let body = rect.translate(press.offset());
-                        icons::paint(ui, Rect::from_center_size(body.center() - vec2(0.0, 16.0), vec2(28.0, 28.0)), "folder-open", 26.0, t.icon);
-                        ui.painter().text(body.center() + vec2(0.0, 22.0), Align2::CENTER_CENTER, tl!("Open file"), theme::semibold(13.0), t.text);
-                        if theme::hand(resp).clicked() {
-                            app.open_dialog();
-                        }
-                    });
+                        let Some(g) = catalog::group(id) else { continue };
+                        tool_card(app, ui, &t, g, false);
+                    }
+                    let (rect, resp) = ui.allocate_exact_size(vec2(170.0, 104.0), Sense::click());
+                    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("Open file")));
+                    let press = theme::Press::track(ui, &resp);
+                    card_lift(ui, &t, rect, press);
+                    ui.painter().rect_filled(rect, CornerRadius::same(10), press.fill(t.soft(t.panel), t.hover, t.pressed));
+                    let body = rect.translate(press.offset());
+                    icons::paint(ui, Rect::from_center_size(body.center() - vec2(0.0, 16.0), vec2(28.0, 28.0)), "folder-open", 26.0, t.icon);
+                    ui.painter().text(body.center() + vec2(0.0, 22.0), Align2::CENTER_CENTER, tl!("Open file"), theme::semibold(13.0), t.text);
+                    if theme::hand(resp).clicked() {
+                        app.open_dialog();
+                    }
                 });
+            });
 
             ui.add_space(26.0);
             templates_ui::section(app, ui);
