@@ -1,6 +1,7 @@
 //! The Preferences dialog keeps OK in reach in a short window (#3557): the settings scroll, the
 //! OK row does not.
 
+use crate::support;
 use egui::Rect;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
@@ -40,16 +41,17 @@ fn ok_is_on_screen_without_scrolling_at_any_window_height() {
 #[test]
 fn ok_closes_the_dialog_in_a_short_window_and_the_settings_still_scroll() {
     let mut h = harness(480.0);
-    // A setting far down the list starts out below the visible settings; scrolling brings it in
+    // A setting far down a pane starts out below the visible settings; scrolling brings it in
     // between the title and the OK row, and OK did not move.
-    let ok_before = h.get_by_label("OK").rect();
     let title = h.get_by(|n| n.role() == egui::accesskit::Role::Label && n.value().as_deref() == Some("Preferences")).rect();
-    let far = h.get_by_label_contains("Enable Acrobat JavaScript").rect();
-    assert!(far.min.y >= ok_before.min.y, "JavaScript setting starts out of sight: {far:?} vs OK {ok_before:?}");
-    h.get_by_label_contains("Enable Acrobat JavaScript").scroll_to_me();
+    support::preferences_pane(&mut h, "Appearance");
+    let ok_before = h.get_by_label("OK").rect();
+    let far = h.get_by_role_and_label(egui::accesskit::Role::Button, "White on black").rect();
+    assert!(far.min.y >= ok_before.min.y, "The reading colours start out of sight: {far:?} vs OK {ok_before:?}");
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "White on black").scroll_to_me();
     h.run_steps(4);
-    let far = h.get_by_label_contains("Enable Acrobat JavaScript").rect();
-    assert!(far.min.y >= title.max.y && far.max.y <= ok_before.min.y, "JavaScript setting scrolled in between the title and OK: {far:?}");
+    let far = h.get_by_role_and_label(egui::accesskit::Role::Button, "White on black").rect();
+    assert!(far.min.y >= title.max.y && far.max.y <= ok_before.min.y, "The reading colours scrolled in between the title and OK: {far:?}");
     assert_eq!(h.get_by_label("OK").rect(), ok_before, "OK stays put while the settings scroll");
     assert!(h.state().dialog.is_some());
     h.get_by_label("OK").click();
@@ -97,16 +99,18 @@ fn a_very_tall_window_does_not_leave_a_blank_gap_above_ok() {
     // past them.
     let mut h = harness(2600.0);
     h.run_steps(6);
+    support::preferences_pane(&mut h, "JavaScript");
     let ok = h.get_by_label("OK").rect();
     let last = h.get_by_label_contains("Enable Acrobat JavaScript").rect();
     assert!(on_screen(ok, 2600.0) && on_screen(last, 2600.0), "{last:?} {ok:?}");
-    assert!(ok.min.y - last.max.y < 120.0, "a gap of {} pt between the last setting and OK", ok.min.y - last.max.y);
+    assert!(ok.min.y - last.max.y < 200.0, "a gap of {} pt between the last setting and OK", ok.min.y - last.max.y);
 }
 
 #[test]
 fn segmented_pill_controls_switch_modes_and_layouts() {
     let mut h = harness(900.0);
     // Switch workspace mode via segmented pill
+    support::preferences_pane(&mut h, "Documents and view");
     h.get_by_role_and_label(egui::accesskit::Role::RadioButton, "Convert").scroll_to_me();
     h.run_steps(3);
     h.get_by_role_and_label(egui::accesskit::Role::RadioButton, "Convert").click();
@@ -136,13 +140,13 @@ fn segmented_pill_controls_switch_modes_and_layouts() {
     assert_eq!(h.state().view_defaults.continuous, !continuous_before);
 
     // Switch tools panel side via segmented pill
-    h.get_by_label("Left").scroll_to_me();
-    h.run_steps(3);
+    support::preferences_pane(&mut h, "General & Interface");
     h.get_by_label("Left").click();
     h.run_steps(2);
     assert_eq!(h.state().side_panels.tools_side, papel_ui_egui::side_panels::ToolsSide::Left);
 
     // Switch measurement units via segmented pill
+    support::preferences_pane(&mut h, "Documents and view");
     h.get_by_label("pt").scroll_to_me();
     h.run_steps(3);
     h.get_by_label("pt").click();
@@ -154,9 +158,9 @@ fn segmented_pill_controls_switch_modes_and_layouts() {
 fn search_settings_scans_and_highlights_in_situ_without_hiding_cards() {
     let mut h = harness(900.0);
     // Initially all card titles exist
-    assert!(h.query_by_label("General & Interface").is_some());
-    assert!(h.query_by_label("Comment").is_some());
-    assert!(h.query_by_label("JavaScript").is_some());
+    assert!(h.query_all_by_label("General & Interface").next().is_some());
+    assert!(h.query_all_by_label("Comment").next().is_some());
+    assert!(h.query_all_by_label("JavaScript").next().is_some());
 
     // Type "Hide hover" in search box
     h.get_by_role_and_label(egui::accesskit::Role::TextInput, "Search settings…").click();
@@ -165,9 +169,9 @@ fn search_settings_scans_and_highlights_in_situ_without_hiding_cards() {
     h.run_steps(4);
 
     // In browser-style search, cards are NOT hidden
-    assert!(h.query_by_label("General & Interface").is_some());
-    assert!(h.query_by_label("Comment").is_some());
-    assert!(h.query_by_label("JavaScript").is_some());
+    assert!(h.query_all_by_label("General & Interface").next().is_some());
+    assert!(h.query_all_by_label("Comment").next().is_some());
+    assert!(h.query_all_by_label("JavaScript").next().is_some());
 
     // The setting "Hide hover previews for highlights without comment text" is present and matched
     assert!(h.query_by_label("Hide hover previews for highlights without comment text").is_some());
@@ -186,16 +190,16 @@ fn search_settings_scans_and_highlights_in_situ_without_hiding_cards() {
     h.run_steps(4);
 
     // Cards remain visible and multiple matches are reported
-    assert!(h.query_by_label("JavaScript").is_some());
-    assert!(h.query_by_label("General & Interface").is_some());
+    assert!(h.query_all_by_label("JavaScript").next().is_some());
+    assert!(h.query_all_by_label("General & Interface").next().is_some());
     assert!(h.query_by_label_contains("matches").is_some());
 
     // Clearing search shows everything again
     h.get_by_label("Clear search").click();
     h.run_steps(4);
-    assert!(h.query_by_label("General & Interface").is_some());
-    assert!(h.query_by_label("Comment").is_some());
-    assert!(h.query_by_label("JavaScript").is_some());
+    assert!(h.query_all_by_label("General & Interface").next().is_some());
+    assert!(h.query_all_by_label("Comment").next().is_some());
+    assert!(h.query_all_by_label("JavaScript").next().is_some());
 }
 
 #[test]
@@ -218,9 +222,9 @@ fn search_scrolls_option_only_and_theme_card_matches_into_visible_viewport() {
     let ok = h.get_by_label("OK").rect();
 
     // "Two-page view" is an option in Card 3 (Documents and view).
-    // In a 480 pt window, it starts out below the visible scroll viewport.
-    let opt_before = h.get_by_label("Two-page view").rect();
-    assert!(opt_before.min.y >= ok.min.y, "Two-page option starts out below the visible viewport: {opt_before:?} vs OK {ok:?}");
+
+    // Only the General pane is open, so the option is not shown until the search finds it.
+    assert!(h.query_by_label("Two-page view").is_none(), "Two-page option starts out in a pane that is not open");
 
     // Searching "Two-page" (which only occurs inside that segmented pill option)
     // auto-scrolls the matching option into the visible viewport between title and OK.

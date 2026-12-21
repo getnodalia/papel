@@ -43,54 +43,44 @@ pub fn segmented_pill_choice_a11y_query<T: PartialEq + Copy>(
 ) -> (bool, Option<egui::Response>) {
     let mut changed = false;
     let mut first_match_resp: Option<egui::Response> = None;
-    egui::Frame::new()
-        .fill(t.field)
-        .stroke(Stroke::new(1.0, t.border))
-        .corner_radius(CornerRadius::same(14))
-        .inner_margin(Margin::symmetric(2, 2))
-        .show(ui, |ui| {
-            ui.spacing_mut().item_spacing.x = 2.0;
-            ui.horizontal(|ui| {
-                for &(value, label, a11y_label) in options {
-                    let is_active = *current == value;
-                    let font = theme::medium(12.0);
-                    let text_color = if is_active { Color32::WHITE } else { t.text };
-                    let label_galley = layout_pill_label(ui, label, query, font, text_color);
-                    let w = label_galley.size().x;
-                    let (rect, resp) = ui.allocate_exact_size(vec2(w + 18.0, 24.0), Sense::click());
-                    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, is_active, a11y_label));
+    egui::Frame::new().fill(t.soft(t.card)).corner_radius(CornerRadius::same(14)).inner_margin(Margin::symmetric(2, 2)).show(ui, |ui| {
+        ui.spacing_mut().item_spacing.x = 2.0;
+        ui.horizontal(|ui| {
+            for &(value, label, a11y_label) in options {
+                let is_active = *current == value;
+                let font = theme::medium(12.0);
+                let text_color = if is_active { Color32::WHITE } else { t.text };
+                let label_galley = layout_pill_label(ui, label, query, font, text_color);
+                let w = label_galley.size().x;
+                let (rect, resp) = ui.allocate_exact_size(vec2(w + 18.0, 24.0), Sense::click());
+                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, is_active, a11y_label));
 
-                    if first_match_resp.is_none() && !find_match_ranges(label, query).is_empty() {
-                        first_match_resp = Some(resp.clone());
-                    }
-
-                    if is_active {
-                        ui.painter().rect(rect, CornerRadius::same(12), t.accent, Stroke::NONE, egui::StrokeKind::Inside);
-                    } else {
-                        let press = theme::Press::track(ui, &resp);
-                        let fill = press.fill(Color32::TRANSPARENT, t.hover, t.pressed);
-                        ui.painter().rect(rect, CornerRadius::same(12), fill, Stroke::NONE, egui::StrokeKind::Inside);
-                    }
-                    ui.painter().galley(rect.center() - label_galley.size() / 2.0, label_galley, text_color);
-
-                    if resp.has_focus() {
-                        ui.painter().rect_stroke(
-                            rect.expand(1.0),
-                            CornerRadius::same(13),
-                            Stroke::new(2.0, t.accent_text),
-                            egui::StrokeKind::Outside,
-                        );
-                    }
-
-                    let resp = theme::hand(resp);
-                    let key_select = resp.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Space) || i.key_pressed(egui::Key::Enter));
-                    if (resp.clicked() || key_select) && *current != value {
-                        *current = value;
-                        changed = true;
-                    }
+                if first_match_resp.is_none() && !find_match_ranges(label, query).is_empty() {
+                    first_match_resp = Some(resp.clone());
                 }
-            });
+
+                if is_active {
+                    ui.painter().rect(rect, CornerRadius::same(12), t.accent, Stroke::NONE, egui::StrokeKind::Inside);
+                } else {
+                    let press = theme::Press::track(ui, &resp);
+                    let fill = press.fill(Color32::TRANSPARENT, t.hover, t.pressed);
+                    ui.painter().rect(rect, CornerRadius::same(12), fill, Stroke::NONE, egui::StrokeKind::Inside);
+                }
+                ui.painter().galley(rect.center() - label_galley.size() / 2.0, label_galley, text_color);
+
+                if resp.has_focus() {
+                    ui.painter().rect_stroke(rect.expand(1.0), CornerRadius::same(13), Stroke::new(2.0, t.accent_text), egui::StrokeKind::Outside);
+                }
+
+                let resp = theme::hand(resp);
+                let key_select = resp.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Space) || i.key_pressed(egui::Key::Enter));
+                if (resp.clicked() || key_select) && *current != value {
+                    *current = value;
+                    changed = true;
+                }
+            }
         });
+    });
     (changed, first_match_resp)
 }
 
@@ -110,7 +100,7 @@ pub fn toggle_pill_query(ui: &mut egui::Ui, t: &Tokens, active: &mut bool, label
         (t.accent, Stroke::NONE)
     } else {
         let press = theme::Press::track(ui, &resp);
-        (press.fill(t.field, t.hover, t.pressed), Stroke::new(1.0, t.border))
+        (press.fill(t.soft(t.card), t.hover, t.pressed), Stroke::NONE)
     };
     ui.painter().rect(rect, CornerRadius::same(13), fill, stroke, egui::StrokeKind::Inside);
     ui.painter().galley(rect.center() - label_galley.size() / 2.0, label_galley, text_color);
@@ -151,7 +141,6 @@ pub fn preference_card<R>(
     let card_fill = if t.kind == ThemeKind::Light { Color32::from_rgb(0xF7, 0xF8, 0xFA) } else { Color32::from_rgb(0x24, 0x24, 0x28) };
     egui::Frame::new()
         .fill(card_fill)
-        .stroke(Stroke::new(1.0, t.border))
         .corner_radius(CornerRadius::same(8))
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {
@@ -397,8 +386,7 @@ pub(crate) fn date_language_picker_name(l: &papel_engine::dates::DateLanguage, d
 
 /// Interactive search box widget at the top of Preferences.
 fn preference_search_box_at(ui: &mut egui::Ui, t: &Tokens, query: &mut String, matches_count: Option<usize>, rect: Rect) {
-    let stroke = Stroke::new(1.0, t.border);
-    ui.painter().rect(rect, CornerRadius::same(15), t.field, stroke, egui::StrokeKind::Inside);
+    ui.painter().rect_filled(rect, CornerRadius::same(15), t.soft(t.card));
 
     // Magnifying glass icon: 14pt icon centered vertically at (rect.min.x + 16, rect.center().y)
     let icon_rect = Rect::from_center_size(pos2(rect.min.x + 16.0, rect.center().y), vec2(14.0, 14.0));
@@ -490,7 +478,25 @@ pub(crate) fn preferences_header(ui: &mut egui::Ui, t: &Tokens) {
     }
 }
 
+/// Id the selected Preferences pane is kept under.
+pub(crate) fn pane_id() -> egui::Id {
+    egui::Id::unique("papel_preferences_pane")
+}
+
+/// The panes of the column beside the settings: id, label and NDL icon.
+pub(crate) fn panes() -> [(&'static str, String, &'static str); 6] {
+    [
+        ("general", tl!("General & Interface").to_string(), "settings"),
+        ("appearance", tl_ctx!("theme", "Appearance").to_string(), "sun"),
+        ("documents", tl!("Documents and view").to_string(), "file-text"),
+        ("comment", tl!("Comment").to_string(), "comment"),
+        ("sign", tl!("Fill & Sign").to_string(), "signature"),
+        ("javascript", "JavaScript".to_string(), "code"),
+    ]
+}
+
 /// The body of the Preferences dialog with card layout and browser-style in-situ text scanning.
+/// One pane shows at a time; a search shows every pane's matches.
 pub(crate) fn preferences_body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens) {
     let search_id = egui::Id::unique("papel_preferences_search_query");
     let query: String = ui.data(|d| d.get_temp(search_id)).unwrap_or_default();
@@ -501,48 +507,63 @@ pub(crate) fn preferences_body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens
 
     let should_scroll = !query.trim().is_empty() && query != last_scrolled_query;
     let mut ctx = PrefSearchContext::new(&query, should_scroll);
+    let pane: String = ui.data(|d| d.get_temp(pane_id())).unwrap_or_else(|| "general".to_owned());
+    let searching = !query.trim().is_empty();
+    let shows = |id: &str| searching || pane == id;
 
     // Card 1: General & Interface
     let title1 = tl!("General & Interface");
-    preference_card(ui, t, title1, Some("settings"), &mut ctx, |ui, ctx| {
-        card_general(ui, app, t, ctx);
-    });
-    ui.add_space(12.0);
+    if shows("general") {
+        preference_card(ui, t, title1, Some("settings"), &mut ctx, |ui, ctx| {
+            card_general(ui, app, t, ctx);
+        });
+        ui.add_space(12.0);
+    }
 
     // Card 2: Appearance & Theme
     let title2 = tl_ctx!("theme", "Appearance");
-    preference_card(ui, t, title2, Some("sun"), &mut ctx, |ui, ctx| {
-        card_appearance(ui, app, t, ctx);
-    });
-    ui.add_space(12.0);
+    if shows("appearance") {
+        preference_card(ui, t, title2, Some("sun"), &mut ctx, |ui, ctx| {
+            card_appearance(ui, app, t, ctx);
+        });
+        ui.add_space(12.0);
+    }
 
     // Card 3: Documents and View
     let title3 = tl!("Documents and view");
-    preference_card(ui, t, title3, Some("file-text"), &mut ctx, |ui, ctx| {
-        card_documents_and_view(ui, app, t, ctx);
-    });
-    ui.add_space(12.0);
+    if shows("documents") {
+        preference_card(ui, t, title3, Some("file-text"), &mut ctx, |ui, ctx| {
+            card_documents_and_view(ui, app, t, ctx);
+        });
+        ui.add_space(12.0);
+    }
 
     // Card 4: Comment
     let title4 = tl!("Comment");
-    preference_card(ui, t, title4, Some("message-square-text"), &mut ctx, |ui, ctx| {
-        card_identity(ui, app, t, ctx);
-    });
-    ui.add_space(12.0);
+    if shows("comment") {
+        preference_card(ui, t, title4, Some("message-square-text"), &mut ctx, |ui, ctx| {
+            card_identity(ui, app, t, ctx);
+        });
+        ui.add_space(12.0);
+    }
 
     // Card 5: Fill & Sign
     let title5 = tl!("Fill & Sign");
-    preference_card(ui, t, title5, Some("pen-tool"), &mut ctx, |ui, ctx| {
-        card_fill_and_sign(ui, app, t, ctx);
-    });
-    ui.add_space(12.0);
+    if shows("sign") {
+        preference_card(ui, t, title5, Some("pen-tool"), &mut ctx, |ui, ctx| {
+            card_fill_and_sign(ui, app, t, ctx);
+        });
+        ui.add_space(12.0);
+    }
 
     // Card 6: JavaScript
     let title6 = "JavaScript";
-    preference_card(ui, t, title6, Some("code-xml"), &mut ctx, |ui, ctx| {
-        card_javascript(ui, app, t, ctx);
-    });
-    ui.add_space(12.0);
+    if shows("javascript") {
+        preference_card(ui, t, title6, Some("code-xml"), &mut ctx, |ui, ctx| {
+            card_javascript(ui, app, t, ctx);
+        });
+        ui.add_space(12.0);
+    }
 
     if ctx.first_match_scrolled {
         ui.data_mut(|d| d.insert_temp(last_scrolled_id, query.clone()));

@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use egui::FontId;
 use egui::epaint::text::{Fonts, TextOptions};
 use egui_kittest::Harness;
+use egui_kittest::kittest::Queryable;
 use papel_ui_egui::{PapelApp, i18n, theme};
 
 pub mod fixtures;
@@ -127,4 +128,11 @@ pub fn open_shortcuts_from_the_help_menu(h: &mut Harness<'static, PapelApp>) {
     h.get_by(|n| n.role() == egui::accesskit::Role::MenuItem && n.label().is_some_and(|l| l.starts_with("Keyboard shortcuts"))).click();
     h.run_steps(4);
     assert!(h.state().dialog.is_some(), "Keyboard shortcuts is open");
+}
+
+/// Preferences shows one pane at a time: opens the pane named `label` (a tab of the left column).
+/// `label` is English; the tab is found by its name in the interface language.
+pub fn preferences_pane(h: &mut Harness<'static, PapelApp>, label: &str) {
+    h.get_by_role_and_label(egui::accesskit::Role::Tab, i18n::t(label)).click();
+    h.run_steps(3);
 }
