@@ -124,7 +124,7 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         icon: "file-pen-line",
         hue: PINK,
         badge: None,
-        availability: Planned("M7"),
+        availability: Ready,
         sections: &[
             ToolSection {
                 title: "Modify page",
@@ -300,14 +300,14 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
     ToolGroup {
         id: "redact",
         label: "Redact a PDF",
-        icon: "rectangle-horizontal",
+        icon: "redact",
         hue: RED,
         badge: None,
         availability: Ready,
         sections: &[ToolSection {
             title: "Redact",
             items: &[
-                item("Redact text and images", "rectangle-horizontal", "redact.mark", Ready),
+                item("Redact text and images", "redact", "redact.mark", Ready),
                 item("Redact pages", "file-x", "redact.pages", Ready),
                 item("Find text and redact", "file-search", "redact.search", Ready),
                 item("Set properties", "settings-2", "redact.properties", Ready),
@@ -318,14 +318,14 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
     ToolGroup {
         id: "compress",
         label: "Compress a PDF",
-        icon: "file-down",
+        icon: "minimize-2",
         hue: RED,
         badge: None,
         availability: Ready,
         sections: &[ToolSection {
             title: "Optimize",
             items: &[
-                item("Reduce file size", "file-down", "optimize.reduce", Ready),
+                item("Reduce file size", "minimize-2", "optimize.reduce", Ready),
                 item("Advanced optimization", "settings-2", "optimize.advanced", Ready),
                 item("Audit space usage", "gauge", "optimize.audit", Planned("M11")),
             ],

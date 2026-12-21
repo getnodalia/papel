@@ -1,5 +1,5 @@
-//! Home tab: recommended tools, open card, pinned folders and recent files (local only, never
-//! another app's list).
+//! Home: recent files, recommended and pinned tools and pinned folders (local only, never another
+//! app's list). The File screen (`crate::backstage`) shows it.
 
 use egui::{Align2, CornerRadius, Rect, Sense, vec2};
 use papel_engine::catalog;
@@ -72,172 +72,161 @@ fn tool_card(app: &mut PapelApp, ui: &mut egui::Ui, t: &Tokens, g: &'static cata
     }
 }
 
-/// Draw the Home page with the welcome text, recommended tools and recent documents.
-pub fn show(app: &mut PapelApp, ui: &mut egui::Ui) {
+/// The Home page: the welcome, the recommended and pinned tools, the pinned folders and the
+/// recent files. New has the templates and Open the files on this device.
+pub(crate) fn body(app: &mut PapelApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
-    egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-        egui::Frame::NONE.inner_margin(egui::Margin { left: 36, right: 36, top: 28, bottom: 28 }).show(ui, |ui| {
-            ui.label(egui::RichText::new(tl!("Welcome to Papel")).font(theme::semibold(24.0)));
-            ui.label(
-                egui::RichText::new(tl!("An open-source PDF workbench — local, private, and scriptable."))
-                    .color(t.text_muted)
-                    .font(theme::regular(14.0)),
-            );
-            ui.add_space(14.0);
-            egui::Frame::NONE.inner_margin(egui::Margin::ZERO).show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.label(egui::RichText::new(tl!("Recommended tools")).font(theme::semibold(15.0)));
-                ui.add_space(10.0);
-                ui.horizontal_wrapped(|ui| {
-                    ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
-                    for id in RECOMMENDED {
-                        if app.is_tool_pinned(id) {
-                            continue;
-                        }
-                        let Some(g) = catalog::group(id) else { continue };
-                        tool_card(app, ui, &t, g, false);
-                    }
-                    let (rect, resp) = ui.allocate_exact_size(vec2(170.0, 104.0), Sense::click());
-                    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("Open file")));
-                    let press = theme::Press::track(ui, &resp);
-                    card_lift(ui, &t, rect, press);
-                    ui.painter().rect_filled(rect, CornerRadius::same(10), press.fill(t.soft(t.panel), t.hover, t.pressed));
-                    let body = rect.translate(press.offset());
-                    icons::paint(ui, Rect::from_center_size(body.center() - vec2(0.0, 16.0), vec2(28.0, 28.0)), "folder-open", 26.0, t.icon);
-                    ui.painter().text(body.center() + vec2(0.0, 22.0), Align2::CENTER_CENTER, tl!("Open file"), theme::semibold(13.0), t.text);
-                    if theme::hand(resp).clicked() {
-                        app.open_dialog();
-                    }
-                });
-            });
+    ui.label(egui::RichText::new(tl!("Welcome to Papel")).font(theme::regular(28.0)));
+    ui.label(
+        egui::RichText::new(tl!("An open-source PDF workbench — local, private, and scriptable.")).color(t.text_muted).font(theme::regular(14.0)),
+    );
+    ui.add_space(20.0);
+    // The recent files come first, as in the other office apps.
+    if app.recent_limit > 0 {
+        recent_section(app, ui);
+        ui.add_space(26.0);
+    }
+    ui.label(egui::RichText::new(tl!("Recommended tools")).font(theme::semibold(15.0)));
+    ui.add_space(8.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
+        for id in RECOMMENDED {
+            if app.is_tool_pinned(id) {
+                continue;
+            }
+            let Some(g) = catalog::group(id) else { continue };
+            tool_card(app, ui, &t, g, false);
+        }
+    });
+    ui.add_space(26.0);
+    pinned_section(app, ui, &t);
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        ui.add_space(26.0);
+        crate::folders_ui::section(app, ui);
+    }
+    ui.add_space(20.0);
+    widgets::section_title(ui, tl!("Privacy"));
+    ui.label(
+        egui::RichText::new(tl!("Papel works offline. No telemetry, no account, and no cloud processing unless you add a provider."))
+            .color(t.text_muted),
+    );
+}
 
-            ui.add_space(26.0);
-            templates_ui::section(app, ui);
-
-            ui.add_space(26.0);
-            let mut unpin_tool = None;
-            ui.horizontal(|ui| {
-                ui.label(egui::RichText::new(tl!("Pinned Tools")).font(theme::semibold(17.0)));
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if widgets::ghost_button(ui, "pin", tl!("Pin a tool…")).clicked() {
-                        app.dialog = Some(crate::Dialog::PinTool);
-                    }
-                });
-            });
-            ui.add_space(4.0);
-            if app.pinned_tools.is_empty() {
-                ui.label(egui::RichText::new(tl!("Pin your favorite tools here for quick access.")).color(t.text_muted));
-            } else {
-                ui.add_space(6.0);
-                let pinned = app.pinned_tools.clone();
-                ui.horizontal_wrapped(|ui| {
-                    ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
-                    for id in &pinned {
-                        let Some(g) = catalog::group(id) else { continue };
-                        if let Some(to_unpin) = tool_card(app, ui, &t, g, true) {
-                            unpin_tool = Some(to_unpin);
-                        }
-                    }
-                });
+fn pinned_section(app: &mut PapelApp, ui: &mut egui::Ui, t: &Tokens) {
+    let mut unpin_tool = None;
+    ui.horizontal(|ui| {
+        ui.label(egui::RichText::new(tl!("Pinned Tools")).font(theme::semibold(15.0)));
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            if widgets::ghost_button(ui, "pin", tl!("Pin a tool…")).clicked() {
+                app.dialog = Some(crate::Dialog::PinTool);
             }
-            if let Some(id) = unpin_tool {
-                app.unpin_tool(id);
-            }
-
-            #[cfg(not(target_arch = "wasm32"))]
-            {
-                ui.add_space(26.0);
-                crate::folders_ui::section(app, ui);
-            }
-
-            let mut clear = false;
-            // Preferences can turn the list off (#5572).
-            if app.recent_limit > 0 {
-                ui.add_space(26.0);
-                ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new(tl!("Recent")).font(theme::semibold(17.0)));
-                    if !app.recent.is_empty() {
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            let resp = widgets::ghost_button(ui, "trash-2", tl!("Clear"));
-                            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("Clear Recent Files")));
-                            clear = resp.on_hover_text(tl!("Clear Recent Files")).clicked();
-                        });
-                    }
-                });
-                ui.add_space(8.0);
-                if app.recent.is_empty() {
-                    ui.label(egui::RichText::new(tl!("Files you open in Papel appear here. Drop a PDF anywhere to open it.")).color(t.text_muted));
-                }
-            }
-            let mut open = None;
-            let mut remove = None;
-            for r in app.recent.iter().take(app.recent_limit) {
-                let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 46.0), Sense::click());
-                resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &r.name));
-                let press = theme::Press::track(ui, &resp);
-                // The row, not its response: the pointer stays "in" the row over its remove button.
-                let hovered = ui.rect_contains_pointer(rect);
-                if hovered && press.hover < 0.04 && press.down < 0.04 {
-                    // The remove button sits in the row, so the row response may not be hovered.
-                    ui.painter().rect_filled(rect, CornerRadius::same(8), t.hover);
-                } else {
-                    press.wash(ui, rect, 8, false);
-                }
-                if hovered {
-                    // Remove just this file from the list (#430); the file itself is untouched.
-                    let x_rect = Rect::from_center_size(rect.right_center() - vec2(26.0, 0.0), vec2(28.0, 28.0));
-                    let x = ui.interact(x_rect, ui.scope_id().with(("remove-recent", &r.path)), Sense::click());
-                    let label = crate::i18n::fmt(tl!("Remove {name} from Recent"), &[("name", &r.name)]);
-                    x.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &label));
-                    if x.hovered() {
-                        ui.painter().rect_filled(x_rect, CornerRadius::same(6), t.pressed);
-                    }
-                    icons::paint(ui, x_rect.shrink(6.0), "x", 16.0, t.icon);
-                    if x.on_hover_text(tl!("Remove from Recent")).clicked() {
-                        remove = Some(r.path.clone());
-                    }
-                }
-                let body = rect.translate(press.offset());
-                icons::paint(
-                    ui,
-                    Rect::from_min_size(body.min + vec2(10.0, 11.0), vec2(24.0, 24.0)),
-                    "file-text",
-                    22.0,
-                    egui::Color32::from_rgb(0xE0, 0x3E, 0x3E),
-                );
-                // Room on the right for the remove button.
-                let detail = ui.painter().text(
-                    body.right_center() - vec2(48.0, 0.0),
-                    Align2::RIGHT_CENTER,
-                    format!("{}  ·  {}", crate::i18n::trn(crate::i18n::current(), r.pages as u64, "{n} page", "{n} pages"), human_size(r.size)),
-                    theme::regular(12.0),
-                    t.text_muted,
-                );
-                // The name and path stop short of the page count; hovering shows the whole path.
-                let width = detail.left() - 16.0 - (body.left() + 46.0);
-                widgets::row_text(ui, body.min + vec2(46.0, 15.0), r.name.as_str(), theme::medium(13.5), t.text, width);
-                widgets::row_text(ui, body.min + vec2(46.0, 32.0), r.path.as_str(), theme::regular(11.0), t.text_faint, width);
-                if theme::hand(resp).on_hover_text(&r.path).clicked() {
-                    open = Some(r.path.clone());
-                }
-            }
-            if let Some(p) = open {
-                app.open_recent(&p);
-            }
-            if let Some(p) = remove {
-                app.recent.retain(|r| r.path != p);
-            }
-            if clear {
-                app.execute("file.clear_recent");
-            }
-            ui.add_space(20.0);
-            widgets::section_title(ui, tl!("Privacy"));
-            ui.label(
-                egui::RichText::new(tl!("Papel works offline. No telemetry, no account, and no cloud processing unless you add a provider."))
-                    .color(t.text_muted),
-            );
         });
     });
+    ui.add_space(4.0);
+    if app.pinned_tools.is_empty() {
+        ui.label(egui::RichText::new(tl!("Pin your favorite tools here for quick access.")).color(t.text_muted));
+    } else {
+        ui.add_space(6.0);
+        let pinned = app.pinned_tools.clone();
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = vec2(14.0, 14.0);
+            for id in &pinned {
+                let Some(g) = catalog::group(id) else { continue };
+                if let Some(to_unpin) = tool_card(app, ui, t, g, true) {
+                    unpin_tool = Some(to_unpin);
+                }
+            }
+        });
+    }
+    if let Some(id) = unpin_tool {
+        app.unpin_tool(id);
+    }
+}
+
+/// The recent files, newest first, each with a button that forgets it. Nothing when Preferences
+/// turns the list off (#5572).
+pub(crate) fn recent_section(app: &mut PapelApp, ui: &mut egui::Ui) {
+    if app.recent_limit == 0 {
+        return;
+    }
+    let t = Tokens::get(ui.ctx());
+    let mut clear = false;
+    ui.horizontal(|ui| {
+        ui.label(egui::RichText::new(tl!("Recent")).font(theme::semibold(15.0)));
+        if !app.recent.is_empty() {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let resp = widgets::ghost_button(ui, "trash-2", tl!("Clear"));
+                resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("Clear Recent Files")));
+                clear = resp.on_hover_text(tl!("Clear Recent Files")).clicked();
+            });
+        }
+    });
+    ui.add_space(8.0);
+    if app.recent.is_empty() {
+        ui.label(egui::RichText::new(tl!("Files you open in Papel appear here. Drop a PDF anywhere to open it.")).color(t.text_muted));
+    }
+    let mut open = None;
+    let mut remove = None;
+    for r in app.recent.iter().take(app.recent_limit) {
+        let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 46.0), Sense::click());
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &r.name));
+        let press = theme::Press::track(ui, &resp);
+        // The row, not its response: the pointer stays "in" the row over its remove button.
+        let hovered = ui.rect_contains_pointer(rect);
+        if hovered && press.hover < 0.04 && press.down < 0.04 {
+            // The remove button sits in the row, so the row response may not be hovered.
+            ui.painter().rect_filled(rect, CornerRadius::same(8), t.hover);
+        } else {
+            press.wash(ui, rect, 8, false);
+        }
+        if hovered {
+            // Remove just this file from the list (#430); the file itself is untouched.
+            let x_rect = Rect::from_center_size(rect.right_center() - vec2(26.0, 0.0), vec2(28.0, 28.0));
+            let x = ui.interact(x_rect, ui.scope_id().with(("remove-recent", &r.path)), Sense::click());
+            let label = crate::i18n::fmt(tl!("Remove {name} from Recent"), &[("name", &r.name)]);
+            x.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &label));
+            if x.hovered() {
+                ui.painter().rect_filled(x_rect, CornerRadius::same(6), t.pressed);
+            }
+            icons::paint(ui, x_rect.shrink(6.0), "x", 16.0, t.icon);
+            if x.on_hover_text(tl!("Remove from Recent")).clicked() {
+                remove = Some(r.path.clone());
+            }
+        }
+        let body = rect.translate(press.offset());
+        icons::paint(
+            ui,
+            Rect::from_min_size(body.min + vec2(10.0, 11.0), vec2(24.0, 24.0)),
+            "file-text",
+            22.0,
+            egui::Color32::from_rgb(0xE0, 0x3E, 0x3E),
+        );
+        // Room on the right for the remove button.
+        let detail = ui.painter().text(
+            body.right_center() - vec2(48.0, 0.0),
+            Align2::RIGHT_CENTER,
+            format!("{}  ·  {}", crate::i18n::trn(crate::i18n::current(), r.pages as u64, "{n} page", "{n} pages"), human_size(r.size)),
+            theme::regular(12.0),
+            t.text_muted,
+        );
+        // The name and path stop short of the page count; hovering shows the whole path.
+        let width = detail.left() - 16.0 - (body.left() + 46.0);
+        widgets::row_text(ui, body.min + vec2(46.0, 15.0), r.name.as_str(), theme::medium(13.5), t.text, width);
+        widgets::row_text(ui, body.min + vec2(46.0, 32.0), r.path.as_str(), theme::regular(11.0), t.text_faint, width);
+        if theme::hand(resp).on_hover_text(&r.path).clicked() {
+            open = Some(r.path.clone());
+        }
+    }
+    if let Some(p) = open {
+        app.open_recent(&p);
+    }
+    if let Some(p) = remove {
+        app.recent.retain(|r| r.path != p);
+    }
+    if clear {
+        app.execute("file.clear_recent");
+    }
 }
 
 #[cfg(test)]
@@ -255,7 +244,7 @@ mod tests {
                     ui.ctx().set_fonts(theme::font_definitions());
                     fonts = true;
                 }
-                show(app, ui);
+                body(app, ui);
             },
             app,
         )
@@ -302,7 +291,7 @@ mod tests {
             .join(" · ");
         let output = ctx
             .run_ui(egui::RawInput { screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(1440.0, 900.0))), ..Default::default() }, |ui| {
-                show(&mut app, ui)
+                body(&mut app, ui)
             });
         crate::i18n::set_current(crate::i18n::Lang::EN);
         let text_shapes: Vec<_> =

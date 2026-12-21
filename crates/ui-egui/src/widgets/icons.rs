@@ -13,9 +13,12 @@ use egui::{Color32, Rect, Response, Stroke, Vec2};
 use crate::icon_data::ICONS;
 use crate::theme::{self, Tokens};
 
+/// Lucide glyphs are drawn as heavy as the NDL ones beside them (`nodalia_theme::icons::BOLD_STROKE`).
+const LUCIDE_STROKE: &str = "2.25";
+
 fn white_icons() -> &'static SvgIconSet {
     static MAP: OnceLock<SvgIconSet> = OnceLock::new();
-    MAP.get_or_init(|| SvgIconSet::new(ICONS, SvgStyle { current_color: "#ffffff", stroke_width: Some("1.75") }, "bytes://icons/", "square"))
+    MAP.get_or_init(|| SvgIconSet::new(ICONS, SvgStyle { current_color: "#ffffff", stroke_width: Some(LUCIDE_STROKE) }, "bytes://icons/", "square"))
 }
 
 /// The NDL icon drawn for a name Papel uses: its own NDL name, or the NDL counterpart of a Lucide
@@ -41,7 +44,9 @@ pub fn ndl_name(name: &str) -> Option<&'static str> {
         "ellipsis-vertical" => "more-vertical",
         "file-down" => "export",
         "file-input" => "import",
-        "file-plus" => "new",
+        "file-output" => "export",
+        "file-plus" | "file-plus-2" => "new",
+        "files" => "pages",
         "flip-horizontal-2" => "flip",
         "flip-vertical-2" => "flip-vertical",
         "folder-open" => "open",
@@ -165,18 +170,10 @@ pub fn labeled_button(ui: &mut egui::Ui, name: &str, box_size: f32, selected: bo
     let resp = IconButton::new(label, Vec2::splat(box_size), &style).selected(selected).show(ui, |_, rect, tint| painted = Some((rect, tint)));
     if let Some((rect, tint)) = painted {
         let press = theme::Press::track(ui, &resp);
-        let mut shapes = Vec::with_capacity(2);
+        let mut shapes = Vec::with_capacity(1);
         let fill = press.wash_color(&t, selected);
         if fill.a() > 0 {
             shapes.push(egui::Shape::rect_filled(rect, t.radius, fill));
-        }
-        if selected {
-            shapes.push(egui::Shape::rect_stroke(
-                rect.shrink(0.5),
-                t.radius,
-                Stroke::new(1.0, t.accent.gamma_multiply(0.45)),
-                egui::StrokeKind::Inside,
-            ));
         }
         ui.painter().set(wash, egui::Shape::Vec(shapes));
         // The glyph shrinks a little and drops a pixel while the pointer is down.
@@ -203,6 +200,22 @@ mod tests {
     }
 
     #[test]
+    fn lucide_glyphs_are_as_heavy_as_the_ndl_ones() {
+        assert_eq!(LUCIDE_STROKE, nodalia_theme::icons::BOLD_STROKE.to_string());
+    }
+
+    #[test]
+    fn tools_do_not_share_an_icon() {
+        let mut seen = HashMap::new();
+        for g in papel_engine::catalog::TOOL_GROUPS {
+            let drawn = ndl_name(g.icon).unwrap_or(g.icon);
+            if let Some(other) = seen.insert(drawn, g.id) {
+                panic!("{} and {other} both show {drawn}", g.id);
+            }
+        }
+    }
+
+    #[test]
     fn every_command_icon_exists() {
         for c in papel_engine::commands::COMMANDS {
             assert!(super::exists(c.icon), "missing icon {} ({})", c.icon, c.id);
@@ -211,7 +224,7 @@ mod tests {
 
     #[test]
     fn shared_catalog_preserves_existing_icons_and_fallback_uri() {
-        assert_eq!(ICONS.len(), 191);
+        assert_eq!(ICONS.len(), 192);
         assert!(exists("minimize-2"));
         for (name, original) in ICONS {
             if let Some(ndl) = ndl_name(name) {
@@ -219,8 +232,9 @@ mod tests {
                 assert_eq!(uri.as_ref(), format!("bytes://ndl-icons/{ndl}.svg"));
                 continue;
             }
-            let expected =
-                String::from_utf8_lossy(original).replace("currentColor", "#ffffff").replace("stroke-width=\"2\"", "stroke-width=\"1.75\"");
+            let expected = String::from_utf8_lossy(original)
+                .replace("currentColor", "#ffffff")
+                .replace("stroke-width=\"2\"", &format!("stroke-width=\"{LUCIDE_STROKE}\""));
             let egui::ImageSource::Bytes { uri, bytes } = source(name) else { panic!("expected SVG bytes") };
             assert_eq!(uri.as_ref(), format!("bytes://icons/{name}.svg"));
             assert_eq!(bytes.as_ref(), expected.as_bytes(), "{name}");

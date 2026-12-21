@@ -2,7 +2,7 @@
 //! field, filling the workspace instead of the sidebar. The sidebar's expand button opens it;
 //! its collapse button, Esc or choosing a tool closes it again.
 
-use egui::{Align2, Color32, CornerRadius, Rect, Sense, Stroke, vec2};
+use egui::{Align2, Color32, CornerRadius, Rect, Sense, vec2};
 use papel_engine::catalog::{self, Availability, TOOL_CATEGORIES, ToolGroup};
 
 use crate::theme::{self, Tokens};
@@ -50,7 +50,7 @@ pub fn show(app: &mut PapelApp, ui: &mut egui::Ui) {
         return;
     }
     let mut chosen = None;
-    egui::Frame::NONE.fill(t.panel).show(ui, |ui| {
+    egui::Frame::NONE.fill(t.panel).corner_radius(theme::ISLAND_RADIUS).show(ui, |ui| {
         ui.set_min_size(ui.available_size());
         egui::Frame::NONE.inner_margin(egui::Margin { left: 36, right: 28, top: 20, bottom: 12 }).show(ui, |ui| {
             ui.horizontal(|ui| {
@@ -110,14 +110,14 @@ pub fn show(app: &mut PapelApp, ui: &mut egui::Ui) {
 }
 
 /// One tool's tile: its icon and name, then the `items` the search found it by or, when there are
-/// none, its availability (a planned tool is greyed out with its milestone). A name or note cut
+/// none, its availability (a planned tool is greyed out). A name or note cut
 /// short shows in full on hover.
 fn tile(ui: &mut egui::Ui, t: &Tokens, g: &ToolGroup, items: &[&'static str]) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(TILE, Sense::click());
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!(g.label)));
     let press = theme::Press::track(ui, &resp);
     crate::home::card_lift(ui, t, rect, press);
-    ui.painter().rect(rect, CornerRadius::same(10), press.fill(t.card, t.hover, t.pressed), Stroke::new(1.0, t.divider), egui::StrokeKind::Inside);
+    ui.painter().rect_filled(rect, CornerRadius::same(10), press.fill(t.soft(t.panel), t.hover, t.pressed));
     let body = rect.translate(press.offset());
     let ready = g.availability == Availability::Ready;
     let hue = Color32::from_rgb(g.hue[0], g.hue[1], g.hue[2]);
@@ -134,7 +134,7 @@ fn tile(ui: &mut egui::Ui, t: &Tokens, g: &ToolGroup, items: &[&'static str]) ->
     let note = if items.is_empty() {
         match g.availability {
             Availability::Ready => String::new(),
-            Availability::Planned(m) => format!("{} · {m}", tl!("Planned")),
+            Availability::Planned(_) => tl!("Planned").to_owned(),
             Availability::Provider => g.badge.map(|b| tl!(b).to_owned()).unwrap_or_default(),
         }
     } else {

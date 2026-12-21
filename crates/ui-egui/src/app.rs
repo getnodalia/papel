@@ -141,6 +141,7 @@ impl PapelApp {
             all_tools_full: false,
             all_tools_query: String::new(),
             all_tools_tab: (None, false),
+            file: crate::FileScreen::default(),
             recent: Vec::new(),
             recent_limit: crate::RECENT_FILES_DEFAULT,
             reopen_last_session: false,
@@ -435,7 +436,10 @@ impl PapelApp {
         // Full screen draws the page alone: not the palette, nor the OCR Verify screen it was
         // entered over. Dialogs and prompts show there too.
         let shown = !(self.full_screen && self.active.is_some());
-        self.modal_open() || self.pending_full_screen.is_some() || self.updates.prompt_open() || (self.palette_open || self.ocr_verify.open) && shown
+        self.modal_open()
+            || self.pending_full_screen.is_some()
+            || self.updates.prompt_open()
+            || (self.palette_open || self.ocr_verify.open || self.file_over_document()) && shown
     }
 
     /// A dialog or prompt is open over the window: the keyboard is its own, and nothing may act
@@ -748,7 +752,7 @@ impl PapelApp {
         self.shortcuts(ctx);
         // Scrolling and group-drag previews are transient: never resume after changing tabs,
         // opening a modal/palette, or returning to a window that lost focus.
-        let blocked = self.modal_open() || self.palette_open || !ctx.input(|i| i.focused);
+        let blocked = self.modal_open() || self.palette_open || self.file_over_document() || !ctx.input(|i| i.focused);
         for (index, view) in self.views.iter_mut().enumerate() {
             let shut = blocked || self.active != Some(index);
             view.objects.set_input_blocked(shut);
@@ -866,6 +870,7 @@ impl PapelApp {
         if !hidden.mode_bar(self.menus_outside_window()) {
             chrome::mode_bar(self, ui);
         }
+        self.sync_file_screen();
         // Another mode or the Home tab puts the OCR Verify screen away, as Exit does; Correct
         // recognized text brings it back with its review as it was.
         if self.ocr_verify.open && (self.active.is_none() || self.ocr_verify.shown_in.is_some_and(|m| m != self.mode)) {
@@ -896,8 +901,16 @@ impl PapelApp {
         // and the document area, each rounded, with the window's colour showing between them.
         let t = theme::Tokens::get(&ctx);
         let half = (theme::ISLAND_GAP / 2.0) as i8;
-        let outer = egui::Frame::NONE.fill(t.titlebar).inner_margin(egui::Margin { left: half, right: half, top: half, bottom: half });
+        let file_screen = self.file_screen_showing();
+        let side = if file_screen { 0 } else { half };
+        let top = if file_screen { theme::ISLAND_GAP as i8 } else { half };
+        let outer = egui::Frame::NONE.fill(t.titlebar).inner_margin(egui::Margin { left: side, right: side, top, bottom: side });
         egui::CentralPanel::default().frame(outer).show(ui, |ui| {
+            // The File screen takes the place of the panels and the pages, and spaces its own islands.
+            if file_screen {
+                backstage::show(self, ui);
+                return;
+            }
             if !hidden.window_ui {
                 side_panels::show(self, ui);
             }

@@ -35,8 +35,8 @@ fn harness(setup: impl FnOnce(&mut PapelApp) + 'static) -> Harness<'static, Pape
 fn home_shows_welcome_and_tools() {
     let h = harness(|_| {});
     h.get_by_label_contains("Welcome to Papel");
-    assert!(h.query_all_by_label("Organize pages").count() >= 2, "tool list + home card");
-    h.get_by_label("Open file");
+    h.get_by_label("Organize pages");
+    assert!(h.query_by_label("Expand all tools").is_none(), "the File navigation takes the tool list's place");
 }
 
 #[test]
@@ -118,6 +118,8 @@ fn home_removes_one_recent_file_or_clears_them_all() {
 #[test]
 fn every_catalog_tool_is_listed_after_view_more() {
     let mut h = harness(|_| {});
+    h.get_by_label("All tools").click();
+    h.run_steps(3);
     h.get_by_label("View more").click();
     h.run_steps(3);
     for g in papel_engine::catalog::TOOL_GROUPS {
@@ -128,6 +130,8 @@ fn every_catalog_tool_is_listed_after_view_more() {
 #[test]
 fn expanded_all_tools_lists_every_tool_by_category_and_searches() {
     let mut h = harness(|_| {});
+    h.get_by_label("All tools").click();
+    h.run_steps(3);
     h.get_by_label("Expand all tools").click();
     h.run_steps(3);
     assert!(h.state().all_tools_full);

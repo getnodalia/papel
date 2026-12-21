@@ -73,8 +73,7 @@ pub fn tab_strip(app: &mut PapelApp, ui: &mut egui::Ui) {
                     ui.add_space(window_controls::SIDE_GAP - 4.0);
                 }
                 if icons::button(ui, "house", button, app.active.is_none() && !app.combine_showing(), tl!("Home")).clicked() {
-                    app.active = None;
-                    app.combine_tab.focused = false;
+                    app.open_file_page(crate::FilePage::Home);
                 }
                 // Reserve the menu button and its gap outside the scrolling tabs.
                 let controls_width = button + 12.0 + window_controls::width(&controls.right);
@@ -612,7 +611,7 @@ pub fn mode_bar(app: &mut PapelApp, ui: &mut egui::Ui) {
                 let inline_tabs = avail >= tabs_w + MODE_BAR_RIGHT + MODE_BAR_SEARCH_MIN;
                 if inline_tabs {
                     for (mode, label) in modes {
-                        if widgets::mode_tab(ui, tl!(label), app.mode == mode).clicked() {
+                        if widgets::mode_tab(ui, tl!(label), app.mode == mode && !app.file_screen_showing()).clicked() {
                             app.switch_mode(mode, true);
                         }
                     }

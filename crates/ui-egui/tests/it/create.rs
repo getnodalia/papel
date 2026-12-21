@@ -403,13 +403,14 @@ fn a_blank_page_is_on_the_system_regions_paper() {
 }
 
 #[test]
-fn a_template_from_home_opens_as_a_new_fillable_document() {
+fn a_template_from_new_opens_as_a_new_fillable_document() {
     use egui_kittest::{Harness, kittest::Queryable};
     let mut h = Harness::builder().with_size(egui::vec2(1400.0, 2400.0)).build_eframe(|_cc| {
         let mut app = PapelApp::new();
         app.set_option("language", "en").unwrap();
         app
     });
+    assert!(h.state_mut().execute("create.template"));
     h.run_steps(6);
     assert!(h.state().session.docs().is_empty());
     h.get_by_label("Timesheet").click();
@@ -422,7 +423,7 @@ fn a_template_from_home_opens_as_a_new_fillable_document() {
 }
 
 #[test]
-fn the_template_command_goes_to_home_and_every_template_has_a_tile() {
+fn the_template_command_goes_to_new_and_every_template_has_a_tile() {
     use egui_kittest::{Harness, kittest::Queryable};
     let mut h = Harness::builder().with_size(egui::vec2(760.0, 4800.0)).build_eframe(|_cc| {
         let mut app = PapelApp::new();
@@ -434,7 +435,7 @@ fn the_template_command_goes_to_home_and_every_template_has_a_tile() {
     assert!(h.state().active.is_some());
     h.state_mut().execute("create.template");
     h.run_steps(8);
-    assert!(h.state().active.is_none(), "the command takes the window to Home");
+    assert!(h.state().active.is_none(), "the command takes the window to the start pages");
     // A narrow window wraps the grid instead of cutting it: every template is on a tile.
     for template in papel_engine::templates::list(papel_engine::templates::Lang::En) {
         h.get_by_label(template.name);

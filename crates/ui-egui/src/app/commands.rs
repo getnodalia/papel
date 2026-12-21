@@ -17,13 +17,13 @@ impl PapelApp {
             self.execute(command);
             return;
         }
-        // Not implemented yet: say which milestone ships it.
+        // Not implemented yet: say so.
         let when = papel_engine::catalog::TOOL_GROUPS
             .iter()
             .flat_map(|g| g.sections.iter().flat_map(|s| s.items.iter()))
             .find(|i| i.command == command)
             .map(|i| match i.availability {
-                papel_engine::catalog::Availability::Planned(m) => crate::i18n::fmt(tl!("ships in milestone {m}"), &[("m", m)]),
+                papel_engine::catalog::Availability::Planned(_) => tl!("is not available yet").to_string(),
                 papel_engine::catalog::Availability::Provider => tl!("needs an AI provider (off by default)").to_string(),
                 papel_engine::catalog::Availability::Ready => tl!("is available").to_string(),
             })
@@ -52,6 +52,7 @@ impl PapelApp {
 
     pub(crate) fn reveal_tools(&mut self) {
         self.left_open = true;
+        self.file.make_room_for_tools();
     }
 
     /// Enter a tool from the catalogue, Home, palette or control channel. Organize is a
@@ -130,12 +131,13 @@ impl PapelApp {
         if self.mode != Mode::AllTools {
             self.switch_mode(Mode::AllTools, true);
         }
+        self.file.make_room_for_tools();
         self.all_tools_full = true;
         self.all_tools_tab = self.shown_tab();
     }
 
     /// The tab at the front: the active document, or else whether Combine files shows over Home.
-    pub(super) fn shown_tab(&self) -> (Option<DocId>, bool) {
+    pub(crate) fn shown_tab(&self) -> (Option<DocId>, bool) {
         (self.active.and_then(|i| self.views.get(i)).map(|v| v.id), self.combine_showing())
     }
 

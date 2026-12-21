@@ -60,6 +60,12 @@ pub(super) enum Notice {
     LockSignatures,
 }
 
+/// A notice bar's own frame: it tops the document's island, so it takes the island's round corners.
+fn notice_frame(fill: Color32) -> egui::Frame {
+    let round = CornerRadius { nw: crate::theme::ISLAND_RADIUS, ne: crate::theme::ISLAND_RADIUS, sw: 0, se: 0 };
+    egui::Frame::NONE.fill(fill).corner_radius(round).inner_margin(egui::Margin::symmetric(14, 7))
+}
+
 /// The notice bar above the pages: a file changed on disk first, then what a historical
 /// snapshot is, then pages cut at the renderer's limits, then the offer to lock a signature just
 /// placed, then the signature status bar, a form's scripts having been turned off, security,
@@ -81,7 +87,7 @@ pub(super) fn notices(
     // replacing it, ahead of every other notice.
     if view.disk_changed {
         let mut reload = false;
-        egui::Frame::NONE.fill(t.accent_soft).inner_margin(egui::Margin::symmetric(14, 7)).show(ui, |ui| {
+        notice_frame(t.accent_soft).show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.add(icons::image("rotate-cw", 16.0, t.accent_text));
                 ui.label(
@@ -312,7 +318,7 @@ fn notice_bar(ui: &mut egui::Ui, t: &Tokens, icon: &str, icon_color: Color32, te
     /// few characters, thousands of points tall, and push the hotbar off the screen. Such a width
     /// is below the smallest supported window, so the single row stays as it was.
     const STACK_ABOVE: f32 = 60.0;
-    egui::Frame::NONE.fill(t.accent_soft).inner_margin(egui::Margin::symmetric(14, 7)).show(ui, |ui| {
+    notice_frame(t.accent_soft).show(ui, |ui| {
         let width = ui.available_width();
         if (STACK_ABOVE..STACK_BELOW).contains(&width) {
             // A narrow document area (a half-width window): the message takes the full width and
