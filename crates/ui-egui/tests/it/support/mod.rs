@@ -131,7 +131,8 @@ pub fn open_shortcuts_from_the_help_menu(h: &mut Harness<'static, PapelApp>) {
 }
 
 /// Preferences shows one pane at a time: opens the pane named `label` (a tab of the left column).
+/// `label` is English; the tab is found by its name in the interface language.
 pub fn preferences_pane(h: &mut Harness<'static, PapelApp>, label: &str) {
-    h.get_by_role_and_label(egui::accesskit::Role::Tab, label).click();
+    h.get_by_role_and_label(egui::accesskit::Role::Tab, i18n::t(label)).click();
     h.run_steps(3);
 }
