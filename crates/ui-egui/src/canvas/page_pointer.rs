@@ -86,13 +86,23 @@ impl PagePointer {
             resp.dragged() || resp.drag_stopped() || (!modal && (resp.interact_pointer_pos().is_some() || press_origin.is_some_and(|p| on_top(&p))));
         let pos = at.filter(|p| held || on_top(p));
         if !held {
-            return Self { pos, origin: None, edges: Vec::new(), released: None, primary_down, any_down, modifiers, drag_started: false, stroke: Vec::new() };
+            return Self {
+                pos,
+                origin: None,
+                edges: Vec::new(),
+                released: None,
+                primary_down,
+                any_down,
+                modifiers,
+                drag_started: false,
+                stroke: Vec::new(),
+            };
         }
         let drag_started = resp.drag_started_by(PointerButton::Primary);
         let mut stroke = if drag_started {
             ui.input(|i| i.pointer_press_path().to_vec())
         } else if resp.dragged_by(PointerButton::Primary) || resp.drag_stopped_by(PointerButton::Primary) {
-            ui.input(egui::InputState::pointer_path)
+            ui.input(|i| i.pointer_path())
         } else {
             Vec::new()
         };

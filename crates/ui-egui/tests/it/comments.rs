@@ -5774,17 +5774,18 @@ fn ink_follows_a_tablet_pen_between_frames_and_its_eraser_end_erases() {
     }
     let mut h = harness(|app| app.set_option("quick", "ink").unwrap());
     // Half a circle inside one frame: with one point a frame it was a flat line.
-    stroke(&mut h, PenTool::Tip, |t| {
+    let arc = |t: f32| {
         let a = std::f32::consts::PI * t;
         (150.0 - 60.0 * a.cos(), 60.0 + 60.0 * a.sin())
-    });
+    };
+    stroke(&mut h, PenTool::Tip, arc);
     let c = comments(&h);
     assert_eq!(c.len(), 1, "{c:?}");
     let r = c[0].rect;
     let ratio = (r[3] - r[1]) / (r[2] - r[0]);
     assert!((ratio - 0.5).abs() < 0.05, "a half circle: {r:?}");
-    // Down through its top.
-    stroke(&mut h, PenTool::Eraser, |t| (150.0, 150.0 - 60.0 * t));
+    // Back over the whole of it: with one point a frame it would rub out only the ends.
+    stroke(&mut h, PenTool::Eraser, arc);
     assert!(comments(&h).is_empty(), "the eraser end took it away");
     assert_eq!(h.state().quick_tool, QuickTool::Comment(papel_ui_egui::comments::CommentTool::Ink), "the pen stays on");
 }

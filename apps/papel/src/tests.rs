@@ -415,12 +415,14 @@ fn pipeline_creation_error_is_returned_and_device_remains_usable() {
         pollster::block_on(adapter.request_device(&(setup.device_descriptor)(&adapter))).expect("the selected adapter must provide a test device");
     native.wgpu_options.wgpu_setup =
         egui_wgpu::WgpuSetup::Existing(egui_wgpu::WgpuSetupExisting { instance: instance.clone(), adapter, device, queue });
-    // Three samples is invalid on every backend, so this reproduces a pipeline error
-    // without depending on a particular driver. The unpatched constructor panics.
-    for samples in [3, 1, 3, 1] {
-        let options = egui_wgpu::RendererOptions { msaa_samples: samples, ..Default::default() };
+    // A colour format cannot be the depth buffer on any backend, so this reproduces a pipeline
+    // error without depending on a particular driver. The unpatched constructor panics.
+    // (A sample count the device lacks is no longer an error: the engine takes one it has.)
+    for invalid in [true, false, true, false] {
+        let depth_stencil_format = invalid.then_some(wgpu::TextureFormat::Rgba8Unorm);
+        let options = egui_wgpu::RendererOptions { depth_stencil_format, ..Default::default() };
         let result = pollster::block_on(egui_wgpu::RenderState::create(&native.wgpu_options, &instance, None, options));
-        if samples == 3 {
+        if invalid {
             let error = result.err().expect("invalid pipeline must return an error");
             assert!(error.to_string().contains("egui_pipeline"), "{error}");
         } else {

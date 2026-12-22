@@ -485,7 +485,8 @@ impl Gestures<'_> {
             && let Some(o) = origin
         {
             // The eraser end of a pen erases with the pen or the highlighter in hand.
-            let erases = matches!(tool, CommentTool::Ink | CommentTool::FreehandHighlight) && cx.ptr.stroke.iter().any(egui::PointerPathPoint::is_eraser);
+            let erases =
+                matches!(tool, CommentTool::Ink | CommentTool::FreehandHighlight) && cx.ptr.stroke.iter().any(egui::PointerPathPoint::is_eraser);
             let tool = if erases { CommentTool::Eraser } else { tool };
             cv.gesture = Some(Gesture::Draw { page: cx.page, tool, points: vec![cx.to_user(o)] });
             cv.select(None);
