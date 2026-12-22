@@ -1706,12 +1706,12 @@ milestone = "M3"
 status = "shipped"
 commands = ["file.pin_folder"]
 tools = []
-evidence = ["crates/ui-egui/tests/it/ui.rs::home_shows_welcome_and_tools", "crates/ui-egui/tests/it/folders.rs::a_pinned_folder_lists_its_newest_pdfs_on_home", "crates/ui-egui/tests/it/folders.rs::clicking_a_pinned_pdf_opens_it_and_adds_it_to_recent", "crates/ui-egui/tests/it/folders.rs::pinned_folders_survive_a_restart", "crates/ui-egui/tests/it/folders.rs::a_pinned_folder_collapses_to_its_heading_and_stays_collapsed_after_a_restart", "crates/ui-egui/tests/it/control.rs::control_collapses_and_expands_a_pinned_folder"]
-notes = "Desktop: folders pinned to Home (File ▸ Pin folder to Home…, up to 8) list their newest PDFs, read on a worker thread and refreshed every few seconds while Home shows; a folder that can't be read (moved, offline synced drive) stays pinned and says so. Each folder collapses to its heading, and stays collapsed across restarts. Pinned folders are Home-view settings, not a document's, so the engine tools have none; the control channel folds them (`ui.set folder-collapsed <folder>=on|off`) and `ui.state` lists them. Pinned folders are local paths, so a cloud drive works through its synced folder (iCloud Drive, OneDrive, Dropbox). Not yet: subfolders, search within a pinned folder, the web build."
+evidence = ["crates/ui-egui/tests/it/ui.rs::home_shows_welcome_and_tools", "crates/ui-egui/tests/it/file_screen.rs::with_nothing_open_only_the_start_pages_are_offered", "crates/ui-egui/tests/it/folders.rs::a_pinned_folder_lists_its_newest_pdfs_on_home", "crates/ui-egui/tests/it/folders.rs::clicking_a_pinned_pdf_opens_it_and_adds_it_to_recent", "crates/ui-egui/tests/it/folders.rs::pinned_folders_survive_a_restart", "crates/ui-egui/tests/it/folders.rs::a_pinned_folder_collapses_to_its_heading_and_stays_collapsed_after_a_restart", "crates/ui-egui/tests/it/control.rs::control_collapses_and_expands_a_pinned_folder"]
+notes = "Home is a page of the File screen (Home, New, Open; Info, Save As and Export over a document). Desktop: folders pinned to Home (File ▸ Pin folder to Home…, up to 8) list their newest PDFs, read on a worker thread and refreshed every few seconds while Home shows; a folder that can't be read (moved, offline synced drive) stays pinned and says so. Each folder collapses to its heading, and stays collapsed across restarts. Pinned folders are Home-view settings, not a document's, so the engine tools have none; the control channel folds them (`ui.set folder-collapsed <folder>=on|off`) and `ui.state` lists them. Pinned folders are local paths, so a cloud drive works through its synced folder (iCloud Drive, OneDrive, Dropbox). Not yet: subfolders, search within a pinned folder, the web build."
 
 [[feature]]
 id = "view.all-tools"
-title = "All tools catalogue with milestone badges"
+title = "All tools catalogue, planned tools marked"
 area = "B"
 tier = "P0"
 milestone = "M4"
@@ -7119,7 +7119,7 @@ milestone = "M10"
 status = "shipped"
 commands = ["create.template"]
 tools = ["doc_create"]
-evidence = ["crates/engine/src/templates/tests.rs::every_template_builds_in_both_languages_on_both_papers", "crates/engine/src/templates/tests.rs::no_text_is_lost_to_the_font_encoding", "crates/ui-egui/tests/it/create.rs::the_template_command_goes_to_home_and_every_template_has_a_tile", "crates/ui-egui/tests/it/create.rs::a_template_from_home_opens_as_a_new_fillable_document", "crates/automation/tests/it/automation.rs::creating_from_a_template_gives_a_fillable_page_in_the_language_asked"]
+evidence = ["crates/engine/src/templates/tests.rs::every_template_builds_in_both_languages_on_both_papers", "crates/engine/src/templates/tests.rs::no_text_is_lost_to_the_font_encoding", "crates/ui-egui/tests/it/create.rs::the_template_command_goes_to_new_and_every_template_has_a_tile", "crates/ui-egui/tests/it/create.rs::a_template_from_new_opens_as_a_new_fillable_document", "crates/automation/tests/it/automation.rs::creating_from_a_template_gives_a_fillable_page_in_the_language_asked"]
 notes = "Thirteen designed one-page templates (invoice, quote, receipt, letter, meeting minutes, registration form, timesheet, expense report, résumé, weekly planner, checklist, study notes, certificate), each with real form fields laid over the page, in English and Spanish (other interface languages read English), on the system region's paper; the certificate is landscape. They are shown on Home as a wrapping grid of page previews. Drawn in code with the standard fonts, so no artwork or font is embedded. Missing: a preview before creating, more than one page, templates in the other interface languages, saving your own document as a template."
 
 [[feature]]

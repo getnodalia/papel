@@ -43,6 +43,7 @@ mod download_mime;
 mod editing;
 mod editor_taps;
 mod export;
+mod file_screen;
 mod fill_sign;
 mod find_replace;
 mod folders;

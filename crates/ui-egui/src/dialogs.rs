@@ -1762,17 +1762,17 @@ fn dialog_pin_tool(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending) -> 
             let btn_resp = ui.interact(btn_rect, ui.scope_id().with(("pin_modal_btn", g.id)), egui::Sense::click());
             let btn_hovered = btn_resp.hovered();
 
-            let (btn_fill, btn_stroke, text_color, btn_label) = if pinned {
-                (t.accent, egui::Stroke::NONE, egui::Color32::WHITE, tl!("Pinned"))
+            let (btn_fill, text_color, btn_label) = if pinned {
+                (t.accent, egui::Color32::WHITE, tl!("Pinned"))
             } else if btn_hovered {
-                (t.hover, egui::Stroke::new(1.0, t.border), t.text, tl!("Pin"))
+                (t.pressed, t.text, tl!("Pin"))
             } else {
-                (egui::Color32::TRANSPARENT, egui::Stroke::new(1.0, t.border), t.text_muted, tl!("Pin"))
+                (t.soft(t.panel), t.text, tl!("Pin"))
             };
             let tip = if pinned { tl!("Unpin from Home") } else { tl!("Pin to Home") };
             btn_resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, pinned, format!("{tip}: {label}")));
 
-            ui.painter().rect(btn_rect, egui::CornerRadius::same(6), btn_fill, btn_stroke, egui::StrokeKind::Inside);
+            ui.painter().rect_filled(btn_rect, egui::CornerRadius::same(6), btn_fill);
             ui.painter().text(btn_rect.center(), egui::Align2::CENTER_CENTER, btn_label, theme::medium(12.0), text_color);
 
             let max_w = (btn_rect.left() - body.left() - 44.0).max(10.0);

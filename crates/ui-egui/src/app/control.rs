@@ -96,10 +96,13 @@ impl PapelApp {
             }
             ("left", _) => self.left_open = value != "closed",
             ("home", _) => {
-                self.active = None;
-                // With no document open the expanded All tools view covers Home itself, so no
-                // other tab comes forward to put it away.
-                self.all_tools_full = false;
+                self.open_file_page(crate::FilePage::Home);
+            }
+            ("file", _) => {
+                let page = crate::FilePage::parse(value).ok_or("file must be home, new, open, info, save-as or export")?;
+                if !self.open_file_page(page) {
+                    return Err("open a document first".into());
+                }
             }
             ("dialog", _) => {
                 self.dialog = match value {

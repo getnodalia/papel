@@ -85,9 +85,9 @@ fn preview(ui: &mut egui::Ui, kind: ThemeKind, width: f32) {
 /// Returns whether the card was clicked and the control's Response.
 fn card(ui: &mut egui::Ui, t: &Tokens, title: &str, active: bool, themes: &[(ThemeKind, &str)], query: &str) -> (bool, egui::Response) {
     let mut card_clicked = false;
-    let frame_stroke = if active { Stroke::new(1.5, t.accent) } else { Stroke::new(1.0, t.border) };
+    let frame_stroke = if active { Stroke::new(1.5, t.accent) } else { Stroke::NONE };
     let scope_res = ui.scope_builder(egui::UiBuilder::new().id_salt(title).sense(egui::Sense::click()), |ui| {
-        egui::Frame::new().fill(t.card).stroke(frame_stroke).corner_radius(CornerRadius::same(6)).inner_margin(egui::Margin::same(8)).show(
+        egui::Frame::new().fill(t.soft(t.panel)).stroke(frame_stroke).corner_radius(CornerRadius::same(6)).inner_margin(egui::Margin::same(8)).show(
             ui,
             |ui| {
                 ui.set_width(ui.available_width());

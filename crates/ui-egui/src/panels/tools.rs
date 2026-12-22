@@ -132,10 +132,7 @@ fn tool_row(ui: &mut egui::Ui, t: &Tokens, g: &ToolGroup, is_pinned: bool) -> (e
     let pin_space = 26.0;
     let badge_or_hint_reserved = match (g.badge, g.availability) {
         (Some(b), _) => ui.fonts_mut(|f| f.layout_no_wrap(tl!(b).to_owned(), theme::semibold(9.5), Color32::WHITE).size().x) + 18.0,
-        (None, Availability::Planned(m)) if resp.hovered() => {
-            let hint = format!("{} · {m}", tl!("Planned"));
-            ui.fonts_mut(|f| f.layout_no_wrap(hint, theme::medium(10.5), t.text_faint).size().x) + 10.0
-        }
+        (None, Availability::Planned(_)) if resp.hovered() => widgets::text_width(ui, tl!("Planned"), &theme::medium(10.5)) + 10.0,
         _ => 0.0,
     };
     let right_reserved = pin_space + badge_or_hint_reserved + 8.0;
@@ -150,12 +147,12 @@ fn tool_row(ui: &mut egui::Ui, t: &Tokens, g: &ToolGroup, is_pinned: bool) -> (e
             ui.painter().rect_filled(r, CornerRadius::same(4), t.badge_new);
             ui.painter().text(r.center(), Align2::CENTER_CENTER, badge, font, Color32::WHITE);
         }
-        // Planned tools: a quiet milestone hint instead of a chip, so the list stays calm.
-        (None, Availability::Planned(m)) if resp.hovered() => {
+        // Planned tools: a quiet hint instead of a chip, so the list stays calm.
+        (None, Availability::Planned(_)) if resp.hovered() => {
             ui.painter().text(
                 body.right_center() - vec2(pin_space + 4.0, 0.0),
                 Align2::RIGHT_CENTER,
-                format!("{} · {m}", tl!("Planned")),
+                tl!("Planned"),
                 theme::medium(10.5),
                 t.text_faint,
             );
@@ -185,7 +182,7 @@ fn tool_row(ui: &mut egui::Ui, t: &Tokens, g: &ToolGroup, is_pinned: bool) -> (e
 
     let tip = match g.availability {
         Availability::Ready => tl!("Available").to_string(),
-        Availability::Planned(m) => format!("{} {m} — {}", tl!("Planned for milestone"), tl!("open to see what it will include")),
+        Availability::Planned(_) => format!("{} — {}", tl!("Planned"), tl!("open to see what it will include")),
         Availability::Provider => tl!("Optional: needs an AI provider you configure").into(),
     };
     let tip = if clipped { format!("{} — {tip}", tl!(g.label)) } else { tip };
@@ -205,16 +202,6 @@ fn tool_detail(app: &mut PapelApp, ui: &mut egui::Ui, t: &Tokens, g: &'static To
     }
     if close {
         app.left_open = false;
-    }
-    if let Availability::Planned(m) = g.availability {
-        egui::Frame::NONE.fill(t.accent_soft).corner_radius(CornerRadius::same(8)).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.label(
-                egui::RichText::new(format!("{} {m}. {}", tl!("Coming in milestone"), tl!("Items marked Ready work today.")))
-                    .color(t.text)
-                    .font(theme::regular(12.0)),
-            );
-        });
     }
     if g.id == "measure" {
         crate::measure_ui::panel(app, ui, t);
@@ -271,19 +258,29 @@ fn tool_detail(app: &mut PapelApp, ui: &mut egui::Ui, t: &Tokens, g: &'static To
                     17.0,
                     if ready { hue(g) } else { t.text_faint },
                 );
-                let (chip, fill, cfg) = match item.availability {
-                    Availability::Ready => (tl!("Ready"), Color32::from_rgb(0xDD, 0xF3, 0xE4), Color32::from_rgb(0x1E, 0x7B, 0x43)),
-                    Availability::Planned(m) => (m, t.pressed, t.text_muted),
-                    Availability::Provider => ("AI", t.pressed, t.text_muted),
+                // Only what doesn't work here and now is marked: an entry that does is just an entry.
+                let chip = match item.availability {
+                    Availability::Ready => "",
+                    Availability::Planned(_) => tl!("Planned"),
+                    Availability::Provider => tl!("AI"),
                 };
                 let font = theme::semibold(9.5);
-                let chip_label = tl!(chip).to_string();
-                let w = crate::widgets::text_width(ui, &chip_label, &font);
+                let w = if chip.is_empty() { -10.0 } else { widgets::text_width(ui, chip, &font) };
                 let r = Rect::from_center_size(body.right_center() - vec2(w / 2.0 + 10.0, 0.0), vec2(w + 10.0, 16.0));
-                row_label(ui, tl!(item.label), theme::regular(13.0), fg, body.left_center() + vec2(34.0, 0.0), r.left() - body.left() - 42.0);
-                ui.painter().rect_filled(r, CornerRadius::same(4), fill);
-                ui.painter().text(r.center(), Align2::CENTER_CENTER, chip_label, font, cfg);
-                let resp = theme::hand(resp).on_hover_text(format!("{} — {}", tl!(item.label), item.command));
+                let clipped = row_label(
+                    ui,
+                    tl!(item.label),
+                    theme::regular(13.0),
+                    fg,
+                    body.left_center() + vec2(34.0, 0.0),
+                    r.left() - body.left() - if item.actions.is_empty() { 42.0 } else { 58.0 },
+                );
+                if !chip.is_empty() {
+                    ui.painter().rect_filled(r, CornerRadius::same(4), t.pressed);
+                    ui.painter().text(r.center(), Align2::CENTER_CENTER, chip, font, t.text_muted);
+                }
+                let resp = theme::hand(resp);
+                let resp = if clipped { resp.on_hover_text(tl!(item.label)) } else { resp };
                 // An entry with further commands opens a menu; its caret goes before the chip.
                 if item.actions.is_empty() {
                     if resp.clicked() {

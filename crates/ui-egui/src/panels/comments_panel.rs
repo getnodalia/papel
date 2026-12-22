@@ -66,7 +66,7 @@ pub fn subtype_icon(s: &str) -> &'static str {
         "Stamp" => "stamp",
         "FileAttachment" => "paperclip",
         "Caret" => "text-select",
-        "Redact" => "rectangle-horizontal",
+        "Redact" => "redact",
         _ => "message-square-text",
     }
 }

@@ -149,7 +149,7 @@ pub(crate) fn panel(
     // The font, across the panel.
     ui.spacing_mut().combo_height = 360.0;
     let width = ui.available_width();
-    let font_resp = outlined(ui, |ui| {
+    let font_resp = filled(ui, |ui| {
         nodalia_ui::ComboBox::from_id_salt("format-font")
             .selected_text(fonts.shown.as_str())
             .width(width)
@@ -354,7 +354,7 @@ pub(crate) fn panel(
             let label = labelled_icon(ui, t, "arrow-up-down", tl!("Line spacing"));
             let own = tl!("Auto").to_string();
             let shown = if e.line_spacing == 0.0 { own.clone() } else { number(e.line_spacing) };
-            outlined(ui, |ui| {
+            filled(ui, |ui| {
                 // The column is `half` wide in every language: a longer "Auto" is cut short (the
                 // menu and the tooltip have it whole).
                 ui.set_max_width(half);
@@ -377,7 +377,7 @@ pub(crate) fn panel(
             ui.add_enabled_ui(false, |ui| {
                 let label = labelled_icon(ui, t, "pilcrow", tl!("Paragraph spacing"));
                 let tip = format!("{} — {}", tl!("Paragraph spacing"), tl!("Planned"));
-                let _ = outlined(ui, |ui| {
+                let _ = filled(ui, |ui| {
                     nodalia_ui::ComboBox::from_id_salt("format-paragraph-spacing")
                         .selected_text(centred(ui, "0"))
                         .width(half)
@@ -411,15 +411,15 @@ pub(crate) fn panel(
     out
 }
 
-/// Runs `add` with the panel's fields outlined and filled, so a list or number field reads as one
+/// Runs `add` with the panel's fields filled a shade off it, so a list or number field reads as one
 /// beside the plain icon buttons around it.
-fn outlined<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+fn filled<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     ui.scope(|ui| {
         let t = Tokens::get(ui.ctx());
         let w = &mut ui.visuals_mut().widgets;
-        w.inactive.weak_bg_fill = t.field;
-        w.inactive.bg_stroke = Stroke::new(1.0, t.border);
-        w.hovered.bg_stroke = Stroke::new(1.0, t.text_muted);
+        w.inactive.weak_bg_fill = t.soft(t.panel);
+        w.inactive.bg_stroke = Stroke::NONE;
+        w.hovered.bg_stroke = Stroke::NONE;
         // A list's text, pad and arrow touch: its gaps would widen it past the column it is given.
         ui.spacing_mut().icon_spacing = 0.0;
         add(ui)
@@ -496,8 +496,7 @@ fn preset_arrow(ui: &mut egui::Ui, label: &str) -> egui::Response {
 /// One box round a value and its arrow, like a list's, so the pair reads as a single control.
 fn boxed(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
     let t = Tokens::get(ui.ctx());
-    let edge = if ui.is_enabled() { t.border } else { t.border.gamma_multiply(0.5) };
-    egui::Frame::new().fill(t.field).stroke(Stroke::new(1.0, edge)).corner_radius(CornerRadius::same(4)).show(ui, |ui| {
+    egui::Frame::new().fill(t.soft(t.panel)).corner_radius(CornerRadius::same(4)).show(ui, |ui| {
         let w = &mut ui.visuals_mut().widgets;
         for state in [&mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
             state.bg_stroke = Stroke::NONE;
@@ -514,7 +513,7 @@ fn boxed(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
 fn number_with_presets(ui: &mut egui::Ui, n: Number<'_>, presets: &[f64], width: f32, label: (egui::Id, &str)) {
     boxed(ui, |ui| {
         let field = egui::DragValue::new(&mut *n.value).range(n.range).speed(n.speed).max_decimals(2).suffix(n.suffix);
-        let drag_resp = ui.add_sized([(width - PRESET_LIST - 2.0).max(30.0), 26.0], field).labelled_by(label.0);
+        let drag_resp = ui.add_sized([(width - PRESET_LIST).max(30.0), 26.0], field).labelled_by(label.0);
         drag_resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::SpinButton, ui.is_enabled(), label.1));
         let list = preset_arrow(ui, label.1);
         egui::Popup::menu(&list).show(|ui| {

@@ -3,7 +3,7 @@
 //! key); where a catalog has none they are the templates' own English or Spanish, so the gallery
 //! never shows a gap. The pages themselves are written in English or Spanish.
 
-use egui::{Align2, CornerRadius, Rect, Sense, Stroke, TextureOptions, vec2};
+use egui::{Align2, CornerRadius, Rect, Sense, TextureOptions, vec2};
 use papel_engine::templates::{self, Lang, TemplateInfo, Words};
 
 use crate::theme::{self, Tokens};
@@ -74,12 +74,12 @@ fn tile(ui: &mut egui::Ui, t: &Tokens, name: &str, summary: &str, texture: Optio
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
     let press = theme::Press::track(ui, &resp);
     super::card_lift(ui, t, rect, press);
-    ui.painter().rect(rect, CornerRadius::same(10), press.fill(t.soft(t.panel), t.hover, t.pressed), Stroke::NONE, egui::StrokeKind::Inside);
+    ui.painter().rect_filled(rect, CornerRadius::same(10), press.fill(t.soft(t.panel), t.hover, t.pressed));
     let body = rect.translate(press.offset());
 
     // The page, centred on a quiet mat.
     let mat = Rect::from_min_size(body.min + vec2(8.0, 8.0), vec2(width - 16.0, thumb_h));
-    ui.painter().rect_filled(mat, CornerRadius::same(6), t.pasteboard);
+    ui.painter().rect_filled(mat, CornerRadius::same(6), t.panel);
     if let Some(texture) = texture {
         let size = texture.size_vec2();
         let fit = (mat.width() / size.x).min(mat.height() / size.y);
@@ -104,7 +104,7 @@ pub(crate) fn section(app: &mut PapelApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     let lang = language();
     let (english, bundled): (Words, Words) = (templates::words(Lang::En), templates::words(lang));
-    ui.label(egui::RichText::new(shown(english.heading, bundled.heading)).font(theme::semibold(17.0)));
+    ui.label(egui::RichText::new(shown(english.heading, bundled.heading)).font(theme::semibold(15.0)));
     ui.add_space(2.0);
     ui.label(egui::RichText::new(shown(english.intro, bundled.intro)).color(t.text_muted).font(theme::regular(12.5)));
 

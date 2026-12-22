@@ -50,7 +50,9 @@ pub use sign_ui::{DigitalIdEntry, SignDraft, SignGraphic, SignStep};
 mod bidi;
 mod dialogs;
 pub use edit_text_ui::{CropMode, DragTarget, ImageDrag, ImageHandle, ImageSelection};
+mod backstage;
 mod editing;
+pub use backstage::{FileScreen, Page as FilePage};
 mod home;
 mod hotbar;
 mod panels;
@@ -447,6 +449,8 @@ pub struct PapelApp {
     /// The tab that showed when the expanded All tools view opened ([`Self::shown_tab`]). Another
     /// tab coming to the front (Home, a document, Combine files) puts the view away.
     all_tools_tab: (Option<DocId>, bool),
+    /// The File screen: the start pages, and File over a document.
+    pub(crate) file: FileScreen,
     pub recent: Vec<RecentFile>,
     /// How many recent files to keep, 0 for no list (Preferences ▸ Documents and view, #5572).
     pub recent_limit: usize,

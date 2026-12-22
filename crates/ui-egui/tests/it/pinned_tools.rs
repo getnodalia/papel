@@ -149,6 +149,7 @@ fn sidebar_pin_toggle_unpins_and_pins() {
     let mut h = harness(|app| {
         app.pin_tool("redact");
     });
+    h.get_by_label("All tools").click();
     h.run_steps(2);
     assert!(h.state().is_tool_pinned("redact"));
 

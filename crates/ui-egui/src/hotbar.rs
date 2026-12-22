@@ -647,7 +647,6 @@ pub(crate) fn show(app: &mut PapelApp, area: Rect, page_left: Option<f32>, ui: &
         } else {
             egui::Frame::new()
                 .fill(t.card)
-                .stroke(egui::Stroke::new(1.0, t.border))
                 .corner_radius(CornerRadius::same(12))
                 .shadow(egui::Shadow { offset: [0, 4], blur: 16, spread: 0, color: Color32::from_black_alpha(if t.dark() { 100 } else { 28 }) })
                 .inner_margin(6)
@@ -815,7 +814,6 @@ pub(crate) fn show(app: &mut PapelApp, area: Rect, page_left: Option<f32>, ui: &
         .frame(
             egui::Frame::NONE
                 .fill(t.card)
-                .stroke(Stroke::new(1.0, t.border))
                 .corner_radius(CornerRadius::same(10))
                 .shadow(egui::Shadow { offset: [0, 6], blur: 20, spread: 0, color: Color32::from_black_alpha(if t.dark() { 120 } else { 35 }) })
                 .inner_margin(egui::Margin::symmetric(14, 12)),
@@ -888,11 +886,8 @@ pub(crate) fn show(app: &mut PapelApp, area: Rect, page_left: Option<f32>, ui: &
             ui.add_space(8.0);
 
             // Search bar pill
-            let search_frame = egui::Frame::NONE
-                .fill(t.field)
-                .stroke(Stroke::new(1.0, t.border))
-                .corner_radius(CornerRadius::same(8))
-                .inner_margin(egui::Margin::symmetric(10, 6));
+            let search_frame =
+                egui::Frame::NONE.fill(t.soft(t.card)).corner_radius(CornerRadius::same(8)).inner_margin(egui::Margin::symmetric(10, 6));
             search_frame.show(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 8.0;
