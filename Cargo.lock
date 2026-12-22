@@ -3529,6 +3529,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-caption"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=e862fd8e6151bde3903a45d0f659fd0087652011#e862fd8e6151bde3903a45d0f659fd0087652011"
+dependencies = [
+ "egui",
+ "windows-sys 0.59.0",
+]
+
+[[package]]
 name = "nodalia-docpath"
 version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=d7130bd0ce460e49116c86a8b11a9824801be4bb#d7130bd0ce460e49116c86a8b11a9824801be4bb"
@@ -4204,13 +4213,14 @@ dependencies = [
 
 [[package]]
 name = "papel"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "chrono",
  "eframe",
  "egui",
  "fmv-macos-events",
  "log",
+ "nodalia-caption",
  "nodalia-global-menu",
  "nodalia-menu",
  "papel-engine",
@@ -4230,7 +4240,7 @@ dependencies = [
 
 [[package]]
 name = "papel-a11y"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "papel-content",
  "papel-cos",
@@ -4241,7 +4251,7 @@ dependencies = [
 
 [[package]]
 name = "papel-annot"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "hayro-syntax",
  "papel-cos",
@@ -4253,7 +4263,7 @@ dependencies = [
 
 [[package]]
 name = "papel-audit"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "papel-content",
  "papel-cos",
@@ -4264,7 +4274,7 @@ dependencies = [
 
 [[package]]
 name = "papel-automation"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "base64 0.23.1",
  "flate2",
@@ -4288,7 +4298,7 @@ dependencies = [
 
 [[package]]
 name = "papel-cli"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "base64 0.23.1",
  "papel-audit",
@@ -4306,11 +4316,11 @@ dependencies = [
 
 [[package]]
 name = "papel-compare"
-version = "0.6.0"
+version = "0.6.1"
 
 [[package]]
 name = "papel-content"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "hayro-syntax",
  "papel-cos",
@@ -4318,7 +4328,7 @@ dependencies = [
 
 [[package]]
 name = "papel-cos"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "chrono",
  "hayro-syntax",
@@ -4335,7 +4345,7 @@ dependencies = [
 
 [[package]]
 name = "papel-create"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "encoding_rs",
  "hayro-ccitt",
@@ -4354,7 +4364,7 @@ dependencies = [
 
 [[package]]
 name = "papel-crypt"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "aes",
  "md-5",
@@ -4367,7 +4377,7 @@ dependencies = [
 
 [[package]]
 name = "papel-edit"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "hayro-syntax",
  "icu_segmenter",
@@ -4386,7 +4396,7 @@ dependencies = [
 
 [[package]]
 name = "papel-engine"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "chrono",
  "getrandom 0.4.3",
@@ -4430,14 +4440,14 @@ dependencies = [
 
 [[package]]
 name = "papel-export"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "flate2",
 ]
 
 [[package]]
 name = "papel-filters"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "fax",
  "flate2",
@@ -4450,7 +4460,7 @@ dependencies = [
 
 [[package]]
 name = "papel-fonts"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "harfrust",
  "papel-cos",
@@ -4460,7 +4470,7 @@ dependencies = [
 
 [[package]]
 name = "papel-forms"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "hayro-syntax",
  "papel-content",
@@ -4473,11 +4483,11 @@ dependencies = [
 
 [[package]]
 name = "papel-geom"
-version = "0.6.0"
+version = "0.6.1"
 
 [[package]]
 name = "papel-js"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "boa_engine",
  "chrono",
@@ -4485,7 +4495,7 @@ dependencies = [
 
 [[package]]
 name = "papel-measure"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "papel-annot",
  "papel-content",
@@ -4498,14 +4508,14 @@ dependencies = [
 
 [[package]]
 name = "papel-model"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "papel-cos",
 ]
 
 [[package]]
 name = "papel-ocr"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "ocrs",
  "papel-fonts",
@@ -4520,7 +4530,7 @@ dependencies = [
 
 [[package]]
 name = "papel-ocr-worker"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "js-sys",
  "papel-ocr",
@@ -4530,7 +4540,7 @@ dependencies = [
 
 [[package]]
 name = "papel-optimize"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "image",
  "papel-annot",
@@ -4547,11 +4557,11 @@ dependencies = [
 
 [[package]]
 name = "papel-oracle"
-version = "0.6.0"
+version = "0.6.1"
 
 [[package]]
 name = "papel-organize"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "hayro-syntax",
  "papel-content",
@@ -4562,7 +4572,7 @@ dependencies = [
 
 [[package]]
 name = "papel-platform"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "async-channel",
  "futures-lite",
@@ -4572,7 +4582,7 @@ dependencies = [
 
 [[package]]
 name = "papel-prc"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "flate2",
  "proptest",
@@ -4581,7 +4591,7 @@ dependencies = [
 
 [[package]]
 name = "papel-prc-render"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "flate2",
  "papel-prc",
@@ -4590,7 +4600,7 @@ dependencies = [
 
 [[package]]
 name = "papel-preflight"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "flate2",
  "papel-content",
@@ -4601,7 +4611,7 @@ dependencies = [
 
 [[package]]
 name = "papel-print"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "log",
  "nodalia-print",
@@ -4615,7 +4625,7 @@ dependencies = [
 
 [[package]]
 name = "papel-redact"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "aho-corasick",
  "papel-annot",
@@ -4639,7 +4649,7 @@ dependencies = [
 
 [[package]]
 name = "papel-render"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "bytemuck",
  "flate2",
@@ -4663,7 +4673,7 @@ dependencies = [
 
 [[package]]
 name = "papel-sign"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "aes",
  "aws-lc-rs",
@@ -4702,11 +4712,11 @@ dependencies = [
 
 [[package]]
 name = "papel-testkit"
-version = "0.6.0"
+version = "0.6.1"
 
 [[package]]
 name = "papel-ui-egui"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "arboard",
  "base64 0.23.1",
@@ -4723,6 +4733,7 @@ dependencies = [
  "image",
  "js-sys",
  "log",
+ "nodalia-caption",
  "nodalia-i18n",
  "nodalia-keymap",
  "nodalia-menu",
@@ -4764,7 +4775,7 @@ dependencies = [
 
 [[package]]
 name = "papel-web"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "eframe",
  "egui",
@@ -4779,7 +4790,7 @@ dependencies = [
 
 [[package]]
 name = "papel-xfa"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "base64 0.23.1",
  "image",
@@ -4793,7 +4804,7 @@ dependencies = [
 
 [[package]]
 name = "papel-xfdf"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "base64 0.23.1",
  "papel-annot",

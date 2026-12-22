@@ -3,7 +3,8 @@
 //! On Linux and the BSDs Papel draws the Nodalia Design Language's window: the tab strip is the
 //! header bar, Nodalia's round minimize, maximize and close buttons sit at its end, and thin
 //! zones along the window's edges resize it. Preferences › Use system title bar gives the desktop
-//! its own frame back. macOS and Windows always keep the system's.
+//! its own frame back. On Windows the strip is the title bar too, with Windows-style buttons at its
+//! end (`nodalia-caption`). macOS keeps the system's buttons over the strip.
 
 use crate::theme::{self, Tokens};
 use egui::viewport::ResizeDirection;
@@ -67,22 +68,35 @@ impl Layout {
 pub const BUTTON: f32 = nodalia_theme::component::WINDOW_CONTROL_SIZE;
 /// Between the window buttons and the rest of the strip.
 pub const SIDE_GAP: f32 = 10.0;
+/// The tab strip's margin at its right end.
+pub const STRIP_MARGIN: i8 = 10;
+/// The width of the three buttons inside the strip. The Windows ones are flush with the corner of
+/// the window, so they also use the strip's margin.
+pub const BUTTONS: f32 = if nodalia_caption::WANTED { nodalia_caption::WIDTH - STRIP_MARGIN as f32 } else { nodalia_theme::window_controls::WIDTH };
 
 /// The width `buttons` take in the strip, including the gap to the rest of it.
 pub fn width(buttons: &[Button]) -> f32 {
-    if buttons.is_empty() { 0.0 } else { nodalia_theme::window_controls::WIDTH + SIDE_GAP }
+    if buttons.is_empty() { 0.0 } else { BUTTONS + SIDE_GAP }
 }
 
-/// Draw Nodalia's three window buttons (minimize, maximize or restore, close) for one end of the
-/// strip, inside a horizontal layout running left to right; the caller adds [`SIDE_GAP`] where
+/// Draw the three window buttons (minimize, maximize or restore, close) for one end of `strip`:
+/// Nodalia's, or Windows-style ones the height of the strip on Windows. Call it inside a horizontal layout running left to right; the caller adds [`SIDE_GAP`] where
 /// the strip continues. An end with no buttons draws nothing.
-pub fn buttons(ui: &mut egui::Ui, buttons: &[Button]) {
+pub fn buttons(ui: &mut egui::Ui, strip: Rect, buttons: &[Button]) {
     if buttons.is_empty() {
         return;
     }
     let t = Tokens::get(ui.ctx());
     let (focused, maximized) = ui.input(|i| (i.viewport().focused.unwrap_or(true), i.viewport().maximized.unwrap_or(false)));
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(nodalia_theme::window_controls::WIDTH, BUTTON), Sense::hover());
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(BUTTONS, BUTTON), Sense::hover());
+    if nodalia_caption::WANTED {
+        let labels = nodalia_caption::Labels { minimize: tl!("Minimize"), maximize: tl!("Maximize"), restore: tl!("Restore"), close: tl!("Close") };
+        // Close takes the same path as the desktop's close: unsaved documents still ask first.
+        if let Some(command) = nodalia_caption::show(ui, strip, labels) {
+            ui.ctx().send_viewport_cmd(command);
+        }
+        return;
+    }
     let labels =
         nodalia_theme::window_controls::Labels { minimize: tl!("Minimize"), maximize: tl!("Maximize"), restore: tl!("Restore"), close: tl!("Close") };
     let action = nodalia_theme::window_controls::show(ui, rect, &theme::palette(t.kind), theme::mode(t.kind), focused, maximized, labels);
@@ -259,8 +273,8 @@ mod tests {
     fn widths_cover_the_buttons_and_their_gaps() {
         assert_eq!(super::width(&[]), 0.0);
         // NDL draws all three buttons whichever the desktop lists.
-        assert_eq!(super::width(&[Button::Close]), nodalia_theme::window_controls::WIDTH + super::SIDE_GAP);
-        assert_eq!(super::width(&Layout::default().right), nodalia_theme::window_controls::WIDTH + super::SIDE_GAP);
+        assert_eq!(super::width(&[Button::Close]), super::BUTTONS + super::SIDE_GAP);
+        assert_eq!(super::width(&Layout::default().right), super::BUTTONS + super::SIDE_GAP);
     }
 
     #[test]

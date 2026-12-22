@@ -703,7 +703,7 @@ fn card_general(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ctx: &mut Pre
         }
     }
 
-    if app.window_controls.is_some() {
+    if app.window_controls.is_some() && !nodalia_caption::WANTED {
         ctx.checkbox(ui, &mut app.system_title_bar, tl!("Use system title bar"), t).on_hover_text(tl!(
             "Show a basic title bar for the window buttons instead of the tab strip. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme."
         ));
