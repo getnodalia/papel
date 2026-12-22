@@ -8,7 +8,7 @@ use crate::canvas::{Fit, PageLayout};
 use crate::motion::AnimationEffects;
 use crate::scroll_speed::ScrollSpeed;
 use crate::side_panels::ToolsSide;
-use crate::theme::{self, ThemeKind, Tokens};
+use crate::theme::{self, Tokens};
 use crate::units::Unit;
 use crate::widgets::{self, icons};
 
@@ -152,6 +152,12 @@ fn layout_pill_label(ui: &egui::Ui, label: &str, query: &str, font: egui::FontId
     }
 }
 
+/// The fill of a settings card: a shade off the dialog it sits on. In the dark it comes from the
+/// dialog's own colour, as a neutral grey looks brown next to the palette's blue-grey.
+fn card_fill(t: &Tokens) -> Color32 {
+    if t.dark() { t.card.lerp_to_gamma(t.text, 0.03) } else { Color32::from_rgb(0xF7, 0xF8, 0xFA) }
+}
+
 /// A standard card container for a Preferences section.
 /// Groups related settings with clean margins, subtle border and rounded corners.
 pub fn preference_card<R>(
@@ -162,9 +168,8 @@ pub fn preference_card<R>(
     ctx: &mut PrefSearchContext,
     content: impl FnOnce(&mut egui::Ui, &mut PrefSearchContext) -> R,
 ) -> R {
-    let card_fill = if t.kind == ThemeKind::Light { Color32::from_rgb(0xF7, 0xF8, 0xFA) } else { Color32::from_rgb(0x24, 0x24, 0x28) };
     egui::Frame::new()
-        .fill(card_fill)
+        .fill(card_fill(t))
         .corner_radius(CornerRadius::same(8))
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {
@@ -1039,6 +1044,7 @@ fn reading_colours_section(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ct
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::theme::ThemeKind;
 
     #[test]
     fn test_find_match_ranges_case_insensitive() {
@@ -1079,5 +1085,14 @@ mod tests {
         let ranges4 = find_match_ranges(text, "ımzala");
         assert_eq!(ranges4.len(), 1);
         assert_eq!(text.get(ranges4[0].0..ranges4[0].1), Some("İmzala"));
+    }
+
+    #[test]
+    fn a_dark_card_keeps_the_hue_of_the_dialog_under_it() {
+        let t = Tokens::for_kind(ThemeKind::Dark);
+        let blue = |c: Color32| i16::from(c.b()) - i16::from(c.r());
+        let (card, dialog) = (card_fill(&t), t.card);
+        assert!((blue(card) - blue(dialog)).abs() <= 2, "card {card:?} on dialog {dialog:?}");
+        assert!(card.r() > dialog.r(), "the card stands off the dialog: {card:?} on {dialog:?}");
     }
 }
