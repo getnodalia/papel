@@ -194,7 +194,7 @@ pub(crate) fn bar(ctx: &egui::Context, view: &mut DocView, area: Rect, t: &Token
                             ui.label(tl!("Clean-up"));
                             let slider = ui.add_enabled(
                                 allowed && done.look != Look::Original,
-                                egui::Slider::new(&mut done.level, 0..=crate::camera_ui::MAX_LEVEL).show_value(false),
+                                nodalia_theme::slider::Slider::new(&mut done.level, 0..=crate::camera_ui::MAX_LEVEL).show_value(false),
                             );
                             // Enhance again once the slider is let go (or moved with the keys).
                             again |= slider.drag_stopped() || (slider.changed() && !slider.dragged());

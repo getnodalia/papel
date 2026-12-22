@@ -412,7 +412,11 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens) -> (bool, 
                     let percent = |ui: &mut egui::Ui, label: &str, value: &mut f64, enabled: bool| {
                         let name = ui.add_enabled(enabled, egui::Label::new(label));
                         let mut pct = *value * 100.0;
-                        if ui.add_enabled(enabled, egui::Slider::new(&mut pct, 0.0..=100.0).suffix("%")).labelled_by(name.id).changed() {
+                        if ui
+                            .add_enabled(enabled, nodalia_theme::slider::Slider::new(&mut pct, 0.0..=100.0).suffix("%"))
+                            .labelled_by(name.id)
+                            .changed()
+                        {
                             *value = pct / 100.0;
                         }
                         ui.end_row();
@@ -454,7 +458,7 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens) -> (bool, 
                     let min_width = if e.font_size.is_some() { 0.0 } else { 0.5 };
                     if let Some(w) = e.width.as_mut() {
                         ui.label(tl!("Thickness"));
-                        ui.add(egui::Slider::new(w, min_width..=crate::comments::MAX_LINE_WIDTH).step_by(0.5).suffix(" pt"));
+                        ui.add(nodalia_theme::slider::Slider::new(w, min_width..=crate::comments::MAX_LINE_WIDTH).step_by(0.5).suffix(" pt"));
                         ui.end_row();
                     }
                     if let Some(ends) = e.endings.as_mut() {

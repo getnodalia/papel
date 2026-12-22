@@ -77,7 +77,7 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, kind: Expo
             });
             if let ImageFormat::Jpeg { .. } = d.format {
                 ui.label(tl!("Quality"));
-                if ui.add(egui::Slider::new(&mut quality, 10..=100)).changed() {
+                if ui.add(nodalia_theme::slider::Slider::new(&mut quality, 10..=100)).changed() {
                     d.format = ImageFormat::Jpeg { quality };
                 }
             }

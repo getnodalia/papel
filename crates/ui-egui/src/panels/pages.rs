@@ -62,7 +62,7 @@ pub(super) fn thumbnail_size(ui: &mut egui::Ui, t: &Tokens, view: &mut crate::Do
             ui.scope(|ui| {
                 // The regular field fill blends into this panel; keep the slider's full rail visible.
                 ui.visuals_mut().widgets.inactive.bg_fill = t.border;
-                let slider = ui.add(egui::Slider::new(&mut percent, range).step_by(1.0).show_value(false).trailing_fill(true)).labelled_by(label.id);
+                let slider = ui.add(nodalia_theme::slider::Slider::new(&mut percent, range).step_by(1.0).show_value(false)).labelled_by(label.id);
                 slider.widget_info(|| egui::WidgetInfo::slider(ui.is_enabled(), f64::from(percent), tl!("Thumbnail size")));
             });
             zoom = percent / 100.0;

@@ -545,7 +545,7 @@ fn panel_body(app: &mut PapelApp, ui: &mut egui::Ui, _t: &Tokens) {
             ui.add(widgets::checkbox(&mut state.snaps.intersections, tl!("Intersections")));
             ui.add(widgets::checkbox(&mut state.snaps.paths, tl!("Paths")));
         });
-        ui.add(egui::Slider::new(&mut state.sensitivity, 1.0..=20.0).text(tl!("Sensitivity")));
+        ui.add(nodalia_theme::slider::Slider::new(&mut state.sensitivity, 1.0..=20.0).text(tl!("Sensitivity")));
     }
     ui.separator();
     // "1:N" fills the fields below and applies at once, as does picking a common scale.
