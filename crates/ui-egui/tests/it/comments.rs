@@ -5751,3 +5751,40 @@ fn properties_dialog_makes_the_text_box_font_size_default() {
         assert_eq!(font_size_of_last(&fresh).font_size, Some(size), "{quick}: the default font size persisted");
     }
 }
+
+/// Drawing with the pen of a tablet, through whole headless frames: the ink takes every point it
+/// reports, not one a frame, and its eraser end erases with the pen still in hand.
+#[test]
+fn ink_follows_a_tablet_pen_between_frames_and_its_eraser_end_erases() {
+    use egui::{Event, Modifiers, Pen, PenTool, PointerButton};
+    fn stroke(h: &mut Harness<'static, PapelApp>, tool: PenTool, path: impl Fn(f32) -> (f32, f32)) {
+        let pen = |pressure: f32| Event::Pen(Some(Pen { tool, in_contact: pressure > 0.0, pressure: Some(pressure), ..Default::default() }));
+        let button = |pos, pressed| Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+        let to = |h: &Harness<'static, PapelApp>, t: f32| {
+            let (x, y) = path(t);
+            at(h, x, y)
+        };
+        let (start, end) = (to(h, 0.0), to(h, 1.0));
+        let moves: Vec<Event> = (1..=60).flat_map(|k| [pen(0.5), Event::PointerMoved(to(h, k as f32 / 60.0))]).collect();
+        for events in [vec![pen(0.0), Event::PointerMoved(start)], vec![pen(0.5), button(start, true)], moves, vec![pen(0.0), button(end, false)]] {
+            events.into_iter().for_each(|e| h.event(e));
+            h.run_steps(1);
+        }
+        h.run_steps(2);
+    }
+    let mut h = harness(|app| app.set_option("quick", "ink").unwrap());
+    // Half a circle inside one frame: with one point a frame it was a flat line.
+    stroke(&mut h, PenTool::Tip, |t| {
+        let a = std::f32::consts::PI * t;
+        (150.0 - 60.0 * a.cos(), 60.0 + 60.0 * a.sin())
+    });
+    let c = comments(&h);
+    assert_eq!(c.len(), 1, "{c:?}");
+    let r = c[0].rect;
+    let ratio = (r[3] - r[1]) / (r[2] - r[0]);
+    assert!((ratio - 0.5).abs() < 0.05, "a half circle: {r:?}");
+    // Down through its top.
+    stroke(&mut h, PenTool::Eraser, |t| (150.0, 150.0 - 60.0 * t));
+    assert!(comments(&h).is_empty(), "the eraser end took it away");
+    assert_eq!(h.state().quick_tool, QuickTool::Comment(papel_ui_egui::comments::CommentTool::Ink), "the pen stays on");
+}

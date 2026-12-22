@@ -170,4 +170,4 @@ egui_system_font_provider = { git = "https://github.com/getnodalia/foundation", 
 eframe = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
 egui_demo_lib = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
 egui_inspection = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-winit = { git = "https://github.com/getnodalia/foundation", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
+winit = { git = "https://github.com/getnodalia/nodalia-ui", rev = "385be78aa19234b17c4528a0d0a690377fe1c32c" }

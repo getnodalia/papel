@@ -11,7 +11,7 @@
 //! Dialogs are drawn after the pages, so on the frame one opens egui has not met its layer yet:
 //! the reading also takes whether one is open.
 
-use egui::{Event, Modifiers, PointerButton, Pos2, Rect};
+use egui::{Event, Modifiers, PointerButton, PointerPathKind, PointerPathPoint, Pos2, Rect};
 
 /// A primary-button press or release, and where it happened.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -52,6 +52,10 @@ pub(crate) struct PagePointer {
     /// A primary press the pages hold turned into a drag this frame. egui's own `drag_started()`
     /// counts every button, so a right-button drag would start what a left-button drag does.
     pub drag_started: bool,
+    /// Every point a drag the pages hold went through this frame, from the press on in the frame it
+    /// became a drag, for strokes drawn by hand: a pen reports several a frame, and a stroke of one
+    /// a frame has corners.
+    pub stroke: Vec<PointerPathPoint>,
 }
 
 impl PagePointer {
@@ -82,10 +86,21 @@ impl PagePointer {
             resp.dragged() || resp.drag_stopped() || (!modal && (resp.interact_pointer_pos().is_some() || press_origin.is_some_and(|p| on_top(&p))));
         let pos = at.filter(|p| held || on_top(p));
         if !held {
-            return Self { pos, origin: None, edges: Vec::new(), released: None, primary_down, any_down, modifiers, drag_started: false };
+            return Self { pos, origin: None, edges: Vec::new(), released: None, primary_down, any_down, modifiers, drag_started: false, stroke: Vec::new() };
         }
         let drag_started = resp.drag_started_by(PointerButton::Primary);
-        Self { pos, origin: press_origin, edges, released, primary_down, any_down, modifiers, drag_started }
+        let mut stroke = if drag_started {
+            ui.input(|i| i.pointer_press_path().to_vec())
+        } else if resp.dragged_by(PointerButton::Primary) || resp.drag_stopped_by(PointerButton::Primary) {
+            ui.input(egui::InputState::pointer_path)
+        } else {
+            Vec::new()
+        };
+        // Where the pointer goes after the release is not the drag's.
+        if let Some(end) = stroke.iter().rposition(|q| q.kind == PointerPathKind::Released(PointerButton::Primary)) {
+            stroke.truncate(end + 1);
+        }
+        Self { pos, origin: press_origin, edges, released, primary_down, any_down, modifiers, drag_started, stroke }
     }
 
     /// Where the pointer is, when it is inside `r`.
