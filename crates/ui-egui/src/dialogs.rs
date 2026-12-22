@@ -1763,7 +1763,7 @@ fn dialog_pin_tool(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending) -> 
             let btn_hovered = btn_resp.hovered();
 
             let (btn_fill, text_color, btn_label) = if pinned {
-                (t.accent, egui::Color32::WHITE, tl!("Pinned"))
+                (t.accent, t.on_accent, tl!("Pinned"))
             } else if btn_hovered {
                 (t.pressed, t.text, tl!("Pin"))
             } else {
