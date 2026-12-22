@@ -36,13 +36,10 @@ pub(crate) fn body(ui: &mut egui::Ui, d: &mut FieldDraft, t: &crate::theme::Toke
     ui.set_width(600.0);
     ui.label(egui::RichText::new(tl!(d.title())).font(theme::semibold(18.0)));
     ui.add_space(6.0);
-    ui.horizontal_wrapped(|ui| {
-        for (tab, label) in d.tabs() {
-            if widgets::mode_tab(ui, tl!(label), d.tab == tab).clicked() {
-                d.tab = tab;
-            }
-        }
-    });
+    let tabs: Vec<_> = d.tabs().into_iter().map(|(tab, label)| (tab, tl!(label))).collect();
+    if let Some(next) = widgets::mode_tabs(ui, d.tab, &tabs) {
+        d.tab = next;
+    }
     ui.separator();
     ui.add_space(6.0);
     let mut enter = false;

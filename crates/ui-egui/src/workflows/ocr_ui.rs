@@ -248,113 +248,140 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens) -> (bool, 
         });
         ui.add_space(8.0);
     };
-    group(ui, "Pages", &mut |ui| {
-        widgets::radio_value(ui, &mut d.pages, OcrPages::All, tl!("All pages"));
-        widgets::radio_value(ui, &mut d.pages, OcrPages::Current, tl!("Current page"));
-        ui.horizontal(|ui| {
-            widgets::radio_value(ui, &mut d.pages, OcrPages::Range, tl!("From"));
-            let on = d.pages == OcrPages::Range;
-            ui.add_enabled(on, egui::DragValue::new(&mut d.from).range(1..=pages));
-            ui.label(tl!("to"));
-            ui.add_enabled(on, egui::DragValue::new(&mut d.to).range(1..=pages));
+    widgets::dialog_scroll(ui, "ocr-options", |ui| {
+        group(ui, "Pages", &mut |ui| {
+            widgets::radio_value(ui, &mut d.pages, OcrPages::All, tl!("All pages"));
+            widgets::radio_value(ui, &mut d.pages, OcrPages::Current, tl!("Current page"));
+            ui.horizontal(|ui| {
+                let from = widgets::radio_value(ui, &mut d.pages, OcrPages::Range, tl!("From"));
+                let on = d.pages == OcrPages::Range;
+                ui.add_enabled(on, egui::DragValue::new(&mut d.from).range(1..=pages)).labelled_by(from.id);
+                let l = ui.label(tl!("to"));
+                ui.add_enabled(on, egui::DragValue::new(&mut d.to).range(1..=pages)).labelled_by(l.id);
+            });
         });
-    });
-    group(ui, "Settings", &mut |ui| {
-        egui::Grid::new("ocr-settings").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
-            ui.label(tl!("Document language"));
-            let name = LANGUAGES.iter().find(|l| l.0 == d.language).map_or("English", |l| l.1);
-            nodalia_ui::ComboBox::from_id_salt("ocr-language").selected_text(tl!(name)).width(220.0).show_ui(ui, |ui| {
-                for (code, name) in LANGUAGES {
-                    ui.selectable_value(&mut d.language, (*code).to_string(), tl!(*name));
-                }
+        group(ui, "Settings", &mut |ui| {
+            egui::Grid::new("ocr-settings").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
+                let l = ui.label(tl!("Document language"));
+                let name = LANGUAGES.iter().find(|l| l.0 == d.language).map_or("English", |l| l.1);
+                nodalia_ui::ComboBox::from_id_salt("ocr-language")
+                    .selected_text(tl!(name))
+                    .width(220.0)
+                    .show_ui(ui, |ui| {
+                        for (code, name) in LANGUAGES {
+                            ui.selectable_value(&mut d.language, (*code).to_string(), tl!(*name));
+                        }
+                    })
+                    .response
+                    .labelled_by(l.id);
+                ui.end_row();
+                let l = ui.label(tl!("Engine"));
+                let engine_name = match d.engine {
+                    EngineChoice::Auto => tl!("Automatic"),
+                    EngineChoice::Ocrs => tl!("Built-in"),
+                    EngineChoice::Tesseract => tl!("Tesseract"),
+                };
+                nodalia_ui::ComboBox::from_id_salt("ocr-engine")
+                    .selected_text(engine_name)
+                    .width(220.0)
+                    .show_ui(ui, |ui| {
+                        let choices: [(EngineChoice, &str); 3] =
+                            [(EngineChoice::Auto, "Automatic"), (EngineChoice::Ocrs, "Built-in"), (EngineChoice::Tesseract, "Tesseract")];
+                        for (choice, name) in choices {
+                            ui.selectable_value(&mut d.engine, choice, tl!(name));
+                        }
+                    })
+                    .response
+                    .labelled_by(l.id);
+                ui.end_row();
+                let l = ui.label(tl!("Combine engines"));
+                let strategy_name = match d.strategy {
+                    MergeStrategy::PrimaryOnly => tl!("Primary only"),
+                    MergeStrategy::ConfidenceWeighted => tl!("Confidence weighted"),
+                    MergeStrategy::RoverVote => tl!("ROVER vote"),
+                };
+                nodalia_ui::ComboBox::from_id_salt("ocr-strategy")
+                    .selected_text(strategy_name)
+                    .width(220.0)
+                    .show_ui(ui, |ui| {
+                        let choices: [(MergeStrategy, &str); 3] = [
+                            (MergeStrategy::PrimaryOnly, "Primary only"),
+                            (MergeStrategy::ConfidenceWeighted, "Confidence weighted"),
+                            (MergeStrategy::RoverVote, "ROVER vote"),
+                        ];
+                        for (choice, name) in choices {
+                            ui.selectable_value(&mut d.strategy, choice, tl!(name));
+                        }
+                    })
+                    .response
+                    .labelled_by(l.id);
+                ui.end_row();
+                let l = ui.label(tl!("Output"));
+                let mode_name = match d.output_mode {
+                    OutputMode::Searchable => tl!("Searchable Image (Exact)"),
+                    OutputMode::EditableText => tl!("Editable text"),
+                };
+                nodalia_ui::ComboBox::from_id_salt("ocr-output")
+                    .selected_text(mode_name)
+                    .width(220.0)
+                    .show_ui(ui, |ui| {
+                        let s = ui
+                            .selectable_label(d.output_mode == OutputMode::Searchable, tl!("Searchable Image (Exact)"))
+                            .on_hover_text(tl!("Adds invisible text over each word; the page image is not changed"));
+                        if s.clicked() {
+                            d.output_mode = OutputMode::Searchable;
+                        }
+                        let e = ui
+                            .selectable_label(d.output_mode == OutputMode::EditableText, tl!("Editable text"))
+                            .on_hover_text(tl!("Writes a new document of visible text; the scan is not changed"));
+                        if e.clicked() {
+                            d.output_mode = OutputMode::EditableText;
+                        }
+                    })
+                    .response
+                    .labelled_by(l.id);
+                ui.end_row();
+                let l = ui.label(tl!("Downsample to"));
+                nodalia_ui::ComboBox::from_id_salt("ocr-dpi")
+                    .selected_text(format!("{} dpi", d.dpi))
+                    .width(220.0)
+                    .show_ui(ui, |ui| {
+                        for v in [600, 300, 150, 72] {
+                            ui.selectable_value(&mut d.dpi, v, format!("{v} dpi"));
+                        }
+                    })
+                    .response
+                    .labelled_by(l.id);
+                ui.end_row();
             });
-            ui.end_row();
-            ui.label(tl!("Engine"));
-            let engine_name = match d.engine {
-                EngineChoice::Auto => tl!("Automatic"),
-                EngineChoice::Ocrs => tl!("Built-in"),
-                EngineChoice::Tesseract => tl!("Tesseract"),
-            };
-            nodalia_ui::ComboBox::from_id_salt("ocr-engine").selected_text(engine_name).width(220.0).show_ui(ui, |ui| {
-                let choices: [(EngineChoice, &str); 3] =
-                    [(EngineChoice::Auto, "Automatic"), (EngineChoice::Ocrs, "Built-in"), (EngineChoice::Tesseract, "Tesseract")];
-                for (choice, name) in choices {
-                    ui.selectable_value(&mut d.engine, choice, tl!(name));
-                }
-            });
-            ui.end_row();
-            ui.label(tl!("Combine engines"));
-            let strategy_name = match d.strategy {
-                MergeStrategy::PrimaryOnly => tl!("Primary only"),
-                MergeStrategy::ConfidenceWeighted => tl!("Confidence weighted"),
-                MergeStrategy::RoverVote => tl!("ROVER vote"),
-            };
-            nodalia_ui::ComboBox::from_id_salt("ocr-strategy").selected_text(strategy_name).width(220.0).show_ui(ui, |ui| {
-                let choices: [(MergeStrategy, &str); 3] = [
-                    (MergeStrategy::PrimaryOnly, "Primary only"),
-                    (MergeStrategy::ConfidenceWeighted, "Confidence weighted"),
-                    (MergeStrategy::RoverVote, "ROVER vote"),
-                ];
-                for (choice, name) in choices {
-                    ui.selectable_value(&mut d.strategy, choice, tl!(name));
-                }
-            });
-            ui.end_row();
-            ui.label(tl!("Output"));
-            let mode_name = match d.output_mode {
-                OutputMode::Searchable => tl!("Searchable Image (Exact)"),
-                OutputMode::EditableText => tl!("Editable text"),
-            };
-            nodalia_ui::ComboBox::from_id_salt("ocr-output").selected_text(mode_name).width(220.0).show_ui(ui, |ui| {
-                let s = ui
-                    .selectable_label(d.output_mode == OutputMode::Searchable, tl!("Searchable Image (Exact)"))
-                    .on_hover_text(tl!("Adds invisible text over each word; the page image is not changed"));
-                if s.clicked() {
-                    d.output_mode = OutputMode::Searchable;
-                }
-                let e = ui
-                    .selectable_label(d.output_mode == OutputMode::EditableText, tl!("Editable text"))
-                    .on_hover_text(tl!("Writes a new document of visible text; the scan is not changed"));
-                if e.clicked() {
-                    d.output_mode = OutputMode::EditableText;
-                }
-            });
-            ui.end_row();
-            ui.label(tl!("Downsample to"));
-            nodalia_ui::ComboBox::from_id_salt("ocr-dpi").selected_text(format!("{} dpi", d.dpi)).width(220.0).show_ui(ui, |ui| {
-                for v in [600, 300, 150, 72] {
-                    ui.selectable_value(&mut d.dpi, v, format!("{v} dpi"));
-                }
-            });
-            ui.end_row();
+            ui.add_space(4.0);
+            ui.add(crate::widgets::checkbox(&mut d.text_pages, tl!("Also recognize pages that already have text")))
+                .on_hover_text(tl!("Pictures on those pages are recognized too; words already in the page's text are not added again"));
+            ui.add(crate::widgets::checkbox(&mut d.auto_rotate, tl!("Straighten pages scanned sideways or upside down")));
+            ui.add(crate::widgets::checkbox(&mut d.deskew, tl!("Straighten skewed text lines")));
+            ui.add(crate::widgets::checkbox(&mut d.denoise, tl!("Remove scan speckle")));
+            ui.add(crate::widgets::checkbox(&mut d.binarize, tl!("Black and white (binarize)")));
         });
-        ui.add_space(4.0);
-        ui.add(crate::widgets::checkbox(&mut d.text_pages, tl!("Also recognize pages that already have text")))
-            .on_hover_text(tl!("Pictures on those pages are recognized too; words already in the page's text are not added again"));
-        ui.add(crate::widgets::checkbox(&mut d.auto_rotate, tl!("Straighten pages scanned sideways or upside down")));
-        ui.add(crate::widgets::checkbox(&mut d.deskew, tl!("Straighten skewed text lines")));
-        ui.add(crate::widgets::checkbox(&mut d.denoise, tl!("Remove scan speckle")));
-        ui.add(crate::widgets::checkbox(&mut d.binarize, tl!("Black and white (binarize)")));
-    });
-    group(ui, "Skip", &mut |ui| {
-        ui.add(crate::widgets::checkbox(&mut d.skip_text_pages, tl!("Skip pages that already have text")))
-            .on_hover_text(tl!("Pages with renderable text are left alone and reported as skipped"));
-        ui.add(crate::widgets::checkbox(&mut d.skip_text_files, tl!("Skip files that already have text")))
-            .on_hover_text(tl!("In multiple files: a file with any text is its own skipped bucket, and nothing is written for it"));
-        ui.add(crate::widgets::checkbox(&mut d.force_ocr, tl!("Force OCR (override skip options)")))
-            .on_hover_text(tl!("Reads pages and files even where the skip options would leave them alone"));
-    });
-    group(ui, "Output folder", &mut |ui| {
-        ui.horizontal(|ui| match &d.output_folder {
-            Some(f) => {
-                ui.monospace(f).on_hover_text(tl!("The searchable copies are written here under the source names"));
-                if ui.small_button(tl!("Clear")).clicked() {
-                    d.output_folder = None;
+        group(ui, "Skip", &mut |ui| {
+            ui.add(crate::widgets::checkbox(&mut d.skip_text_pages, tl!("Skip pages that already have text")))
+                .on_hover_text(tl!("Pages with renderable text are left alone and reported as skipped"));
+            ui.add(crate::widgets::checkbox(&mut d.skip_text_files, tl!("Skip files that already have text")))
+                .on_hover_text(tl!("In multiple files: a file with any text is its own skipped bucket, and nothing is written for it"));
+            ui.add(crate::widgets::checkbox(&mut d.force_ocr, tl!("Force OCR (override skip options)")))
+                .on_hover_text(tl!("Reads pages and files even where the skip options would leave them alone"));
+        });
+        group(ui, "Output folder", &mut |ui| {
+            ui.horizontal(|ui| match &d.output_folder {
+                Some(f) => {
+                    ui.monospace(f).on_hover_text(tl!("The searchable copies are written here under the source names"));
+                    if widgets::pill_button(ui, tl!("Clear"), false).clicked() {
+                        d.output_folder = None;
+                    }
                 }
-            }
-            None => {
-                ui.label(tl!("Automatic")).on_hover_text(tl!("A folder is asked for when a multiple-file run starts"));
-            }
+                None => {
+                    ui.label(tl!("Automatic")).on_hover_text(tl!("A folder is asked for when a multiple-file run starts"));
+                }
+            });
         });
     });
     keep_asking_while_probing(ui.ctx());

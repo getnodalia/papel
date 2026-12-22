@@ -112,12 +112,13 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens) -> (bool, 
             _ => (1, count.max(1)),
         };
         let on = matches!(d.range, Range::Pages(..));
-        if ui.add(widgets::radio(on, tl!("From"))).clicked() {
+        let from = ui.add(widgets::radio(on, tl!("From")));
+        if from.clicked() {
             d.range = Range::Pages(a, b);
         }
-        let ra = ui.add(egui::DragValue::new(&mut a).range(1..=count.max(1)));
-        ui.label(tl!("to"));
-        let rb = ui.add(egui::DragValue::new(&mut b).range(1..=count.max(1)));
+        let ra = ui.add(egui::DragValue::new(&mut a).range(1..=count.max(1))).labelled_by(from.id);
+        let l = ui.label(tl!("to"));
+        let rb = ui.add(egui::DragValue::new(&mut b).range(1..=count.max(1))).labelled_by(l.id);
         if ra.changed() || rb.changed() {
             d.range = Range::Pages(a.min(b), b.max(a));
         }
