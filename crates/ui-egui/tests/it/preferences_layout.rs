@@ -94,16 +94,39 @@ fn the_dialog_opens_at_its_full_size_and_does_not_grow_afterwards() {
 }
 
 #[test]
-fn a_very_tall_window_does_not_leave_a_blank_gap_above_ok() {
-    // The settings are some 1 400 pt tall; in a taller window the scroll area is not stretched
-    // past them.
-    let mut h = harness(2600.0);
-    h.run_steps(6);
-    support::preferences_pane(&mut h, "JavaScript");
-    let ok = h.get_by_label("OK").rect();
-    let last = h.get_by_label_contains("Enable Acrobat JavaScript").rect();
-    assert!(on_screen(ok, 2600.0) && on_screen(last, 2600.0), "{last:?} {ok:?}");
-    assert!(ok.min.y - last.max.y < 200.0, "a gap of {} pt between the last setting and OK", ok.min.y - last.max.y);
+fn a_very_tall_window_does_not_stretch_the_dialog() {
+    // The room for the settings is capped: a taller window does not make the dialog taller.
+    let height = |window: f32| {
+        let mut h = harness(window);
+        h.run_steps(6);
+        support::preferences_pane(&mut h, "JavaScript");
+        let ok = h.get_by_label("OK").rect();
+        let last = h.get_by_label_contains("Enable Acrobat JavaScript").rect();
+        assert!(on_screen(ok, window) && on_screen(last, window), "{last:?} {ok:?}");
+        ok.min.y - h.get_by(|n| n.role() == egui::accesskit::Role::Label && n.value().as_deref() == Some("Preferences")).rect().min.y
+    };
+    let (tall, very_tall) = (height(900.0), height(2600.0));
+    assert!((tall - very_tall).abs() <= 1.0, "{tall} pt from the title to OK, then {very_tall} pt");
+}
+
+#[test]
+fn every_pane_leaves_the_dialog_where_it_was() {
+    for (language, window) in [("en", 480.0), ("en", 900.0), ("es", 900.0)] {
+        if language != "en" && !papel_ui_egui::i18n::catalogs_embedded() {
+            continue;
+        }
+        let mut h = harness(window);
+        h.state_mut().set_option("language", language).unwrap();
+        h.run_steps(6);
+        let mut first = None;
+        for pane in ["General & Interface", "Documents and view", "Comment", "Fill & Sign", "JavaScript", "General & Interface"] {
+            support::preferences_pane(&mut h, pane);
+            h.run_steps(3);
+            let tab = h.get_by_role_and_label(egui::accesskit::Role::Tab, papel_ui_egui::i18n::t("Comment")).rect();
+            let now = (tab, h.get_by_role_and_label(egui::accesskit::Role::Button, papel_ui_egui::i18n::t("OK")).rect());
+            assert_eq!(*first.get_or_insert(now), now, "{language} at {window}: {pane} moved the panes or OK");
+        }
+    }
 }
 
 #[test]
