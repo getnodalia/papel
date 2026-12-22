@@ -1473,7 +1473,8 @@ fn dialog_preferences(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending) 
     ui.add_space(10.0);
     // The settings outgrow a short window: scroll them rather than run off the screen.
     // The OK row stays below the scroll, in reach however far the settings are scrolled.
-    let max = (ui.ctx().content_rect().height() - 120.0 - preferences::PREFERENCES_BUTTON_ROW - 40.0).max(preferences::PREFERENCES_MIN_SCROLL);
+    let max = (ui.ctx().content_rect().height() - 120.0 - preferences::PREFERENCES_BUTTON_ROW - 40.0)
+        .clamp(preferences::PREFERENCES_MIN_SCROLL, preferences::PREFERENCES_ROOM);
     // A scroll area starts from the room the dialog offers it, and a modal offers more
     // each frame for the first few, so with OK outside the scroll the dialog would grow
     // over those frames. Asking for the full height as the least it may scroll in
@@ -1509,7 +1510,12 @@ fn preferences_scroll<R>(ui: &mut egui::Ui, max: f32, add_contents: impl FnOnce(
             .max_height(max)
             .min_scrolled_height(max)
             .animated(true)
-            .show(ui, add_contents)
+            .show(ui, |ui| {
+                // A short pane takes the full height too, or the dialog would shrink around its
+                // centre and move its panes and OK.
+                ui.set_min_height(max);
+                add_contents(ui)
+            })
             .inner
     })
     .inner
