@@ -1,12 +1,12 @@
 //! Headless screenshot of the real Papel shell (egui_kittest + wgpu, no window needed).
 //!
 //! ```text
-//! cargo run -p papel-ui-egui --example shot -- out.png [file.pdf] [--size 1440x900] [--scale 2] [--page 3 --panel pages …]
+//! cargo run -p papel-ui-egui --example shot -- out.png [file.pdf …] [--size 1440x900] [--scale 2] [--page 3 --panel pages …]
 //! ```
 //! `--width N` downscales the image to N pixels wide (README screenshots). Any other
 //! `--key value` pair is passed to `PapelApp::set_option`
 //! (the same verbs as the desktop app's command-line flags and the future control channel).
-//! `--ocr-verify on` ignores any file and instead builds a synthetic scanned page, recognizes
+//! `--ocr-verify on` ignores any files and instead builds a synthetic scanned page, recognizes
 //! it with the real engines (models required: `cargo xtask models`) and opens the OCR Verify
 //! screen on the result, as a reviewer sees it.
 
@@ -59,8 +59,8 @@ fn load_ocr_verify(app: &mut PapelApp) -> Result<(), String> {
 
 fn main() -> Result<(), String> {
     let mut args = std::env::args().skip(1);
-    let out = args.next().ok_or("usage: shot <out.png> [file.pdf] [--option value …]")?;
-    let (mut file, mut opts) = (None, Vec::new());
+    let out = args.next().ok_or("usage: shot <out.png> [file.pdf …] [--option value …]")?;
+    let (mut files, mut opts) = (Vec::new(), Vec::new());
     let (mut size, mut scale) = (egui::vec2(1440.0, 900.0), 2.0f32);
     let mut width: Option<u32> = None;
     let mut ocr_verify = false;
@@ -75,18 +75,19 @@ fn main() -> Result<(), String> {
             Some("width") => width = Some(args.next().and_then(|v| v.parse().ok()).ok_or("bad --width")?),
             Some("ocr-verify") => ocr_verify = args.next().is_some_and(|v| v == "on"),
             Some(k) => opts.push((k.to_string(), args.next().unwrap_or_default())),
-            None => file = Some(a),
+            None => files.push(a),
         }
     }
+    // Thumbnails of the recent files are drawn one at a time and are not a pending page render.
+    let thumbnails = Duration::from_millis(500 * files.len() as u64);
     let mut harness = Harness::builder().with_size(size).with_pixels_per_point(scale).build_eframe(move |_cc| {
         let mut app = PapelApp::new();
-        if ocr_verify {
-            if let Err(e) = load_ocr_verify(&mut app) {
-                eprintln!("shot: --ocr-verify: {e}");
-                // an empty Verify screen must not pass for the documentation's screenshot
-                std::process::exit(1);
-            }
-        } else if let Some(f) = &file {
+        if ocr_verify && let Err(e) = load_ocr_verify(&mut app) {
+            eprintln!("shot: --ocr-verify: {e}");
+            // an empty Verify screen must not pass for the documentation's screenshot
+            std::process::exit(1);
+        }
+        for f in files.iter().filter(|_| !ocr_verify) {
             let bytes = std::fs::read(f).unwrap_or_default();
             let name = std::path::Path::new(f).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
             if let Err(e) = app.open_bytes(&name, Some(f.clone()), bytes) {
@@ -105,7 +106,7 @@ fn main() -> Result<(), String> {
     harness.run_steps(4);
     while start.elapsed() < Duration::from_secs(20) {
         harness.run_steps(2);
-        if !harness.state().render_pending() {
+        if start.elapsed() > thumbnails && !harness.state().render_pending() {
             harness.run_steps(3);
             if !harness.state().render_pending() {
                 break;

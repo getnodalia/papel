@@ -144,6 +144,8 @@ impl PapelApp {
             file: crate::FileScreen::default(),
             recent: Vec::new(),
             recent_limit: crate::RECENT_FILES_DEFAULT,
+            recent_thumbnails: true,
+            recent_thumbs: Default::default(),
             reopen_last_session: false,
             restore_last_view: true,
             last_views: Vec::new(),
@@ -481,6 +483,12 @@ impl PapelApp {
     /// `true` while any open document still waits for page renders (used by headless capture).
     pub fn render_pending(&self) -> bool {
         self.views.iter().any(|v| v.render_pending())
+    }
+
+    /// Keep the thumbnails of recent files in the user's cache folder, so they are drawn once and
+    /// not at every start. The desktop app asks for it; without it they stay in memory.
+    pub fn cache_recent_thumbnails(&mut self) {
+        self.recent_thumbs = recent_thumbs::RecentThumbs::on_disk();
     }
 
     /// Check whether a tool group is pinned to Home.

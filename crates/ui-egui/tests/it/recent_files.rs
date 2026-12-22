@@ -288,3 +288,17 @@ fn the_control_channel_sets_the_limit_and_refuses_what_it_can_not_be() {
     app.set_option("recent-files", "0").unwrap();
     assert!(app.recent.is_empty());
 }
+
+#[test]
+fn thumbnails_of_recent_files_are_on_until_turned_off_and_the_choice_is_saved() {
+    let mut app = app_with(&["plan.pdf"]);
+    assert!(app.recent_thumbnails, "on by default");
+    app.set_option("recent-thumbnails", "off").unwrap();
+    assert!(app.set_option("recent-thumbnails", "maybe").is_err());
+    let saved = app.persist();
+
+    let mut again = PapelApp::new();
+    again.restore(&saved);
+    assert!(!again.recent_thumbnails, "the choice comes back at the next start");
+    assert_eq!(names(&again), ["plan.pdf"], "hiding thumbnails keeps the list");
+}

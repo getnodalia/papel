@@ -207,6 +207,13 @@ impl PapelApp {
                 self.recent_limit = limit;
                 self.recent.truncate(limit);
             }
+            ("recent-thumbnails", _) => {
+                self.recent_thumbnails = match value {
+                    "on" => true,
+                    "off" => false,
+                    _ => return Err("recent-thumbnails must be on or off".into()),
+                };
+            }
             ("cover", Some(v)) => {
                 let on = match value {
                     "on" => true,

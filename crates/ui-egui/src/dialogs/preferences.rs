@@ -691,6 +691,16 @@ fn card_general(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ctx: &mut Pre
             ui.add(egui::DragValue::new(&mut app.recent_limit).range(0..=crate::RECENT_FILES_MAX)).labelled_by(label.id);
         });
         ctx.label_secondary(ui, tl!("Lowering this forgets the oldest files. At 0 there is no list."), t);
+        ctx.checkbox(ui, &mut app.recent_thumbnails, tl!("Show thumbnails of recent files"), t);
+        let kept = app.recent_thumbs.cache_bytes();
+        if kept > 0 {
+            ui.horizontal(|ui| {
+                if widgets::ghost_button(ui, "trash-2", tl!("Clear thumbnail cache")).clicked() {
+                    app.recent_thumbs.clear();
+                }
+                ctx.label_secondary(ui, &crate::panels::human_size(usize::try_from(kept).unwrap_or(usize::MAX)), t);
+            });
+        }
     }
 
     if app.window_controls.is_some() {

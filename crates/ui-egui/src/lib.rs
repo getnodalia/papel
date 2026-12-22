@@ -89,6 +89,7 @@ mod frame_guard;
 mod hooks;
 mod persist;
 mod platform;
+mod recent_thumbs;
 mod state;
 mod tools;
 mod workflows;
@@ -454,6 +455,9 @@ pub struct PapelApp {
     pub recent: Vec<RecentFile>,
     /// How many recent files to keep, 0 for no list (Preferences ▸ Documents and view, #5572).
     pub recent_limit: usize,
+    /// Show the first page of each recent file beside its name (Preferences ▸ Documents and view).
+    pub recent_thumbnails: bool,
+    pub(crate) recent_thumbs: recent_thumbs::RecentThumbs,
     /// Preferences: reopen the files that were open when Papel last closed (#442).
     pub reopen_last_session: bool,
     /// Restore last view settings when reopening documents (Preferences ▸ Documents and view;

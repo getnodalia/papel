@@ -10,7 +10,7 @@
 //!  --theme light|dark|system  --language auto|<code>  --mode all|read|edit|convert|sign  --tool <catalogue id>  --left open|closed
 //!  --organize on  --fields on  --dialog properties|shortcuts|about  --palette <query>  --home on
 //!  --cover on|off  --default-layout single|continuous|two-up|two-page  --default-continuous on|off  --default-zoom fit-width|fit-page|<percent>  --always-default-view on|off
-//!  --page-gaps on|off  --default-page-gaps on|off  --recent-files 0..50
+//!  --page-gaps on|off  --default-page-gaps on|off  --recent-files 0..50  --recent-thumbnails on|off
 //!  --combine-view grid|list  --combine-zoom 60..200`
 //! `--combine files…` adds the files to the Combine files tab (File Explorer's "Combine files in
 //! Papel", #585), of the Papel already running when there is one.
@@ -448,6 +448,7 @@ fn app_creator<'a>(
     Box::new(move |cc| {
         started.set(true);
         let mut app = PapelApp::new();
+        app.cache_recent_thumbnails();
         // First start (or settings from before Units existed): the region's unit.
         app.units = papel_ui_egui::units::Unit::system();
         #[cfg(target_os = "linux")]
