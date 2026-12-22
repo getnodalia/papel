@@ -171,6 +171,7 @@ impl PapelApp {
         // Set apart: one more key inside the macro above passes serde_json's recursion limit.
         v["default_page_gaps"] = serde_json::Value::Bool(self.view_defaults.show_page_gaps);
         v["recent_limit"] = serde_json::json!(self.recent_limit);
+        v["recent_thumbnails"] = serde_json::Value::Bool(self.recent_thumbnails);
         v["fill_text_color"] = serde_json::json!(self.fill_text_color);
         v["redact_prefs"] = self.redact_defaults.to_json();
         v["pinned_tools"] = serde_json::json!(self.pinned_tools);
@@ -238,6 +239,9 @@ impl PapelApp {
             self.recent_limit = usize::try_from(limit).map_or(crate::RECENT_FILES_MAX, |n| n.min(crate::RECENT_FILES_MAX));
         }
         self.recent.truncate(self.recent_limit);
+        if let Some(on) = v["recent_thumbnails"].as_bool() {
+            self.recent_thumbnails = on;
+        }
         self.restore_layout_prefs(&v);
         self.restore_behavior_prefs(&v);
         self.restore_view_prefs(&v);

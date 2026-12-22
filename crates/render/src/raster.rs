@@ -534,6 +534,14 @@ impl PageRenderer {
         self.pdf.as_ref().map(|p| p.pages().len()).unwrap_or(0)
     }
 
+    /// A page's size as it is shown (rotated), in points. `None` for a missing page, an unreadable
+    /// or locked document and an empty or invalid page box.
+    pub fn page_size(&self, page: usize) -> Option<(f32, f32)> {
+        let pdf = self.pdf.as_ref()?;
+        let (w, h) = catch_unwind(AssertUnwindSafe(|| pdf.pages().get(page).map(|p| p.render_dimensions()))).ok()??;
+        (w.is_finite() && h.is_finite() && w >= 0.5 && h >= 0.5).then_some((w, h))
+    }
+
     /// Snapshot the work counters collected by this renderer.
     pub fn stats(&self) -> RenderStats {
         self.stats

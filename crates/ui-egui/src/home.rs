@@ -144,6 +144,18 @@ fn pinned_section(app: &mut PapelApp, ui: &mut egui::Ui, t: &Tokens) {
     }
 }
 
+/// The room a recent file's first page has in its row.
+const RECENT_THUMB: egui::Vec2 = vec2(42.0, 48.0);
+
+/// A page fitted in `slot`, with a hairline that keeps white paper apart from a white row.
+fn paint_page(ui: &egui::Ui, t: &Tokens, slot: Rect, texture: egui::TextureId, size: egui::Vec2) {
+    let scale = (slot.width() / size.x.max(1.0)).min(slot.height() / size.y.max(1.0));
+    let page = Rect::from_center_size(slot.center(), size * scale);
+    let uv = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
+    ui.painter().image(texture, page, uv, egui::Color32::WHITE);
+    ui.painter().rect_stroke(page, CornerRadius::same(2), egui::Stroke::new(1.0, t.border), egui::StrokeKind::Outside);
+}
+
 /// The recent files, newest first, each with a button that forgets it. Nothing when Preferences
 /// turns the list off (#5572).
 pub(crate) fn recent_section(app: &mut PapelApp, ui: &mut egui::Ui) {
@@ -168,8 +180,12 @@ pub(crate) fn recent_section(app: &mut PapelApp, ui: &mut egui::Ui) {
     }
     let mut open = None;
     let mut remove = None;
+    // Thumbnails need a taller row; without them the list keeps its compact one.
+    let thumbnails = app.recent_thumbnails && cfg!(not(target_arch = "wasm32"));
+    app.recent_thumbs.set_enabled(thumbnails);
+    let (row, text_x) = if thumbnails { (60.0, 60.0) } else { (46.0, 46.0) };
     for r in app.recent.iter().take(app.recent_limit) {
-        let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 46.0), Sense::click());
+        let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), row), Sense::click());
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &r.name));
         let press = theme::Press::track(ui, &resp);
         // The row, not its response: the pointer stays "in" the row over its remove button.
@@ -195,13 +211,16 @@ pub(crate) fn recent_section(app: &mut PapelApp, ui: &mut egui::Ui) {
             }
         }
         let body = rect.translate(press.offset());
-        icons::paint(
-            ui,
-            Rect::from_min_size(body.min + vec2(10.0, 11.0), vec2(24.0, 24.0)),
-            "file-text",
-            22.0,
-            egui::Color32::from_rgb(0xE0, 0x3E, 0x3E),
-        );
+        // Only rows on screen ask for theirs, so a long list draws no more than it shows.
+        let thumb = if thumbnails && ui.is_rect_visible(rect) { app.recent_thumbs.get(ui.ctx(), &r.path) } else { None };
+        let slot = Rect::from_center_size(egui::pos2(body.left() + text_x * 0.5 - 1.0, body.center().y), RECENT_THUMB);
+        match thumb {
+            Some((texture, size)) => paint_page(ui, &t, slot, texture, size),
+            None => {
+                let icon = Rect::from_center_size(slot.center(), vec2(24.0, 24.0));
+                icons::paint(ui, icon, "file-text", 22.0, egui::Color32::from_rgb(0xE0, 0x3E, 0x3E));
+            }
+        }
         // Room on the right for the remove button.
         let detail = ui.painter().text(
             body.right_center() - vec2(48.0, 0.0),
@@ -211,9 +230,9 @@ pub(crate) fn recent_section(app: &mut PapelApp, ui: &mut egui::Ui) {
             t.text_muted,
         );
         // The name and path stop short of the page count; hovering shows the whole path.
-        let width = detail.left() - 16.0 - (body.left() + 46.0);
-        widgets::row_text(ui, body.min + vec2(46.0, 15.0), r.name.as_str(), theme::medium(13.5), t.text, width);
-        widgets::row_text(ui, body.min + vec2(46.0, 32.0), r.path.as_str(), theme::regular(11.0), t.text_faint, width);
+        let width = detail.left() - 16.0 - (body.left() + text_x);
+        widgets::row_text(ui, body.left_center() + vec2(text_x, -8.0), r.name.as_str(), theme::medium(13.5), t.text, width);
+        widgets::row_text(ui, body.left_center() + vec2(text_x, 9.0), r.path.as_str(), theme::regular(11.0), t.text_faint, width);
         if theme::hand(resp).on_hover_text(&r.path).clicked() {
             open = Some(r.path.clone());
         }
