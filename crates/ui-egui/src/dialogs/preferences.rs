@@ -15,6 +15,10 @@ use crate::widgets::{self, icons};
 /// The height the Preferences dialog keeps below its scrolling settings for the buttons row.
 pub(crate) const PREFERENCES_BUTTON_ROW: f32 = 52.0;
 
+/// The height of the scrolling settings where the window has room for it. Every pane gets the
+/// same, so the dialog keeps its size and OK its place from pane to pane.
+pub(crate) const PREFERENCES_ROOM: f32 = 560.0;
+
 /// The least height the scrolling settings are given in very small windows.
 pub(crate) const PREFERENCES_MIN_SCROLL: f32 = 60.0;
 
@@ -43,6 +47,8 @@ pub fn segmented_pill_choice_a11y_query<T: PartialEq + Copy>(
 ) -> (bool, Option<egui::Response>) {
     let mut changed = false;
     let mut first_match_resp: Option<egui::Response> = None;
+    let labels: f32 = options.iter().map(|(_, label, _)| layout_pill_label(ui, label, query, theme::medium(12.0), t.text).size().x + 20.0).sum();
+    wrap_unless_it_fits(ui, labels + 4.0);
     egui::Frame::new().fill(t.soft(t.card)).corner_radius(CornerRadius::same(14)).inner_margin(Margin::symmetric(2, 2)).show(ui, |ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
         ui.horizontal(|ui| {
@@ -82,6 +88,24 @@ pub fn segmented_pill_choice_a11y_query<T: PartialEq + Copy>(
         });
     });
     (changed, first_match_resp)
+}
+
+/// In a wrapping row, goes to the next line when `width` does not fit in this one. egui wraps
+/// single widgets by itself, but not a frame or a combo box, which would widen the dialog instead.
+fn wrap_unless_it_fits(ui: &mut egui::Ui, width: f32) {
+    if ui.layout().main_wrap && ui.available_size_before_wrap().x < width {
+        ui.end_row();
+    }
+}
+
+/// Starts a second setting of `width` in a wrapping row: after a gap, or on a line of its own.
+fn next_in_row(ui: &mut egui::Ui, width: f32) {
+    const GAP: f32 = 16.0;
+    if ui.available_size_before_wrap().x < GAP + width {
+        ui.end_row();
+    } else {
+        ui.add_space(GAP);
+    }
 }
 
 /// An independent toggle pill button with optional query highlighting.
@@ -579,7 +603,7 @@ pub(crate) fn preferences_body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens
 
 /// Content for Card 1: General & Interface
 fn card_general(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ctx: &mut PrefSearchContext) {
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         let label = ctx.label_primary(ui, tl!("Interface language"), t);
         let (selected, picker) = {
             let drawable = |text: &str| picker_text_is_drawable(ui, text);
@@ -611,7 +635,7 @@ fn card_general(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ctx: &mut Pre
             crate::i18n::set_current(crate::i18n::Lang::from_pref(&app.language));
         }
 
-        ui.add_space(16.0);
+        next_in_row(ui, 300.0);
         use crate::ui_scale;
         let label_size = ctx.label_primary(ui, tl!("Interface size"), t);
         let native = ui.ctx().native_pixels_per_point().unwrap_or(1.0);
@@ -639,7 +663,7 @@ fn card_general(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ctx: &mut Pre
     ctx.label_secondary(ui, tl!("Auto follows the system's text size. Pages always render at the display's full resolution."), t);
     ui.add_space(6.0);
 
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ctx.label_primary(ui, tl!("Tools panel side"), t);
         let right = app.side_panels.tools_on_right();
         let mut side = if right { ToolsSide::Right } else { ToolsSide::Left };
@@ -647,7 +671,7 @@ fn card_general(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ctx: &mut Pre
             app.side_panels.tools_side = side;
         }
 
-        ui.add_space(16.0);
+        next_in_row(ui, 300.0);
         ctx.label_primary(ui, tl!("Navigation rail side"), t);
         let rail_right = app.side_panels.rail_on_right();
         let mut rside = if rail_right { ToolsSide::Right } else { ToolsSide::Left };
@@ -659,7 +683,7 @@ fn card_general(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ctx: &mut Pre
     });
     ui.add_space(6.0);
 
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ctx.label_primary(ui, tl!("Animation effects"), t);
         ctx.pill_choice(
             ui,
@@ -686,7 +710,7 @@ fn card_general(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ctx: &mut Pre
 
     #[cfg(not(target_arch = "wasm32"))]
     {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             let label = ctx.label_primary(ui, tl!("Recent files to keep"), t);
             ui.add(egui::DragValue::new(&mut app.recent_limit).range(0..=crate::RECENT_FILES_MAX)).labelled_by(label.id);
         });
@@ -713,7 +737,7 @@ fn card_appearance(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ctx: &mut 
 
 /// Content for Card 3: Documents and View
 fn card_documents_and_view(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ctx: &mut PrefSearchContext) {
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ctx.label_primary(ui, tl!("Default workspace mode"), t);
         ctx.pill_choice(
             ui,
@@ -732,7 +756,7 @@ fn card_documents_and_view(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ct
     ui.add_space(6.0);
 
     let defaults = &mut app.view_defaults;
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ctx.label_primary(ui, tl!("Default page display"), t);
         let mut layout_choice = defaults.layout;
         if ctx.pill_choice(ui, t, &mut layout_choice, &[(PageLayout::Single, tl!("Single page")), (PageLayout::TwoUp, tl!("Two-page view"))]) {
@@ -747,7 +771,7 @@ fn card_documents_and_view(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ct
     ctx.label_secondary(ui, tl!("Hide gaps to join page edges. Margins inside the PDF remain unchanged."), t);
     ui.add_space(6.0);
 
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ctx.label_primary(ui, tl!("Default zoom"), t);
         ctx.pill_choice(
             ui,
@@ -766,7 +790,7 @@ fn card_documents_and_view(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ct
     ctx.label_secondary(ui, tl!("Only web (http, https) and email addresses open, and Papel asks first, as for other links."), t);
     ui.add_space(6.0);
 
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ctx.label_primary(ui, tl!("Units"), t);
         ctx.pill_choice(
             ui,
@@ -787,7 +811,7 @@ fn card_documents_and_view(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ct
 
 /// The scroll speed and the middle button's direction, in Card 3.
 fn scrolling(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens, ctx: &mut PrefSearchContext) {
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ctx.label_primary(ui, tl!("Scroll speed (mouse wheel and arrow keys)"), t);
         ctx.pill_choice(
             ui,
