@@ -151,8 +151,9 @@ hayro-jbig2 = { path = "vendor/hayro-jbig2" }
 lopdf = { path = "vendor/lopdf" }
 vello_common = { path = "vendor/vello_common" }
 vello_cpu = { path = "vendor/vello_cpu" }
-# The egui and winit crates below are pinned to immutable getnodalia/foundation revisions (egui
-# 3d30ea12fb3d5168fb85093ca5ebc742848f526a, winit a517b3846ee8457d84ee4975110bfda6797c44dc).
+# The egui crates below are pinned to an immutable getnodalia/nodalia-ui revision
+# (3d30ea12fb3d5168fb85093ca5ebc742848f526a, Nodalia UI 0.1.0) and winit to a getnodalia/foundation
+# revision (a517b3846ee8457d84ee4975110bfda6797c44dc).
 # Only the retained `vendor/winit` and `vendor/egui-wgpu` copies are provenance for the app's
 # earlier patches and their source guards, not path patches; the other `vendor/` entries above
 # remain real path patches. See vendor/README.md and the migration plan.
