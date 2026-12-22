@@ -78,7 +78,7 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens) -> (bool, 
         ui.horizontal(|ui| {
             let label = ui.label(tl!("Background removal"));
             ui.spacing_mut().slider_width = 220.0;
-            ui.add(egui::Slider::new(&mut d.settings.level, 0..=papel_engine::camera_clean::MAX_LEVEL).trailing_fill(true))
+            ui.add(nodalia_theme::slider::Slider::new(&mut d.settings.level, 0..=papel_engine::camera_clean::MAX_LEVEL))
                 .labelled_by(label.id)
                 .on_hover_text(tl!("Evens out the paper so a grey or yellowed background turns white, and darkens faint strokes. 0 is off."));
         });

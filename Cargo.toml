@@ -30,43 +30,43 @@ nodalia-docpath = { version = "0.1.0", git = "https://github.com/getnodalia/foun
 # In-app updates from this app's GitHub releases, with the update windows for egui.
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", version = "0.1.0-alpha.1", features = ["egui"] }
 # The Nodalia Design Language: palette, icons, window controls and the office apps' shared parts.
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "149daadb52aa6248612df58c6a2caf0cd292c54a", version = "0.1.0-alpha.1", features = ["egui", "creator"] }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "45c9df5de2edf7a03a1d29723589c0b3a5e12562", version = "0.1.0-alpha.1", features = ["egui", "creator"] }
 # internal
-papel-geom = { path = "crates/geom", version = "0.6.0" }
-papel-filters = { path = "crates/filters", version = "0.6.0" }
-papel-cos = { path = "crates/cos", version = "0.6.0" }
-papel-crypt = { path = "crates/crypt", version = "0.6.0" }
-papel-organize = { path = "crates/organize", version = "0.6.0" }
-papel-measure = { path = "crates/measure", version = "0.6.0" }
-papel-annot = { path = "crates/annot", version = "0.6.0" }
-papel-audit = { path = "crates/audit", version = "0.6.0" }
-papel-fonts = { path = "crates/fonts", version = "0.6.0" }
-papel-model = { path = "crates/model", version = "0.6.0" }
-papel-content = { path = "crates/content", version = "0.6.0" }
-papel-redact = { path = "crates/redact", version = "0.6.0" }
-papel-print = { path = "crates/print", version = "0.6.0" }
-papel-xfdf = { path = "crates/xfdf", version = "0.6.0" }
-papel-sign = { path = "crates/sign", version = "0.6.0" }
-papel-optimize = { path = "crates/optimize", version = "0.6.0" }
-papel-a11y = { path = "crates/a11y", version = "0.6.0" }
-papel-oracle = { path = "crates/oracle", version = "0.6.0" }
-papel-testkit = { path = "crates/testkit", version = "0.6.0" }
-papel-ocr = { path = "crates/ocr", version = "0.6.0" }
-papel-js = { path = "crates/js", version = "0.6.0" }
-papel-compare = { path = "crates/compare", version = "0.6.0" }
-papel-preflight = { path = "crates/preflight", version = "0.6.0" }
-papel-export = { path = "crates/export", version = "0.6.0" }
-papel-edit = { path = "crates/edit", version = "0.6.0" }
-papel-create = { path = "crates/create", version = "0.6.0" }
-papel-forms = { path = "crates/forms", version = "0.6.0" }
-papel-xfa = { path = "crates/xfa", version = "0.6.0" }
-papel-render = { path = "crates/render", version = "0.6.0" }
-papel-engine = { path = "crates/engine", version = "0.6.0" }
-papel-platform = { path = "crates/platform", version = "0.6.0" }
-papel-ui-egui = { path = "crates/ui-egui", version = "0.6.0" }
-papel-automation = { path = "crates/automation", version = "0.6.0", default-features = false }
-papel-prc = { path = "crates/prc", version = "0.6.0" }
-papel-prc-render = { path = "crates/prc-render", version = "0.6.0" }
+papel-geom = { path = "crates/geom", version = "0.6.1" }
+papel-filters = { path = "crates/filters", version = "0.6.1" }
+papel-cos = { path = "crates/cos", version = "0.6.1" }
+papel-crypt = { path = "crates/crypt", version = "0.6.1" }
+papel-organize = { path = "crates/organize", version = "0.6.1" }
+papel-measure = { path = "crates/measure", version = "0.6.1" }
+papel-annot = { path = "crates/annot", version = "0.6.1" }
+papel-audit = { path = "crates/audit", version = "0.6.1" }
+papel-fonts = { path = "crates/fonts", version = "0.6.1" }
+papel-model = { path = "crates/model", version = "0.6.1" }
+papel-content = { path = "crates/content", version = "0.6.1" }
+papel-redact = { path = "crates/redact", version = "0.6.1" }
+papel-print = { path = "crates/print", version = "0.6.1" }
+papel-xfdf = { path = "crates/xfdf", version = "0.6.1" }
+papel-sign = { path = "crates/sign", version = "0.6.1" }
+papel-optimize = { path = "crates/optimize", version = "0.6.1" }
+papel-a11y = { path = "crates/a11y", version = "0.6.1" }
+papel-oracle = { path = "crates/oracle", version = "0.6.1" }
+papel-testkit = { path = "crates/testkit", version = "0.6.1" }
+papel-ocr = { path = "crates/ocr", version = "0.6.1" }
+papel-js = { path = "crates/js", version = "0.6.1" }
+papel-compare = { path = "crates/compare", version = "0.6.1" }
+papel-preflight = { path = "crates/preflight", version = "0.6.1" }
+papel-export = { path = "crates/export", version = "0.6.1" }
+papel-edit = { path = "crates/edit", version = "0.6.1" }
+papel-create = { path = "crates/create", version = "0.6.1" }
+papel-forms = { path = "crates/forms", version = "0.6.1" }
+papel-xfa = { path = "crates/xfa", version = "0.6.1" }
+papel-render = { path = "crates/render", version = "0.6.1" }
+papel-engine = { path = "crates/engine", version = "0.6.1" }
+papel-platform = { path = "crates/platform", version = "0.6.1" }
+papel-ui-egui = { path = "crates/ui-egui", version = "0.6.1" }
+papel-automation = { path = "crates/automation", version = "0.6.1", default-features = false }
+papel-prc = { path = "crates/prc", version = "0.6.1" }
+papel-prc-render = { path = "crates/prc-render", version = "0.6.1" }
 
 # pdf
 hayro = "0.7.1"
@@ -151,23 +151,24 @@ hayro-jbig2 = { path = "vendor/hayro-jbig2" }
 lopdf = { path = "vendor/lopdf" }
 vello_common = { path = "vendor/vello_common" }
 vello_cpu = { path = "vendor/vello_cpu" }
-# The egui and winit crates below are pinned to immutable getnodalia/foundation revisions (egui
-# d737b0f96bbaea5f88a5ea870a88531686de1a2b, winit a517b3846ee8457d84ee4975110bfda6797c44dc).
+# The egui crates below are pinned to an immutable getnodalia/nodalia-ui revision
+# (3d30ea12fb3d5168fb85093ca5ebc742848f526a, Nodalia UI 0.1.0) and winit to a getnodalia/foundation
+# revision (a517b3846ee8457d84ee4975110bfda6797c44dc).
 # Only the retained `vendor/winit` and `vendor/egui-wgpu` copies are provenance for the app's
 # earlier patches and their source guards, not path patches; the other `vendor/` entries above
 # remain real path patches. See vendor/README.md and the migration plan.
-ecolor = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-emath = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-epaint = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-epaint_default_fonts = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-egui = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-egui-winit = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-egui-wgpu = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-egui_glow = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-egui_extras = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-egui_kittest = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-egui_system_font_provider = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-eframe = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-egui_demo_lib = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
-egui_inspection = { git = "https://github.com/getnodalia/foundation", rev = "d737b0f96bbaea5f88a5ea870a88531686de1a2b" }
+ecolor = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
+emath = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
+epaint = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
+epaint_default_fonts = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
+egui = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
+egui-winit = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
+egui-wgpu = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
+egui_glow = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
+egui_extras = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
+egui_kittest = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
+egui_system_font_provider = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
+eframe = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
+egui_demo_lib = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
+egui_inspection = { git = "https://github.com/getnodalia/nodalia-ui", rev = "3d30ea12fb3d5168fb85093ca5ebc742848f526a" }
 winit = { git = "https://github.com/getnodalia/foundation", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }

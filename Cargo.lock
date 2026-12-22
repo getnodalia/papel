@@ -1540,7 +1540,7 @@ dependencies = [
 [[package]]
 name = "ecolor"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "bytemuck",
  "emath",
@@ -1572,7 +1572,7 @@ dependencies = [
 [[package]]
 name = "eframe"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1610,7 +1610,7 @@ dependencies = [
 [[package]]
 name = "egui"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "accesskit",
  "ahash",
@@ -1631,7 +1631,7 @@ dependencies = [
 [[package]]
 name = "egui-wgpu"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1650,7 +1650,7 @@ dependencies = [
 [[package]]
 name = "egui-winit"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "accesskit_winit",
  "arboard",
@@ -1677,7 +1677,7 @@ dependencies = [
 [[package]]
 name = "egui_extras"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "ahash",
  "egui",
@@ -1691,7 +1691,7 @@ dependencies = [
 [[package]]
 name = "egui_glow"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "bytemuck",
  "egui",
@@ -1704,7 +1704,7 @@ dependencies = [
 [[package]]
 name = "egui_kittest"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "eframe",
  "egui",
@@ -1747,7 +1747,7 @@ dependencies = [
 [[package]]
 name = "emath"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "bytemuck",
  "serde",
@@ -1828,7 +1828,7 @@ dependencies = [
 [[package]]
 name = "epaint"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1855,7 +1855,7 @@ dependencies = [
 [[package]]
 name = "epaint_default_fonts"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 
 [[package]]
 name = "equator"
@@ -3621,7 +3621,7 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=149daadb52aa6248612df58c6a2caf0cd292c54a#149daadb52aa6248612df58c6a2caf0cd292c54a"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=45c9df5de2edf7a03a1d29723589c0b3a5e12562#45c9df5de2edf7a03a1d29723589c0b3a5e12562"
 dependencies = [
  "egui",
 ]
@@ -8807,14 +8807,14 @@ dependencies = [
 [[patch.unused]]
 name = "egui_demo_lib"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 
 [[patch.unused]]
 name = "egui_inspection"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 
 [[patch.unused]]
 name = "egui_system_font_provider"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d737b0f96bbaea5f88a5ea870a88531686de1a2b#d737b0f96bbaea5f88a5ea870a88531686de1a2b"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
