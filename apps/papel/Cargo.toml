@@ -16,6 +16,8 @@ path = "src/main.rs"
 workspace = true
 
 [dependencies]
+# The window buttons on Windows; its `WANTED` is read on every system.
+nodalia-caption = { workspace = true }
 # Help ▸ Check for updates (issue #28): one HTTPS request to GitHub, over rustls with the OS's
 # trusted roots. No bundled root list (webpki-roots and webpki-root-certs are CDLA-licensed).
 papel-ui-egui = { workspace = true }
@@ -46,7 +48,6 @@ wayland-client = "0.31"
 wayland-protocols = { version = "0.32", features = ["client"] }
 # The desktop's global menu (src/linux_menu.rs): the shared exporter from nodalia-design.
 nodalia-global-menu = { git = "https://github.com/getnodalia/nodalia-design", rev = "fa9f561bd22930a4f75dad023234125e4f8192ae", version = "0.1.0-alpha.1" }
-nodalia-caption = { workspace = true }
 nodalia-menu = { workspace = true }
 
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
