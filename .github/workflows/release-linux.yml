@@ -78,7 +78,7 @@ jobs:
         with:
           repository: getnodalia/foundation # kept at nodalia/i18n
           # The commit nodalia-i18n.rev pins.
-          ref: fdf700a5b8d5517ce897cd98d3fe2dea6dbe3e4a
+          ref: ed961fac7221a778f9ba2cb7cd6d75a22995ec54
           path: nodalia-i18n
           persist-credentials: false
 
