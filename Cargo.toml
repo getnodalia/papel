@@ -30,7 +30,7 @@ nodalia-docpath = { version = "0.1.0", git = "https://github.com/getnodalia/foun
 # In-app updates from this app's GitHub releases, with the update windows for egui.
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", version = "0.1.0-alpha.1", features = ["egui"] }
 # The Nodalia Design Language: palette, icons, window controls and the office apps' shared parts.
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "3ca4c6a12fd897464c1380b77209543724e4e6da", version = "0.1.0-alpha.1", features = ["egui", "creator"] }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "45c9df5de2edf7a03a1d29723589c0b3a5e12562", version = "0.1.0-alpha.1", features = ["egui", "creator"] }
 # internal
 papel-geom = { path = "crates/geom", version = "0.5.1" }
 papel-filters = { path = "crates/filters", version = "0.5.1" }
