@@ -51,6 +51,17 @@ fn with_nothing_open_only_the_start_pages_are_offered() {
 }
 
 #[test]
+fn with_nothing_open_home_takes_the_place_of_back() {
+    let start = harness(&[]);
+    let mut over_document = harness(&["one.pdf"]);
+    assert!(over_document.state_mut().open_file_page(FilePage::Home));
+    over_document.run_steps(3);
+    let top = |h: &Harness<'static, PapelApp>, label: &str| nav(h, label).map(|n| n.rect().top());
+    assert!(top(&over_document, "Back").is_some());
+    assert_eq!(top(&start, "Home"), top(&over_document, "Back"), "no empty row above Home");
+}
+
+#[test]
 fn back_and_escape_return_to_the_document_home_was_opened_from() {
     let mut h = harness(&["one.pdf", "two.pdf", "three.pdf"]);
     h.state_mut().active = Some(1);
