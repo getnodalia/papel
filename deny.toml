@@ -33,12 +33,14 @@ allow-wildcard-paths = true
 unknown-registry = "deny"
 unknown-git = "deny"
 # Shared UI components and spooler, the winprint fork (Windows printing, #1107) and the reviewed
-# egui 0.37 / winit 0.30.13 fork revisions, all mirrored in getnodalia/foundation. Cargo.toml pins
+# winit 0.30.13 fork revision, all mirrored in getnodalia/foundation. Cargo.toml pins
 # each to an immutable revision.
 allow-git = [
     "https://github.com/getnodalia/foundation",
     # The shared Nodalia updater (`nodalia-update`), pinned to an immutable revision in Cargo.toml.
     "https://github.com/getnodalia/nodalia-design",
+    # Nodalia UI, Nodalia's own egui engine, pinned to an immutable revision in Cargo.toml.
+    "https://github.com/getnodalia/nodalia-ui",
 ]
 
 [advisories]
