@@ -1479,7 +1479,9 @@ fn preferences_selects_default_workspace_for_next_open() {
 
 /// GNOME on Wayland: the tab strip carries the window buttons until Preferences ▸ Use system title
 /// bar gives the window back its frame, at once and without a restart (#553, #1001). The choice
-/// is saved; desktops that draw the frame themselves don't offer it.
+/// is saved; desktops that draw the frame themselves don't offer it, and neither does Windows
+/// (`windows_always_keeps_its_buttons_in_the_tab_strip`).
+#[cfg(not(windows))]
 #[test]
 fn use_system_title_bar_swaps_the_header_bar_for_the_window_frame() {
     use egui::accesskit::Role;
@@ -1521,6 +1523,23 @@ fn use_system_title_bar_swaps_the_header_bar_for_the_window_frame() {
     assert!(h.query_by_label("Use system title bar").is_none());
     assert!(h.query_by_label("Minimize").is_none());
     assert_eq!(decorations(&h), None);
+}
+
+/// Windows: the tab strip is the title bar, whatever the settings carried over from another system
+/// say, so Preferences doesn't offer the system's.
+#[cfg(windows)]
+#[test]
+fn windows_always_keeps_its_buttons_in_the_tab_strip() {
+    use papel_ui_egui::window_controls::Layout;
+    let mut h = harness(|app| {
+        app.window_controls = Some(Layout::default());
+        app.set_option("system-title-bar", "true").unwrap();
+    });
+    assert!(h.state().draws_window_frame());
+    assert!(h.query_by_label("Minimize").is_some(), "the tab strip has the window buttons");
+    h.state_mut().set_option("dialog", "preferences").unwrap();
+    h.run_steps(2);
+    assert!(h.query_by_label("Use system title bar").is_none());
 }
 
 /// Preferences ▸ Animation effects: the system's animation setting until the user chooses On or

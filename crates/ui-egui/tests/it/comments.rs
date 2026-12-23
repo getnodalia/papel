@@ -5767,7 +5767,7 @@ fn ink_follows_a_tablet_pen_between_frames_and_its_eraser_end_erases() {
         let (start, end) = (to(h, 0.0), to(h, 1.0));
         let moves: Vec<Event> = (1..=60).flat_map(|k| [pen(0.5), Event::PointerMoved(to(h, k as f32 / 60.0))]).collect();
         for events in [vec![pen(0.0), Event::PointerMoved(start)], vec![pen(0.5), button(start, true)], moves, vec![pen(0.0), button(end, false)]] {
-            events.into_iter().for_each(|e| h.event(e));
+            h.input_mut().events.extend(events);
             h.run_steps(1);
         }
         h.run_steps(2);

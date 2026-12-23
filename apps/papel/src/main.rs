@@ -233,8 +233,15 @@ fn main() -> eframe::Result {
     let may_hand_off = startup.may_hand_off();
     let startup::Arguments { files, options, control_file, create_images, combine, two_paged, .. } = startup;
     let integrated = cfg!(target_os = "macos");
-    // GNOME on Wayland leaves the window frame to the app (src/decorations.rs).
-    let window_controls = if cfg!(any(target_os = "macos", target_os = "windows")) { None } else { decorations::app_drawn() };
+    // Windows always has its buttons in the tab strip; on Linux the desktop may keep the frame
+    // (src/decorations.rs).
+    let window_controls = if nodalia_caption::WANTED {
+        Some(papel_ui_egui::window_controls::Layout::default())
+    } else if cfg!(target_os = "macos") {
+        None
+    } else {
+        decorations::app_drawn()
+    };
     migrate_legacy_folders();
     // The log file stays in the data folder; opened after the arguments (so `--version` leaves
     // no file behind) and after the PrintCraft migration (which a fresh folder would block).
