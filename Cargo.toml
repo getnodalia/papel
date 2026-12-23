@@ -154,7 +154,7 @@ lopdf = { path = "vendor/lopdf" }
 vello_common = { path = "vendor/vello_common" }
 vello_cpu = { path = "vendor/vello_cpu" }
 # The egui crates and winit below are pinned to an immutable getnodalia/nodalia-ui revision
-# (385be78aa19234b17c4528a0d0a690377fe1c32c, Nodalia UI 0.3.0).
+# (7977e172083c01a21dbc197ca9d4ef01fef43efb, Nodalia UI 0.4.0).
 # Only the retained `vendor/winit` and `vendor/egui-wgpu` copies are provenance for the app's
 # earlier patches and their source guards, not path patches; the other `vendor/` entries above
 # remain real path patches. See vendor/README.md and the migration plan.
