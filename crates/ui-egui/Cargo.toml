@@ -11,6 +11,7 @@ workspace = true
 
 [dependencies]
 nodalia-ui = { workspace = true }
+nodalia-caption = { workspace = true }
 nodalia-theme = { workspace = true }
 # The menus: native on macOS, an egui bar elsewhere, from one definition (menus.rs).
 nodalia-menu = { workspace = true }
