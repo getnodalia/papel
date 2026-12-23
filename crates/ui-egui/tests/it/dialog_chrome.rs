@@ -304,3 +304,111 @@ fn each_kind_of_marks_dialog_keeps_its_own_height() {
     let after = show(&mut h, "background");
     assert!((after.height() - fresh.height()).abs() < 1.0, "Background {fresh:?}, after Header & Footer {after:?}");
 }
+
+/// The dialogs the control channel opens by name.
+const DIALOGS: [&str; 34] = [
+    "fonts",
+    "custom",
+    "advanced",
+    "export-text",
+    "export-all-images",
+    "accessibility-options",
+    "enhance-scan",
+    "js-console",
+    "document-js",
+    "pdfa",
+    "convert-colours",
+    "properties",
+    "security",
+    "space-audit",
+    "shortcuts",
+    "split",
+    "protect",
+    "page-boxes",
+    "header-footer",
+    "watermark",
+    "background",
+    "printer-marks",
+    "export-image",
+    "word-count",
+    "recognize-text",
+    "optimize",
+    "action-wizard",
+    "signature",
+    "sign",
+    "certify",
+    "number-pages",
+    "compare-files",
+    "preferences",
+    "print",
+];
+
+#[test]
+fn every_dialog_field_has_a_name_for_assistive_tech() {
+    let mut unnamed = Vec::new();
+    for dialog in DIALOGS {
+        // The harness checks this itself only on a frame that has settled, which depends on how
+        // fast the machine is: ask on a frame of our own.
+        let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).with_accessibility_check(false).build_eframe(move |_cc| {
+            let mut app = PapelApp::new();
+            app.set_option("language", "en").unwrap();
+            app.open_bytes("doc.pdf", None, fixture()).unwrap();
+            app.set_option("dialog", dialog).unwrap();
+            app
+        });
+        h.run_steps(6);
+        unnamed.extend(h.unnamed_widgets().into_iter().map(|w| format!("{dialog}: {w}")));
+    }
+    assert!(unnamed.is_empty(), "fields without a name:\n{}", unnamed.join("\n"));
+}
+
+#[test]
+fn every_dialog_keeps_its_title_and_buttons_in_a_short_window() {
+    let screen = egui::vec2(1100.0, 688.0);
+    for dialog in DIALOGS {
+        let mut h = Harness::builder().with_size(screen).with_accessibility_check(false).build_eframe(move |_cc| {
+            let mut app = PapelApp::new();
+            app.set_option("language", "en").unwrap();
+            app.open_bytes("doc.pdf", None, fixture()).unwrap();
+            app.set_option("dialog", dialog).unwrap();
+            app
+        });
+        h.run_steps(6);
+        let card = card(&h, "dialog");
+        assert!(card.top() >= 0.0 && card.bottom() <= screen.y, "{dialog}: {card:?} runs out of a {screen:?} window");
+    }
+}
+
+/// Every opaque filled rectangle in `shape`, in painting order.
+fn collect_fills(shape: &egui::Shape, out: &mut Vec<(egui::Rect, egui::Color32)>) {
+    match shape {
+        egui::Shape::Rect(r) if r.fill.a() == 255 => out.push((r.rect, r.fill)),
+        egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| collect_fills(s, out)),
+        _ => {}
+    }
+}
+
+#[test]
+fn document_properties_fields_stand_out_from_the_card() {
+    for theme in ["light", "dark"] {
+        let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(move |_cc| {
+            let mut app = PapelApp::new();
+            app.set_option("language", "en").unwrap();
+            app.set_option("theme", theme).unwrap();
+            app.open_bytes("doc.pdf", None, fixture()).unwrap();
+            app.set_option("dialog", "properties").unwrap();
+            app
+        });
+        h.run_steps(4);
+        let card = card(&h, "dialog");
+        let field = h.get_by_role_and_label(Role::TextInput, "Title").rect();
+        let mut fills = Vec::new();
+        h.output().shapes.iter().for_each(|s| collect_fills(&s.shape, &mut fills));
+        let fill_of = |rect: egui::Rect| {
+            let near = |r: &egui::Rect| (r.center() - rect.center()).length() < 3.0 && (r.size() - rect.size()).length() < 6.0;
+            fills.iter().rev().find(|(r, _)| near(r)).map(|(_, fill)| *fill)
+        };
+        let (card_fill, field_fill) = (fill_of(card).expect("card fill"), fill_of(field).expect("field fill"));
+        assert_ne!(card_fill, field_fill, "{theme}: the Title field is the colour of the dialog");
+    }
+}

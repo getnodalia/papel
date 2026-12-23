@@ -128,11 +128,48 @@ pub(crate) fn paint_left(ui: &egui::Ui, pos: egui::Pos2, text: &str, font: egui:
 
 /// A mode-bar tab: text with an underline when active.
 pub fn mode_tab(ui: &mut egui::Ui, label: &str, active: bool) -> Response {
+    mode_tab_padded(ui, label, active, MODE_TAB_PAD)
+}
+
+/// Room [`mode_tab`] keeps at each side of its label.
+const MODE_TAB_PAD: f32 = 11.0;
+
+/// The least room [`mode_tabs`] leaves there before a row of tabs wraps.
+const MODE_TAB_MIN_PAD: f32 = 5.0;
+
+/// A dialog's row of tabs; returns the one clicked. Long labels (a translation) take the room
+/// between the tabs first, so a tab does not drop alone onto a second line; the row wraps only
+/// when the labels themselves do not fit.
+pub fn mode_tabs<T: Copy + PartialEq>(ui: &mut egui::Ui, current: T, tabs: &[(T, &str)]) -> Option<T> {
+    let mut clicked = None;
+    ui.scope(|ui| {
+        let natural: f32 = tabs.iter().map(|(_, label)| mode_tab_width(ui, label)).sum();
+        let count = tabs.len().max(1) as f32;
+        let gap = ui.spacing().item_spacing.x;
+        let mut pad = MODE_TAB_PAD;
+        if natural + gap * (count - 1.0) > ui.available_width() {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            let spare = (natural - ui.available_width()).max(0.0) / (2.0 * count);
+            // Floored to a pixel, so that rounding does not wrap the last tab after all.
+            pad = (MODE_TAB_PAD - spare - 0.5).floor().max(MODE_TAB_MIN_PAD);
+        }
+        ui.horizontal_wrapped(|ui| {
+            for (tab, label) in tabs {
+                if mode_tab_padded(ui, label, *tab == current, pad).clicked() {
+                    clicked = Some(*tab);
+                }
+            }
+        });
+    });
+    clicked
+}
+
+fn mode_tab_padded(ui: &mut egui::Ui, label: &str, active: bool, pad: f32) -> Response {
     let t = Tokens::get(ui.ctx());
     let font = if active { theme::semibold(13.5) } else { theme::medium(13.5) };
     let w = ui.fonts_mut(|f| f.layout_no_wrap(label.to_owned(), font.clone(), t.text).size().x);
     // Keep in step with `mode_tab_width`.
-    let (rect, resp) = ui.allocate_exact_size(vec2(w + 22.0, 48.0), Sense::click());
+    let (rect, resp) = ui.allocate_exact_size(vec2(w + 2.0 * pad, 48.0), Sense::click());
     resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), active, label));
     let press = theme::Press::track(ui, &resp);
     let well = rect.shrink2(vec2(2.0, 9.0));
@@ -146,7 +183,7 @@ pub fn mode_tab(ui: &mut egui::Ui, label: &str, active: bool) -> Response {
     let body = rect.translate(press.offset());
     ui.painter().text(body.center(), Align2::CENTER_CENTER, label, font, if active { t.text } else { t.text_muted });
     if active {
-        let r = Rect::from_min_max(rect.left_bottom() + vec2(10.0, -2.0), rect.right_bottom() - vec2(10.0, 0.0));
+        let r = Rect::from_min_max(rect.left_bottom() + vec2(pad - 1.0, -2.0), rect.right_bottom() - vec2(pad - 1.0, 0.0));
         ui.painter().rect_filled(r, CornerRadius { nw: 1, ne: 1, sw: 0, se: 0 }, t.accent);
     }
     theme::hand(resp)
@@ -155,12 +192,28 @@ pub fn mode_tab(ui: &mut egui::Ui, label: &str, active: bool) -> Response {
 /// Width [`mode_tab`] takes for `label` (the semibold, active, form is the widest).
 pub fn mode_tab_width(ui: &egui::Ui, label: &str) -> f32 {
     let t = Tokens::get(ui.ctx());
-    ui.fonts_mut(|f| f.layout_no_wrap(label.to_owned(), theme::semibold(13.5), t.text).size().x) + 22.0
+    ui.fonts_mut(|f| f.layout_no_wrap(label.to_owned(), theme::semibold(13.5), t.text).size().x) + 2.0 * MODE_TAB_PAD
 }
+
+/// The part of a dialog between its title and its buttons: it scrolls when the window is too short
+/// for it, so that the title and the buttons are always in reach.
+pub fn dialog_scroll<R>(ui: &mut egui::Ui, id: &str, content: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let max_h = (ui.ctx().input(|i| i.viewport_rect().height()) - DIALOG_CHROME_HEIGHT).max(160.0);
+    // `min_scrolled_height`: the shared modal may offer less while it measures itself (#5118).
+    egui::ScrollArea::vertical().id_salt(id).max_height(max_h).min_scrolled_height(max_h).auto_shrink([false, true]).show(ui, content).inner
+}
+
+/// What [`dialog_scroll`] leaves for the dialog's title, notices, buttons and margins.
+const DIALOG_CHROME_HEIGHT: f32 = 220.0;
 
 /// Rounded pill button; `primary` fills with the accent.
 pub fn pill_button(ui: &mut egui::Ui, label: &str, primary: bool) -> Response {
     pill_button_marked(ui, label, primary, false)
+}
+
+/// A plain [`pill_button`] that can be off.
+pub fn pill_button_enabled(ui: &mut egui::Ui, enabled: bool, label: &str) -> Response {
+    ui.add_enabled_ui(enabled, |ui| pill_button(ui, label, false)).inner
 }
 
 /// [`pill_button`] that, when `marked`, is the keyboard's choice: it takes egui focus (so
@@ -168,7 +221,7 @@ pub fn pill_button(ui: &mut egui::Ui, label: &str, primary: bool) -> Response {
 pub fn pill_button_marked(ui: &mut egui::Ui, label: &str, primary: bool, marked: bool) -> Response {
     let t = Tokens::get(ui.ctx());
     let font = theme::medium(12.5);
-    let text_color = if primary { Color32::WHITE } else { t.text };
+    let text_color = if primary { t.on_accent } else { t.text };
     // Dialog buttons are translated UI text: an explicit RTL base keeps an Arabic label right
     // to left even when its first strong character is Latin or a placeholder.
     let label_galley = crate::bidi::layout_ui(ui, label.to_owned(), font, text_color);
@@ -177,7 +230,7 @@ pub fn pill_button_marked(ui: &mut egui::Ui, label: &str, primary: bool, marked:
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label));
     let press = theme::Press::track(ui, &resp);
     let (fill, stroke) = if primary {
-        (press.fill(t.accent, t.accent_text, t.accent.lerp_to_gamma(Color32::BLACK, 0.22)), Stroke::NONE)
+        (press.fill(t.accent, t.accent_hover, t.accent.lerp_to_gamma(Color32::BLACK, 0.22)), Stroke::NONE)
     } else {
         (press.fill(t.soft(t.card), t.hover, t.pressed), Stroke::NONE)
     };
@@ -713,7 +766,7 @@ pub fn icon_pill(ui: &mut egui::Ui, icon: &str, label: &str, primary: bool) -> R
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label));
     let press = theme::Press::track(ui, &resp);
     let (fill, stroke, text) = if primary {
-        (press.fill(t.accent, t.accent_text, t.accent.lerp_to_gamma(Color32::BLACK, 0.22)), Stroke::NONE, Color32::WHITE)
+        (press.fill(t.accent, t.accent_hover, t.accent.lerp_to_gamma(Color32::BLACK, 0.22)), Stroke::NONE, t.on_accent)
     } else {
         (press.fill(t.soft(t.card), t.hover, t.pressed), Stroke::NONE, t.text)
     };
@@ -1019,5 +1072,35 @@ mod tests {
         assert!(long.starts_with(fitted.trim_end_matches('\u{2026}')));
         assert_eq!(fit_line(long, 0.0, width), "");
         assert_eq!(fit_line("ééé", 2.0, width), "é\u{2026}");
+    }
+
+    #[test]
+    fn a_dialogs_tabs_close_up_before_they_wrap() {
+        let ctx = egui::Context::default();
+        ctx.set_fonts(theme::font_definitions());
+        let tabs = [
+            (0, "Descripción"),
+            (1, "Vista inicial"),
+            (2, "Seguridad"),
+            (3, "Fuentes"),
+            (4, "Personalizado"),
+            (5, "Avanzado"),
+            (6, "Auditoría de espacio"),
+        ];
+        let mut heights = Vec::new();
+        for width in [900.0, 640.0, 300.0] {
+            for _ in 0..2 {
+                ctx.run_ui(egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1000.0, 600.0))), ..Default::default() }, |ui| {
+                    ui.set_width(width);
+                    let top = ui.cursor().top();
+                    mode_tabs(ui, 0, &tabs);
+                    heights.push(ui.min_rect().bottom() - top);
+                })
+                .drop_without_applying_deltas();
+            }
+        }
+        assert!(heights[1] < 60.0, "one row with room to spare: {heights:?}");
+        assert!(heights[3] < 60.0, "one row in Document Properties: {heights:?}");
+        assert!(heights[5] > 90.0, "labels that cannot fit still wrap: {heights:?}");
     }
 }

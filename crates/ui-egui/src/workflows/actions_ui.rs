@@ -248,13 +248,16 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens) -> bool {
             egui::Frame::new().fill(t.hover).corner_radius(egui::CornerRadius::same(6)).inner_margin(egui::Margin::same(6)).show(ui, |ui| {
                 ui.set_width(208.0);
                 ui.set_min_height(260.0);
-                for a in &actions {
-                    let on = app.wizard.selected.as_deref() == Some(a.name.as_str());
-                    let name = if a.builtin { tl!(&a.name) } else { &a.name };
-                    if ui.selectable_label(on, name).clicked() {
-                        app.wizard.selected = Some(a.name.clone());
+                // The chosen row is marked across the list, not just behind its words.
+                ui.with_layout(Layout::top_down_justified(Align::Min), |ui| {
+                    for a in &actions {
+                        let on = app.wizard.selected.as_deref() == Some(a.name.as_str());
+                        let name = if a.builtin { tl!(&a.name) } else { &a.name };
+                        if ui.selectable_label(on, name).clicked() {
+                            app.wizard.selected = Some(a.name.clone());
+                        }
                     }
-                }
+                });
             });
         });
         ui.vertical(|ui| {
@@ -277,15 +280,15 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens) -> bool {
     let selected_custom = app.wizard.selected.as_ref().and_then(|n| app.custom_actions.iter().position(|a| &a.name == n));
     let mut close = false;
     ui.horizontal(|ui| {
-        if ui.button(tl!("New Action…")).clicked() {
+        if widgets::pill_button(ui, tl!("New Action…"), false).clicked() {
             app.wizard.editing = Some((None, Action { name: String::new(), description: String::new(), steps: Vec::new(), builtin: false }));
         }
         if let Some(i) = selected_custom {
-            if ui.button(tl!("Edit…")).clicked() {
+            if widgets::pill_button(ui, tl!("Edit…"), false).clicked() {
                 let a = app.custom_actions[i].clone();
                 app.wizard.editing = Some((Some(a.name.clone()), a));
             }
-            if ui.button(tl!("Delete")).clicked() {
+            if widgets::pill_button(ui, tl!("Delete"), false).clicked() {
                 app.custom_actions.remove(i);
                 app.wizard.selected = None;
             }
@@ -333,7 +336,7 @@ fn edit_body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens) -> bool {
                         ui.add(crate::widgets::line(arg).desired_width(220.0)).labelled_by(step_label.id);
                     }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.button(tl!("Remove")).clicked() {
+                        if widgets::pill_button(ui, tl!("Remove"), false).clicked() {
                             remove = Some(i);
                         }
                     });
@@ -355,7 +358,7 @@ fn edit_body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens) -> bool {
                 }
             },
         );
-        if ui.button(tl!("Add Step")).clicked() {
+        if widgets::pill_button(ui, tl!("Add Step"), false).clicked() {
             a.steps.push(all[(*add).min(all.len() - 1)].clone());
         }
     });

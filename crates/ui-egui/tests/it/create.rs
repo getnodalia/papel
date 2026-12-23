@@ -190,7 +190,7 @@ fn the_pdf_optimizer_dialog_saves_an_optimized_copy() {
     h.get_by_label("Monochrome Images");
     assert_eq!(h.state().optimize_draft.settings.mono, papel_engine::optimize::MonoSettings::REDUCE);
     // Monochrome Images ▸ Downsample to can be turned off.
-    h.get_by_label("Downsample to").click();
+    h.get_by_role_and_label(egui::accesskit::Role::CheckBox, "Downsample to").click();
     h.run_steps(2);
     assert!(!h.state().optimize_draft.settings.mono.downsample);
     h.get_by_label("Discard Objects").click();
