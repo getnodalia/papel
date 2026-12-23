@@ -2,13 +2,14 @@
 
 **Figure:** Aldus Manutius. He created the pocket book, the first portable document.
 
-**Style:** the figure drawn in four flat tones, head and shoulders, in one ink on paper, in front of a PDF page. Pure vector:
+**Style:** the figure in flat colours, head and shoulders, with skin, hair and clothes each in
+their own tones and the features in a layer of ink, in one ink, in front of a stack of PDF pages. Pure vector:
 no raster, no gradients. Nodalia icon family: one historical figure per app, one treatment per suite.
 
 **Tile:** 512 × 512 viewBox, rounded square `rx=112`, clipped; no border or roundel.
 
 **Provenance:** the portrait is "Aldus Manutius.png" from
-[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Aldus_Manutius.png) (public domain). It was redrawn as flat tone planes.
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Aldus_Manutius.png) (public domain). It was redrawn in flat pieces.
 Licence: see [LICENSE.txt](LICENSE.txt).
 
 **Linux:** the hicolor icons (`hicolor/scalable` and every PNG size) put the tile on the Nodalix
