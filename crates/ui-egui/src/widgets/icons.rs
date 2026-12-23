@@ -5,6 +5,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
+use nodalia_theme::icons::suite;
 use nodalia_ui::buttons::{ButtonVisuals, IconButton, IconButtonStyle};
 use nodalia_ui::icons::{SvgIconSet, SvgStyle};
 
@@ -139,7 +140,18 @@ pub fn image(name: &str, size: f32, tint: Color32) -> egui::Image<'static> {
     egui::Image::new(source(name)).fit_to_exact_size(Vec2::splat(size)).tint(tint)
 }
 
+/// Paint icon `name` in a `size` square centred in `rect`: the Office suite's coloured drawing when
+/// the icon has one, all in `tint` when that is a colour of its own (an accent, a warning, a filled
+/// button) or the button is disabled, or the glyph.
 pub fn paint(ui: &egui::Ui, rect: Rect, name: &str, size: f32, tint: Color32) {
+    let square = Rect::from_center_size(rect.center(), Vec2::splat(size));
+    if let Some(icon) = ndl_name(name).filter(|n| suite::get(n).is_some()).and_then(nodalia_theme::icons::get) {
+        let t = Tokens::get(ui.ctx());
+        let accent = if ui.is_enabled() { t.accent } else { tint };
+        if suite::paint_color_tool(ui.painter(), square, icon, tint, accent) {
+            return;
+        }
+    }
     image(name, size, tint).paint_at(ui, Rect::from_center_size(rect.center(), Vec2::splat(size)));
 }
 
