@@ -547,21 +547,18 @@ fn dialog_properties(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending, t
     let t = Tokens::get(ui.ctx());
     ui.label(egui::RichText::new(tl!("Document Properties")).font(theme::semibold(18.0)));
     ui.add_space(8.0);
-    ui.horizontal_wrapped(|ui| {
-        for (tb, label) in [
-            (PropsTab::Description, tl!("Description")),
-            (PropsTab::InitialView, tl!("Initial View")),
-            (PropsTab::Security, tl!("Security")),
-            (PropsTab::Fonts, tl!("Fonts")),
-            (PropsTab::Custom, tl!("Custom")),
-            (PropsTab::Advanced, tl!("Advanced")),
-            (PropsTab::SpaceAudit, tl!("Space Audit")),
-        ] {
-            if widgets::mode_tab(ui, label, tab == tb).clicked() {
-                req.next = Some(Dialog::Properties(tb));
-            }
-        }
-    });
+    let tabs = [
+        (PropsTab::Description, tl!("Description")),
+        (PropsTab::InitialView, tl!("Initial View")),
+        (PropsTab::Security, tl!("Security")),
+        (PropsTab::Fonts, tl!("Fonts")),
+        (PropsTab::Custom, tl!("Custom")),
+        (PropsTab::Advanced, tl!("Advanced")),
+        (PropsTab::SpaceAudit, tl!("Space Audit")),
+    ];
+    if let Some(next) = widgets::mode_tabs(ui, tab, &tabs) {
+        req.next = Some(Dialog::Properties(next));
+    }
     ui.separator();
     let units = app.units;
     let Some((_, id)) = app.active_ids() else { return false };
@@ -611,7 +608,7 @@ fn dialog_properties(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending, t
                             // Subject and Keywords are often a sentence or a list: they wrap and grow
                             // instead of hiding most of the value past the field's edge.
                             let field = if matches!(*k, "Subject" | "Keywords") { widgets::block(v).desired_rows(1) } else { widgets::line(v) };
-                            ui.add(field.desired_width(f32::INFINITY).background_color(t.field).id_salt(("info", *k))).labelled_by(l.id);
+                            ui.add(field.desired_width(f32::INFINITY).id_salt(("info", *k))).labelled_by(l.id);
                             ui.end_row();
                         }
                     }
@@ -749,7 +746,7 @@ fn dialog_properties(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending, t
                 None => {
                     row(ui, "Security method", tl!("No security").to_string());
                     row(ui, "Restrictions", tl!("None — everything is allowed").to_string());
-                    if doc.allows_security_change() && ui.button(tl!("Protect using password…")).clicked() {
+                    if doc.allows_security_change() && widgets::pill_button(ui, tl!("Protect using password…"), false).clicked() {
                         req.link_command = Some("protect.password");
                     }
                 }
@@ -770,13 +767,13 @@ fn dialog_properties(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending, t
                     // A restricted document asks for its permissions password first.
                     if doc.allows_security_change() || doc.can_unlock() {
                         ui.horizontal(|ui| {
-                            if doc.can_unlock() && ui.button(tl!("Unlock…")).clicked() {
+                            if doc.can_unlock() && widgets::pill_button(ui, tl!("Unlock…"), false).clicked() {
                                 req.link_command = Some("protect.unlock");
                             }
-                            if ui.button(tl!("Change settings…")).clicked() {
+                            if widgets::pill_button(ui, tl!("Change settings…"), false).clicked() {
                                 req.link_command = Some("protect.password");
                             }
-                            if ui.button(tl!("Remove security")).clicked() {
+                            if widgets::pill_button(ui, tl!("Remove security"), false).clicked() {
                                 req.link_command = Some("protect.remove");
                             }
                         });
@@ -827,12 +824,10 @@ fn dialog_properties(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending, t
                 let editable = doc.allows_modification();
                 let Some((_, d)) = app.custom_draft.as_mut() else { return };
                 let l = ui.label(egui::RichText::new(tl!("Name:")).color(t.text_muted));
-                ui.add_enabled(editable, widgets::line(&mut d.name).desired_width(420.0).background_color(t.field).id_salt("custom-name"))
-                    .labelled_by(l.id);
+                ui.add_enabled(editable, widgets::line(&mut d.name).desired_width(420.0).id_salt("custom-name")).labelled_by(l.id);
                 ui.end_row();
                 let l = ui.label(egui::RichText::new(tl!("Value:")).color(t.text_muted));
-                ui.add_enabled(editable, widgets::line(&mut d.value).desired_width(420.0).background_color(t.field).id_salt("custom-value"))
-                    .labelled_by(l.id);
+                ui.add_enabled(editable, widgets::line(&mut d.value).desired_width(420.0).id_salt("custom-value")).labelled_by(l.id);
                 ui.end_row();
                 // Untrimmed: a file's `/Project#20` is not `/Project`, and a typed space is refused.
                 let name = d.name.clone();
@@ -856,18 +851,18 @@ fn dialog_properties(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending, t
                 let room = d.props.len() < 256 && file_props.len() < 256;
                 ui.horizontal(|ui| {
                     let add = editable && room && listed.is_none() && !unlisted && !name.is_empty() && !value.is_empty();
-                    if why(ui.add_enabled(add, egui::Button::new(tl!("Add")))).clicked() {
+                    if why(widgets::pill_button_enabled(ui, add, tl!("Add"))).clicked() {
                         d.props.push((name.clone(), value.clone()));
                         d.name.clear();
                         d.value.clear();
                     }
                     let update = editable && !value.is_empty() && listed.and_then(|n| d.props.get(n)).is_some_and(|(_, v)| *v != value);
-                    if why(ui.add_enabled(update, egui::Button::new(tl!("Update")))).clicked()
+                    if why(widgets::pill_button_enabled(ui, update, tl!("Update"))).clicked()
                         && let Some(p) = listed.and_then(|n| d.props.get_mut(n))
                     {
                         p.1 = value.clone();
                     }
-                    if why(ui.add_enabled(editable && listed.is_some(), egui::Button::new(tl!("Delete")))).clicked()
+                    if why(widgets::pill_button_enabled(ui, editable && listed.is_some(), tl!("Delete"))).clicked()
                         && let Some(n) = listed.filter(|n| *n < d.props.len())
                     {
                         d.props.remove(n);
@@ -992,16 +987,16 @@ fn dialog_split(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending) -> boo
     ui.add_enabled_ui(draft.mode == M::Pages, |ui| {
         ui.horizontal(|ui| {
             ui.add_space(24.0);
-            ui.label(tl!("Pages per file"));
-            ui.add(egui::DragValue::new(&mut draft.every).range(1..=n.max(1)));
+            let l = ui.label(tl!("Pages per file"));
+            ui.add(egui::DragValue::new(&mut draft.every).range(1..=n.max(1))).labelled_by(l.id);
         });
     });
     widgets::radio_value(ui, &mut draft.mode, M::Size, tl!("File size"));
     ui.add_enabled_ui(draft.mode == M::Size, |ui| {
         ui.horizontal(|ui| {
             ui.add_space(24.0);
-            ui.label(tl!("At most"));
-            ui.add(egui::DragValue::new(&mut draft.size_mb).range(0.05..=2000.0).speed(0.1).suffix(" MB"));
+            let l = ui.label(tl!("At most"));
+            ui.add(egui::DragValue::new(&mut draft.size_mb).range(0.05..=2000.0).speed(0.1).suffix(" MB")).labelled_by(l.id);
         });
     });
     ui.add_enabled_ui(!marks.is_empty(), |ui| {
@@ -1534,15 +1529,15 @@ fn dialog_number_pages(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending)
     d.from = d.from.clamp(1, n);
     let mut typing_to = false;
     egui::Grid::new("number_pages").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
-        ui.label(tl!("Pages"));
+        let pages = ui.label(tl!("Pages"));
         ui.horizontal(|ui| {
-            ui.add(egui::DragValue::new(&mut d.from).range(1..=n));
-            ui.label(tl!("to"));
-            typing_to = widgets::typing_into(&ui.add(egui::DragValue::new(&mut d.to).range(1..=n)));
+            ui.add(egui::DragValue::new(&mut d.from).range(1..=n)).labelled_by(pages.id);
+            let to = ui.label(tl!("to"));
+            typing_to = widgets::typing_into(&ui.add(egui::DragValue::new(&mut d.to).range(1..=n)).labelled_by(to.id));
             ui.label(egui::RichText::new(crate::i18n::fmt(tl!("of {name}"), &[("name", &n.to_string())])).color(t.text_muted));
         });
         ui.end_row();
-        ui.label(tl!("Style"));
+        let l = ui.label(tl!("Style"));
         let styles = [
             (L::Decimal, "1, 2, 3"),
             (L::LowerRoman, "i, ii, iii"),
@@ -1552,17 +1547,21 @@ fn dialog_number_pages(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending)
             (L::None, tl!("None (prefix only)")),
         ];
         let current = styles.iter().find(|(s, _)| *s == d.style).map_or("1, 2, 3", |(_, l)| *l);
-        nodalia_ui::ComboBox::from_id_salt("label_style").selected_text(current).show_ui(ui, |ui| {
-            for (s, l) in styles {
-                ui.selectable_value(&mut d.style, s, l);
-            }
-        });
+        nodalia_ui::ComboBox::from_id_salt("label_style")
+            .selected_text(current)
+            .show_ui(ui, |ui| {
+                for (s, l) in styles {
+                    ui.selectable_value(&mut d.style, s, l);
+                }
+            })
+            .response
+            .labelled_by(l.id);
         ui.end_row();
         let l = ui.label(tl!("Prefix"));
         ui.add(widgets::line(&mut d.prefix).desired_width(160.0)).labelled_by(l.id);
         ui.end_row();
-        ui.label(tl!("Start"));
-        ui.add(egui::DragValue::new(&mut d.start).range(1..=99_999));
+        let l = ui.label(tl!("Start"));
+        ui.add(egui::DragValue::new(&mut d.start).range(1..=99_999)).labelled_by(l.id);
         ui.end_row();
     });
     widgets::keep_range_ordered(d.from, &mut d.to, typing_to);
@@ -1769,7 +1768,7 @@ fn dialog_pin_tool(ui: &mut egui::Ui, app: &mut PapelApp, req: &mut Pending) -> 
             let btn_hovered = btn_resp.hovered();
 
             let (btn_fill, text_color, btn_label) = if pinned {
-                (t.accent, egui::Color32::WHITE, tl!("Pinned"))
+                (t.accent, t.on_accent, tl!("Pinned"))
             } else if btn_hovered {
                 (t.pressed, t.text, tl!("Pin"))
             } else {

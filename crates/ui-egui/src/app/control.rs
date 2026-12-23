@@ -147,6 +147,11 @@ impl PapelApp {
                         Some(Dialog::NumberPages)
                     }
                     "convert-colours" => Some(Dialog::ConvertColours),
+                    "print" => {
+                        // Same path as the menu, so the printers and the page range are seeded.
+                        self.execute("print.dialog");
+                        return Ok(());
+                    }
                     "fix-hairlines" => {
                         // Through the command, so it is refused with no document or none that
                         // can be modified, as the menu is.

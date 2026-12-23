@@ -87,48 +87,55 @@ pub(crate) fn options_body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens) ->
         });
         ui.add_space(8.0);
     };
-    group(ui, "Report Options", &mut |ui| {
-        ui.add(widgets::checkbox(&mut o.create_report, tl!("Create accessibility report")));
-    });
-    group(ui, "Page Range", &mut |ui| {
-        ui.horizontal(|ui| {
-            widgets::radio_value(ui, &mut o.all_pages, true, tl!("All pages in document"));
-            widgets::radio_value(ui, &mut o.all_pages, false, tl!("Pages from"));
-            ui.add_enabled(!o.all_pages, egui::DragValue::new(&mut o.from).range(1..=pages));
-            ui.label(tl!("to"));
-            ui.add_enabled(!o.all_pages, egui::DragValue::new(&mut o.to).range(1..=pages));
+    widgets::dialog_scroll(ui, "a11y-options", |ui| {
+        group(ui, "Report Options", &mut |ui| {
+            ui.add(widgets::checkbox(&mut o.create_report, tl!("Create accessibility report")));
         });
-    });
-    let on = o.rules.len();
-    group(ui, &crate::i18n::fmt(tl!("Checking Options ({on} of 32 in all categories)"), &[("on", &on.to_string())]), &mut |ui| {
-        ui.horizontal(|ui| {
-            ui.label(tl!("Category:"));
-            nodalia_ui::ComboBox::from_id_salt("a11y-category").selected_text(tl!(o.category.label())).width(260.0).show_ui(ui, |ui| {
-                for c in Category::ALL {
-                    ui.selectable_value(&mut o.category, c, tl!(c.label()));
-                }
+        group(ui, "Page Range", &mut |ui| {
+            ui.horizontal(|ui| {
+                widgets::radio_value(ui, &mut o.all_pages, true, tl!("All pages in document"));
+                let from = widgets::radio_value(ui, &mut o.all_pages, false, tl!("Pages from"));
+                ui.add_enabled(!o.all_pages, egui::DragValue::new(&mut o.from).range(1..=pages)).labelled_by(from.id);
+                let l = ui.label(tl!("to"));
+                ui.add_enabled(!o.all_pages, egui::DragValue::new(&mut o.to).range(1..=pages)).labelled_by(l.id);
             });
         });
-        ui.add_space(4.0);
-        for r in Rule::ALL.into_iter().filter(|r| r.category() == o.category) {
-            let mut checked = o.rules.contains(&r);
-            if ui.add(widgets::checkbox(&mut checked, tl!(r.description()))).changed() {
-                if checked {
-                    o.rules.insert(r);
-                } else {
-                    o.rules.remove(&r);
+        let on = o.rules.len();
+        group(ui, &crate::i18n::fmt(tl!("Checking Options ({on} of 32 in all categories)"), &[("on", &on.to_string())]), &mut |ui| {
+            ui.horizontal(|ui| {
+                let l = ui.label(tl!("Category:"));
+                nodalia_ui::ComboBox::from_id_salt("a11y-category")
+                    .selected_text(tl!(o.category.label()))
+                    .width(260.0)
+                    .show_ui(ui, |ui| {
+                        for c in Category::ALL {
+                            ui.selectable_value(&mut o.category, c, tl!(c.label()));
+                        }
+                    })
+                    .response
+                    .labelled_by(l.id);
+            });
+            ui.add_space(4.0);
+            for r in Rule::ALL.into_iter().filter(|r| r.category() == o.category) {
+                let mut checked = o.rules.contains(&r);
+                if ui.add(widgets::checkbox(&mut checked, tl!(r.description()))).changed() {
+                    if checked {
+                        o.rules.insert(r);
+                    } else {
+                        o.rules.remove(&r);
+                    }
                 }
             }
-        }
-        ui.add_space(4.0);
-        ui.horizontal(|ui| {
-            if ui.button(tl!("Select All")).clicked() {
-                o.rules.extend(Rule::ALL.into_iter().filter(|r| r.category() == o.category));
-            }
-            if ui.button(tl!("Clear All")).clicked() {
-                let c = o.category;
-                o.rules.retain(|r| r.category() != c);
-            }
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
+                if widgets::pill_button(ui, tl!("Select All"), false).clicked() {
+                    o.rules.extend(Rule::ALL.into_iter().filter(|r| r.category() == o.category));
+                }
+                if widgets::pill_button(ui, tl!("Clear All"), false).clicked() {
+                    let c = o.category;
+                    o.rules.retain(|r| r.category() != c);
+                }
+            });
         });
     });
     ui.add(widgets::checkbox(&mut o.show_dialog, tl!("Show this dialog when the Checker starts")));

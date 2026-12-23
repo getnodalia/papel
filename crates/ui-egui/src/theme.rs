@@ -60,6 +60,10 @@ pub struct Tokens {
     pub pressed: Color32,
     pub selected: Color32,
     pub accent: Color32,
+    /// The accent under the pointer.
+    pub accent_hover: Color32,
+    /// Text and icons drawn on the accent: white on the light theme's, dark on the dark theme's.
+    pub on_accent: Color32,
     pub accent_text: Color32,
     pub accent_soft: Color32,
     pub field: Color32,
@@ -119,6 +123,8 @@ impl Tokens {
             pressed: c(p.control_bg_pressed),
             selected: c(p.accent_subtle),
             accent: c(p.accent_default),
+            accent_hover: c(p.accent_hover),
+            on_accent: c(p.text_on_accent),
             accent_text: c(p.accent_text),
             accent_soft: c(p.accent_subtle),
             field: c(p.control_field_bg),
