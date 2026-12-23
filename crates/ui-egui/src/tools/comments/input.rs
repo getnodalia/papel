@@ -484,6 +484,10 @@ impl Gestures<'_> {
             && pressed_here
             && let Some(o) = origin
         {
+            // The eraser end of a pen erases with the pen or the highlighter in hand.
+            let erases =
+                matches!(tool, CommentTool::Ink | CommentTool::FreehandHighlight) && cx.ptr.stroke.iter().any(egui::PointerPathPoint::is_eraser);
+            let tool = if erases { CommentTool::Eraser } else { tool };
             cv.gesture = Some(Gesture::Draw { page: cx.page, tool, points: vec![cx.to_user(o)] });
             cv.select(None);
         }
@@ -494,9 +498,11 @@ impl Gestures<'_> {
             let p = clamp_to(page_rect, p);
             let u = cx.to_user(p);
             if matches!(*tool, CommentTool::Ink | CommentTool::FreehandHighlight | CommentTool::Eraser) {
-                let last = points.last().map(|l| cx.to_screen(*l)).unwrap_or(p);
-                if last.distance(p) >= 1.5 {
-                    points.push(u);
+                for q in &cx.ptr.stroke {
+                    let p = clamp_to(page_rect, q.pos);
+                    if points.last().is_none_or(|l| cx.to_screen(*l).distance(p) >= 1.5) {
+                        points.push(cx.to_user(p));
+                    }
                 }
             } else {
                 points.truncate(1);
