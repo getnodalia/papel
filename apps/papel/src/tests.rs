@@ -10,8 +10,8 @@ fn locked_package(root: &std::path::Path, name: &str) -> String {
 /// Interim graph check for the window stack while the reviewed fork revision is not yet
 /// published. The old `vendor/winit` / `vendor/egui-wgpu` path patches were removed from the
 /// published manifest; local integration supplies the reviewed worktrees through an external
-/// Cargo config patch. A git source must name the public repository that serves the crate (Nodalia UI for the
-/// engine, Foundation for winit, which Nodalia UI 0.1.0 does not carry); a path source is the
+/// Cargo config patch. A git source must name Nodalia UI, the public repository that serves the
+/// engine and its winit; a path source is the
 /// local integration graph. Behaviour (surface fitting, error scopes, scroll phases) is tested
 /// directly elsewhere; the retained vendor copies keep provenance until the fork revision is
 /// pinned. No public revision is invented here.
@@ -19,8 +19,7 @@ fn assert_window_stack_graph(root: &std::path::Path, name: &str, version: &str) 
     let package = locked_package(root, name);
     assert!(package.contains(&format!("\nversion = \"{version}\"\n")), "{name} must resolve to {version}: {package}");
     if let Some(source) = package.lines().find_map(|line| line.strip_prefix("source = ")) {
-        let repository = if name == "winit" { "foundation" } else { "nodalia-ui" };
-        assert!(source.contains(&format!("github.com/getnodalia/{repository}?")), "{name} must come from getnodalia/{repository}, not {source}");
+        assert!(source.contains("github.com/getnodalia/nodalia-ui?"), "{name} must come from getnodalia/nodalia-ui, not {source}");
         assert!(
             source.split(|c: char| !c.is_ascii_hexdigit()).any(|part| part.len() == 40),
             "{name} must pin the fork's 40-character revision, not {source}"
@@ -416,12 +415,14 @@ fn pipeline_creation_error_is_returned_and_device_remains_usable() {
         pollster::block_on(adapter.request_device(&(setup.device_descriptor)(&adapter))).expect("the selected adapter must provide a test device");
     native.wgpu_options.wgpu_setup =
         egui_wgpu::WgpuSetup::Existing(egui_wgpu::WgpuSetupExisting { instance: instance.clone(), adapter, device, queue });
-    // Three samples is invalid on every backend, so this reproduces a pipeline error
-    // without depending on a particular driver. The unpatched constructor panics.
-    for samples in [3, 1, 3, 1] {
-        let options = egui_wgpu::RendererOptions { msaa_samples: samples, ..Default::default() };
+    // A colour format cannot be the depth buffer on any backend, so this reproduces a pipeline
+    // error without depending on a particular driver. The unpatched constructor panics.
+    // (A sample count the device lacks is no longer an error: the engine takes one it has.)
+    for invalid in [true, false, true, false] {
+        let depth_stencil_format = invalid.then_some(wgpu::TextureFormat::Rgba8Unorm);
+        let options = egui_wgpu::RendererOptions { depth_stencil_format, ..Default::default() };
         let result = pollster::block_on(egui_wgpu::RenderState::create(&native.wgpu_options, &instance, None, options));
-        if samples == 3 {
+        if invalid {
             let error = result.err().expect("invalid pipeline must return an error");
             assert!(error.to_string().contains("egui_pipeline"), "{error}");
         } else {
