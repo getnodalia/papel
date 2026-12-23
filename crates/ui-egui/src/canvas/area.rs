@@ -130,15 +130,15 @@ pub(crate) fn sign_tab_on_page(field: Rect, page: Rect, label_width: f32) -> Opt
 }
 
 /// Paints a sign tab laid out by [`sign_tab_at`]: an accent chip with the signature icon and
-/// "Sign" in white, as the app's primary buttons are. The label is drawn at the tab's size; text
+/// "Sign" in the colour that reads on it, as the app's primary buttons are. The label is drawn at the tab's size; text
 /// scales with its size, and the padding takes up any rounding. Screen-only chrome, like the
 /// validation badges.
 pub(super) fn paint_sign_tab(ui: &egui::Ui, painter: &egui::Painter, tab: &SignTab, t: &Tokens) {
     painter.rect_filled(tab.rect, egui::epaint::CornerRadiusF32::same(tab.radius), t.accent);
-    icons::paint(ui, tab.icon, "signature", tab.icon.width(), Color32::WHITE);
+    icons::paint(ui, tab.icon, "signature", tab.icon.width(), t.on_accent);
     if let Some(at) = tab.label {
         let galley = sign_tab_label(ui, tab.font);
-        painter.galley(at - vec2(0.0, galley.size().y / 2.0), galley, Color32::WHITE);
+        painter.galley(at - vec2(0.0, galley.size().y / 2.0), galley, t.on_accent);
     }
 }
 

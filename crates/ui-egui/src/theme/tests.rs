@@ -301,3 +301,38 @@ fn text_is_readable_on_every_surface() {
         }
     }
 }
+
+/// A control filled with the accent draws its label in the colour that reads on it. The accent is
+/// a light grey in the dark theme, where white all but disappeared.
+#[test]
+fn a_label_on_the_accent_reads_in_both_themes() {
+    for kind in [ThemeKind::Light, ThemeKind::Dark] {
+        let ctx = egui::Context::default();
+        ctx.set_fonts(font_definitions());
+        apply(&ctx, kind);
+        let accent = Tokens::for_kind(kind).accent;
+        let mut on = true;
+        let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            crate::widgets::pill_button(ui, "Save", true);
+            crate::widgets::icon_pill(ui, "save", "Save", true);
+            crate::dialogs::preferences::toggle_pill_query(ui, &Tokens::get(ui.ctx()), &mut on, "Save", "");
+        });
+        output.textures_delta.clear();
+        let labels: Vec<Color32> = output
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text() == "Save" => {
+                    let section = t.galley.job.sections.first().map(|s| s.format.color);
+                    Some(t.override_text_color.or(section.filter(|c| *c != Color32::PLACEHOLDER)).unwrap_or(t.fallback_color))
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(labels.len(), 3, "{kind:?}: one label per control");
+        for label in labels {
+            let ratio = contrast(label, accent);
+            assert!(ratio >= 4.5, "{kind:?}: {label:?} on {accent:?} is {ratio:.2}:1");
+        }
+    }
+}

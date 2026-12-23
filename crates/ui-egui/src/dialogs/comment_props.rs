@@ -336,15 +336,10 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens) -> (bool, 
         ui.label(egui::RichText::new(crate::i18n::fmt(tl!("Changes here apply to all {n} selected comments"), &[("n", &n)])).color(t.text_muted));
     }
     ui.add_space(6.0);
-    ui.horizontal_wrapped(|ui| {
-        for (tab, label) in
-            [(PropsTab::Appearance, tl!("Appearance")), (PropsTab::General, tl!("General")), (PropsTab::ReviewHistory, tl!("Review History"))]
-        {
-            if widgets::mode_tab(ui, label, d.tab == tab).clicked() {
-                d.tab = tab;
-            }
-        }
-    });
+    let tabs = [(PropsTab::Appearance, tl!("Appearance")), (PropsTab::General, tl!("General")), (PropsTab::ReviewHistory, tl!("Review History"))];
+    if let Some(next) = widgets::mode_tabs(ui, d.tab, &tabs) {
+        d.tab = next;
+    }
     ui.separator();
     ui.add_space(6.0);
     let e = &mut d.edited;
