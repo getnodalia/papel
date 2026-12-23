@@ -28,7 +28,7 @@ permissions:
 env:
   # Same commits as ci.yml and the release-*.yml workflows; nodalia-i18n's is nodalia-i18n.rev.
   FONTS_REF: d4f57e6b31d7c7526b539f7aaaa07312c9908bb8
-  I18N_REF: fdf700a5b8d5517ce897cd98d3fe2dea6dbe3e4a
+  I18N_REF: ed961fac7221a778f9ba2cb7cd6d75a22995ec54
 
 jobs:
   package:
