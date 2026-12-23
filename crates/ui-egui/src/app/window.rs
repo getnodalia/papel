@@ -2,9 +2,9 @@ use super::{PapelApp, QuickTool};
 
 impl PapelApp {
     /// Whether the app draws the window's title bar, buttons and resize edges: the desktop leaves
-    /// the frame to the app and Use system title bar is off.
+    /// the frame to the app and Use system title bar is off (Windows has no such preference).
     pub fn draws_window_frame(&self) -> bool {
-        self.window_controls.is_some() && !self.system_title_bar
+        self.window_controls.is_some() && (nodalia_caption::WANTED || !self.system_title_bar)
     }
 
     /// Follow Use system title bar at once: the window starts without winit's frame wherever the
