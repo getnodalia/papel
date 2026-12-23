@@ -1,6 +1,4 @@
-Papel 0.8.0 estrena los iconos propios de Nodalia y un icono de aplicación nuevo.
-
-*Papel 0.8.0 brings Nodalia's own icons and a new app icon.*
+# Pendiente para la próxima versión · Pending for the next release
 
 ## Español
 
@@ -19,19 +17,3 @@ Papel 0.8.0 estrena los iconos propios de Nodalia y un icono de aplicación nuev
 - **One language.** All the Office apps draw their icons from the same set, so the same command looks the same in every one.
 - **Sharp in light and dark.** Edges are fitted to the pixels of the screen, and a disabled command is drawn in a single tone.
 - **A new app icon.** Aldo Manucio is still the face of Papel, now drawn by Nodalia, in one ink, in front of his pages. The Office apps carry their colour and their document behind the figure, so they are recognised together at a glance.
-
-## Descargas · Downloads
-
-| Sistema · System | Archivo · File |
-|---|---|
-| macOS (Apple Silicon e Intel) | `papel-0.8.0-macos-universal.dmg` |
-| macOS · línea de comandos / CLI | `papel-cli-0.8.0-macos-universal.zip` |
-| Windows x64 | `papel-0.8.0-windows-x64.msi` · `papel-0.8.0-windows-x64-portable.zip` |
-| Linux x86_64 · AppImage | `papel-0.8.0-linux-x86_64.AppImage` |
-| Debian, Ubuntu | `papel-0.8.0-linux-x86_64.deb` |
-| Fedora, openSUSE | `papel-0.8.0-linux-x86_64.rpm` |
-| Linux x86_64 · tar.gz | `papel-0.8.0-linux-x86_64.tar.gz` |
-| Linux · línea de comandos / CLI | `papel-cli-0.8.0-linux-x86_64.tar.gz` |
-
-- **AppImage:** `chmod +x papel-0.8.0-linux-x86_64.AppImage` y ábrela · *then run it*.
-- Sumas SHA-256 en `SHA256SUMS`, `SHA256SUMS-macos` y `SHA256SUMS-windows`.
