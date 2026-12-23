@@ -382,7 +382,7 @@ update the numbers.
 ### 20. Scanners, GPU page rendering, pen pressure, Read Out Loud
 
 - **Missing:** TWAIN/WIA/ICA/SANE scanning; GPU-accelerated page rendering (pages are rasterized on
-  the CPU and uploaded); pressure-sensitive ink; platform text-to-speech.
+  the CPU and uploaded); pressure-sensitive ink (PDF ink annotations have no pressure of their own); platform text-to-speech.
 - **Estimate:** 25–50 h; scanners need hardware. **Doc:** [hardware-parity.md](hardware-parity.md).
 
 ### 21. Compare: filters by Acrobat's finer kinds of change, page ranges, scanned documents

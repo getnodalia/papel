@@ -2,9 +2,8 @@
 
 ## Window-stack provenance after the egui 0.37 migration
 
-The checked-in, resolved Cargo graph pins `winit` to getnodalia/foundation's `vendor/winit`
-`a517b3846ee8457d84ee4975110bfda6797c44dc` and the egui crates to its `vendor/egui`
-`725a39fca940f77149ffbb9c58eef405a16997bc`. Neither `vendor/winit` nor
+The checked-in, resolved Cargo graph pins `winit` and the egui crates to getnodalia/nodalia-ui
+`385be78aa19234b17c4528a0d0a690377fe1c32c` (Nodalia UI 0.3.0). Neither `vendor/winit` nor
 `vendor/egui-wgpu` is a root `[patch.crates-io]` path entry. The retained copies
 record the app's earlier patches; their source-reading tests establish provenance,
 while the resolved forks and their behavioral tests establish runtime behavior.
