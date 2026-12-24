@@ -26,7 +26,7 @@ sha256 = "ca4117de3302b39c24fa06465bd480910bfd3e8a4a9339e22c317db43f475117"
 [[document]]
 source = "assets/app-icon/LICENSE.txt"
 destination = "assets/app-icon/LICENSE.txt"
-sha256 = "5ed13efab329321ae13a30c1c4951dceccd5390143a4feb58f791f6a240b672c"
+sha256 = "1f50081a1ba990e669611d0fa6ec75095365e01edd2d79dffdf4a31a6b9f4a34"
 
 [[document]]
 source = "assets/fonts/OFL-DancingScript.txt"
