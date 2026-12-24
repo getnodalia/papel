@@ -688,36 +688,11 @@ pub fn progress_notice(app: &PapelApp, ctx: &egui::Context) -> bool {
     cancel
 }
 
-/// Papel's app icon (Aldus Manutius, `assets/app-icon/`), the picture the desktop shows for it.
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/dev.danielmiguelt.Papel.png");
-
-/// Decode a PNG to straight RGBA, or `None` when it can't be read.
-fn decode_rgba(bytes: &[u8]) -> Option<egui::ColorImage> {
-    let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
-    decoder.set_transformations(png::Transformations::normalize_to_color8());
-    let mut reader = decoder.read_info().ok()?;
-    let mut buf = vec![0; reader.output_buffer_size()?];
-    let info = reader.next_frame(&mut buf).ok()?;
-    let data = buf.get(..info.buffer_size())?;
-    let size = [usize::try_from(info.width).ok()?, usize::try_from(info.height).ok()?];
-    match info.color_type {
-        png::ColorType::Rgba => Some(egui::ColorImage::from_rgba_unmultiplied(size, data)),
-        png::ColorType::Rgb => Some(egui::ColorImage::from_rgb(size, data)),
-        _ => None,
-    }
-}
-
-/// Papel's app icon, `size` points square. The texture is decoded once per context; if the
-/// picture can't be decoded the space stays empty rather than failing the dialog.
+/// Papel's app icon (Aldus Manutius), `size` points square and drawn at that size, so it stays
+/// sharp. If it can't be decoded the space stays empty rather than failing the dialog.
 pub fn app_icon(ui: &mut egui::Ui, size: f32) -> Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(size, size), Sense::hover());
-    let ctx = ui.ctx().clone();
-    let id = egui::Id::unique("papel_app_icon");
-    let texture = ctx.data(|d| d.get_temp::<Option<egui::TextureHandle>>(id)).unwrap_or_else(|| {
-        let t = decode_rgba(APP_ICON_PNG).map(|img| ctx.load_texture("papel_app_icon", img, egui::TextureOptions::LINEAR));
-        ctx.data_mut(|d| d.insert_temp(id, t.clone()));
-        t
-    });
+    let texture = nodalia_app_icon::texture(ui.ctx(), &nodalia_app_icon::apps::PAPEL, nodalia_app_icon::Style::Face, size);
     if let Some(t) = texture {
         ui.painter().image(t.id(), rect, Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
     }
