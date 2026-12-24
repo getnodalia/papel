@@ -10431,3 +10431,15 @@ commands = []
 tools = []
 evidence = []
 notes = ""
+
+[[feature]]
+id = "misc.assistant"
+title = "AI assistant in the window, and agents over MCP on the open documents"
+area = "N"
+tier = "P2"
+milestone = "M14"
+status = "shipped"
+commands = []
+tools = ["doc_list", "doc_info", "page_render", "text_extract", "doc_watermark", "page_rotate"]
+evidence = ["crates/ui-egui/src/assistant.rs::a_tool_edits_the_window_s_document_in_one_undo_step", "crates/ui-egui/src/assistant.rs::files_scripts_and_applying_redactions_are_refused", "crates/ui-egui/src/assistant.rs::a_path_argument_reaches_no_file"]
+notes = "The suite's shared chat panel (the person's own provider and key; Claude, ChatGPT, Gemini or a local model) with a Preferences pane, and `papel --mcp`, which pipes an agent to the open window once Preferences allows it (off by default, loopback, secret per run). Both use a subset of the automation tools on the window's documents, one undo step per change, with no file access: no opening, saving, exporting, printing, signing, protecting, scripts or applying redactions. Not yet: exercised against a real model provider in the test environment. See docs/mcp.md."

@@ -76,7 +76,11 @@ pub fn tab_strip(app: &mut PapelApp, ui: &mut egui::Ui) {
                     app.open_file_page(crate::FilePage::Home);
                 }
                 // Reserve the menu button and its gap outside the scrolling tabs.
-                let controls_width = button + 12.0 + window_controls::width(&controls.right);
+                #[cfg(not(target_arch = "wasm32"))]
+                let assistant_width = if app.assistant_offered() { button + 4.0 } else { 0.0 };
+                #[cfg(target_arch = "wasm32")]
+                let assistant_width = 0.0;
+                let controls_width = button + 12.0 + assistant_width + window_controls::width(&controls.right);
                 // Open stays in sight after the tabs: its icon, text and padding, and the gaps around it.
                 let open_width = ui.fonts_mut(|f| f.layout_no_wrap(tl!("Open").into(), theme::medium(13.0), t.text).size().x) + 38.0 + 12.0;
                 let mut tabs_width = (ui.available_width() - controls_width - open_width).max(0.0);
@@ -255,6 +259,10 @@ pub fn tab_strip(app: &mut PapelApp, ui: &mut egui::Ui) {
                     }
                     let menu = icons::button(ui, "menu", button, false, tl!("Main menu"));
                     egui::Popup::menu(&menu).id(menu.id.with("app_menu")).show(|ui| app_menu(app, ui));
+                    #[cfg(not(target_arch = "wasm32"))]
+                    if app.assistant_offered() {
+                        app.assistant_button(ui, button);
+                    }
                 });
             });
         });
