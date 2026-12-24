@@ -12,7 +12,7 @@ rust-version = "1.95"
 repository = "https://github.com/getnodalia/papel"
 
 [workspace.dependencies]
-nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
+nodalia-region = { version = "0.1.0-alpha.1", git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
 # Shared frontend components; engines remain independent of egui.
 nodalia-ui = { git = "https://github.com/getnodalia/foundation", version = "0.1.0", rev = "d7130bd0ce460e49116c86a8b11a9824801be4bb", features = ["serde"] }
 # Quit the macOS way (#1136): ⌘Q asks about unsaved changes, and closing quits through `terminate:`.
