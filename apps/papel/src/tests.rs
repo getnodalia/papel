@@ -139,12 +139,12 @@ fn the_desktop_frame_is_turned_off_only_when_the_app_draws_one() {
 }
 
 #[test]
-fn the_window_and_windows_taskbar_icons_load_from_the_bundled_png() {
-    let icon = eframe::icon_data::from_png_bytes(super::APP_ICON_PNG).expect("the bundled PNG decodes as the window icon");
+fn the_window_and_windows_taskbar_icons_load_from_the_chosen_drawing() {
+    let icon = super::app_icon().picture(256);
     assert!(icon.width > 0 && icon.height > 0);
     assert_eq!(icon.rgba.len(), (icon.width as usize) * (icon.height as usize) * 4);
     #[cfg(not(target_os = "windows"))]
-    assert_eq!(super::native_options(false, false, eframe::Renderer::Glow).viewport.icon.as_deref(), Some(&icon));
+    assert_eq!(super::native_options(false, false, eframe::Renderer::Glow).viewport.icon.as_deref(), Some(&super::app_icon().window_icon()));
     #[cfg(target_os = "windows")]
     {
         // None would load eframe's default icon; only the explicit empty sentinel prevents
@@ -155,8 +155,8 @@ fn the_window_and_windows_taskbar_icons_load_from_the_bundled_png() {
         }
         assert_eq!((icon.width, icon.height), (256, 256));
         let mut installed = None;
-        super::install_taskbar_icon(super::APP_ICON_PNG, |icon| installed = Some(icon));
-        assert!(installed.is_some(), "issue #3818: ICON_BIG loads and installs from APP_ICON_PNG");
+        super::install_taskbar_icon(nodalia_app_icon::apps::PAPEL.png(super::app_icon().style()), |icon| installed = Some(icon));
+        assert!(installed.is_some(), "issue #3818: ICON_BIG loads and installs from the chosen drawing");
         let mut bad = None;
         super::install_taskbar_icon(b"not a png", |icon| bad = Some(icon));
         assert!(bad.is_none());
