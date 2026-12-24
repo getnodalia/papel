@@ -453,6 +453,8 @@ fn app_creator<'a>(
 ) -> eframe::AppCreator<'a> {
     let Launch { files, options, control_file, create_images, combine, integrated, window_controls, two_paged } = launch;
     Box::new(move |cc| {
+        // Number fields and sliders follow the system's decimal mark.
+        cc.egui_ctx.options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
         started.set(true);
         let mut app = PapelApp::new();
         app.cache_recent_thumbnails();

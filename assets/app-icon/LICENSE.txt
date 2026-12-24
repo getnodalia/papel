@@ -1,8 +1,7 @@
 Papel app icon (papel.svg, papel-small.svg and every file derived from them in this
 directory, and the web favicon where the project has one).
 
-The icon is a portrait of Aldus Manutius cut out, converted to black and white and placed over the
-app colour. It belongs to the Nodalia icon family: one historical figure per app.
+The icon is a drawing of Aldus Manutius in flat tones, after the portrait below. It belongs to the Nodalia icon family: one historical figure per app.
 
 Source portrait: "Aldus Manutius.png", from Wikimedia Commons
 (https://commons.wikimedia.org/wiki/File:Aldus_Manutius.png).
