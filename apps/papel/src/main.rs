@@ -18,6 +18,9 @@
 //! `--new-window` opens a window of its own. Without it, on Windows, a launch that only names files
 //! hands them to the Papel already running, where they open as tabs (`single_instance`).
 //!
+//! `--mcp`, as the first argument, pipes an MCP client on stdio to the open window (off until the
+//! person allows it in Preferences; nodalia-design `packages/assistant`).
+//!
 //! `--control <file>` enables the UI control channel (off by default): the app listens on a random
 //! loopback port and writes `{"port", "token", "pid"}` to `<file>` (owner-only permissions). The
 //! app doesn't start if it can't.
@@ -75,6 +78,8 @@ Options:
   --create-images [images…]   put the images in one PDF and ask for the page DPI
   --combine files…            add the files to the Combine files tab, of a running Papel if there is one
   --control <file>            enable the UI control channel (papel-cli ui --control <file> …)
+  --mcp                       connect an AI agent (MCP over stdio) to the open window;
+                              first turn it on in Preferences ▸ Assistant
   --page N, --zoom 150, --layout continuous, --theme dark, …
                               view settings applied once the files are open
   -h, --help                  print this and exit
@@ -203,6 +208,14 @@ fn rejoin_split_paths(args: Vec<String>, exists: impl Fn(&str) -> bool) -> Vec<S
 }
 
 fn main() -> eframe::Result {
+    // `--mcp` is a pipe to the window that is already open: nothing else starts.
+    if let Some(piped) = papel_ui_egui::agent_pipe() {
+        if let Err(e) = piped {
+            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("papel --mcp: {e}\n"));
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
     // First, so the panic hook and every start-up warning are recorded (`logging`).
     let logger = logging::install();
     // Last-resort guard (AGENTS.md §4): commands, edits, opens and saves catch panics and report
@@ -458,6 +471,7 @@ fn app_creator<'a>(
         started.set(true);
         let mut app = PapelApp::new();
         app.cache_recent_thumbnails();
+        app.enable_assistant();
         // First start (or settings from before Units existed): the region's unit.
         app.units = papel_ui_egui::units::Unit::system();
         #[cfg(target_os = "linux")]

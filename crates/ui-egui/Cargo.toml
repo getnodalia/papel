@@ -57,6 +57,9 @@ skrifa = "0.44"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 nodalia-update = { workspace = true }
+# The AI assistant's chat, providers and MCP door, shared by the Nodalia apps, and the tools it uses.
+nodalia-assistant = { workspace = true, features = ["egui"] }
+papel-automation = { workspace = true }
 # Control-channel tokens.
 getrandom = "0.4"
 # Create ▸ Clipboard (images; already in the tree through egui-winit).

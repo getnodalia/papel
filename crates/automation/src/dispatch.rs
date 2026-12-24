@@ -42,6 +42,12 @@ fn view_transform_to_user(info: &papel_render::PageInfo, m: [f64; 6]) -> Result<
 }
 
 impl Automation {
+    /// Exchange the session the tools work on for `other`'s, to lend a window's documents to them
+    /// for a call and hand them back.
+    pub fn swap_session(&mut self, other: &mut papel_engine::Session) {
+        std::mem::swap(&mut self.session, other);
+    }
+
     /// Run the tool `name` with JSON `args` (an object; `null` means no arguments).
     pub fn call(&mut self, name: &str, args: &Value) -> Result<Vec<Content>> {
         let empty = json!({});
