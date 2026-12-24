@@ -18,6 +18,9 @@
 //! `--new-window` opens a window of its own. Without it, on Windows, a launch that only names files
 //! hands them to the Papel already running, where they open as tabs (`single_instance`).
 //!
+//! `--mcp`, as the first argument, pipes an MCP client on stdio to the open window (off until the
+//! person allows it in Preferences; nodalia-design `packages/assistant`).
+//!
 //! `--control <file>` enables the UI control channel (off by default): the app listens on a random
 //! loopback port and writes `{"port", "token", "pid"}` to `<file>` (owner-only permissions). The
 //! app doesn't start if it can't.
@@ -55,12 +58,10 @@ mod windows_manifest;
 /// Freedesktop app id: the `.desktop` file name and the hicolor icon name.
 const APP_ID: &str = "dev.danielmiguelt.Papel";
 
-/// The app icon (assets/app-icon/README.md). macOS gets the version on Apple's icon grid, with a
-/// transparent margin; Windows and Linux get the hicolor icon, on the Nodalix app grid.
-#[cfg(target_os = "macos")]
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/papel-1024.png");
-#[cfg(not(target_os = "macos"))]
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/dev.danielmiguelt.Papel.png");
+/// The drawing the person chose in Preferences; the official one until they do.
+fn app_icon() -> nodalia_app_icon::Chooser {
+    nodalia_app_icon::Chooser::load(&nodalia_app_icon::apps::PAPEL, settings_dir())
+}
 
 /// What `-h` / `--help` prints (#4076): a hint, not the full option list (that is this file's
 /// doc comment and the README). Scripts want `papel-cli`, which never opens a window.
@@ -75,6 +76,8 @@ Options:
   --create-images [images…]   put the images in one PDF and ask for the page DPI
   --combine files…            add the files to the Combine files tab, of a running Papel if there is one
   --control <file>            enable the UI control channel (papel-cli ui --control <file> …)
+  --mcp                       connect an AI agent (MCP over stdio) to the open window;
+                              first turn it on in Preferences ▸ Assistant
   --page N, --zoom 150, --layout continuous, --theme dark, …
                               view settings applied once the files are open
   -h, --help                  print this and exit
@@ -203,6 +206,14 @@ fn rejoin_split_paths(args: Vec<String>, exists: impl Fn(&str) -> bool) -> Vec<S
 }
 
 fn main() -> eframe::Result {
+    // `--mcp` is a pipe to the window that is already open: nothing else starts.
+    if let Some(piped) = papel_ui_egui::agent_pipe() {
+        if let Err(e) = piped {
+            let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("papel --mcp: {e}\n"));
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
     // First, so the panic hook and every start-up warning are recorded (`logging`).
     let logger = logging::install();
     // Last-resort guard (AGENTS.md §4): commands, edits, opens and saves catch panics and report
@@ -353,9 +364,8 @@ fn native_options(integrated: bool, app_frame: bool, renderer: eframe::Renderer)
     }
     // Dock, taskbar, Alt-Tab and launcher icon when running unbundled.
     #[cfg(not(target_os = "windows"))]
-    match eframe::icon_data::from_png_bytes(APP_ICON_PNG) {
-        Ok(icon) => viewport = viewport.with_icon(icon),
-        Err(e) => log::warn!("app icon: {e}"),
+    {
+        viewport = viewport.with_icon(app_icon().window_icon());
     }
     if integrated {
         viewport = viewport.with_fullsize_content_view(true).with_titlebar_shown(false).with_title_shown(false);
@@ -433,9 +443,9 @@ fn install_taskbar_icon(png: &[u8], set: impl FnOnce(winit::window::Icon)) {
 /// Install both window icons before the first frame. eframe's icon setter is disabled in
 /// `native_options`, so it cannot replace the full-resolution taskbar/Alt+Tab icon (#3818).
 #[cfg(target_os = "windows")]
-fn set_taskbar_icon(window: &winit::window::Window) {
+fn set_taskbar_icon(window: &winit::window::Window, png: &[u8]) {
     use winit::platform::windows::{IconExtWindows as _, WindowExtWindows as _};
-    install_taskbar_icon(APP_ICON_PNG, |icon| window.set_taskbar_icon(Some(icon)));
+    install_taskbar_icon(png, |icon| window.set_taskbar_icon(Some(icon)));
     // The title bar's icon: the small image drawn for this scale in the exe's own icon (build.rs).
     let side = (16.0 * window.scale_factor()).round().clamp(16.0, 256.0) as u32;
     match winit::window::Icon::from_resource(1, Some(winit::dpi::PhysicalSize::new(side, side))) {
@@ -456,8 +466,10 @@ fn app_creator<'a>(
         // Number fields and sliders follow the system's decimal mark.
         cc.egui_ctx.options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
         started.set(true);
+        let icon = app_icon();
         let mut app = PapelApp::new();
         app.cache_recent_thumbnails();
+        app.enable_assistant();
         // First start (or settings from before Units existed): the region's unit.
         app.units = papel_ui_egui::units::Unit::system();
         #[cfg(target_os = "linux")]
@@ -476,9 +488,12 @@ fn app_creator<'a>(
         #[cfg(target_os = "windows")]
         {
             if let Some(window) = cc.winit_window() {
-                set_taskbar_icon(window);
+                set_taskbar_icon(window, nodalia_app_icon::apps::PAPEL.png(icon.style()));
             }
             app.motion.source = Some(motion::source());
+        }
+        if let Err(e) = icon.install(&cc.egui_ctx) {
+            log::warn!("the app icon was not shown in the system: {e}");
         }
         app.set_startup_update_check(true);
         app.printer_source = Some(papel_ui_egui::system_printers());

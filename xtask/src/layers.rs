@@ -107,6 +107,7 @@ pub const SIDEWAYS: &[(&str, &str)] = &[
     ("sign", "security"),
     ("ui-egui", "ui-common"),
     ("ui-egui", "platform"),
+    ("ui-egui", "automation"),
     ("automation", "platform"),
 ];
 

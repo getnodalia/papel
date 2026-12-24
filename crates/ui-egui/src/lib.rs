@@ -85,6 +85,10 @@ use theme::{ThemeKind, ThemePreference};
 pub use workflows::ocr_verify::{OcrVerify, Phase};
 
 mod app;
+#[cfg(not(target_arch = "wasm32"))]
+mod assistant;
+#[cfg(not(target_arch = "wasm32"))]
+pub use assistant::agent_pipe;
 mod frame_guard;
 mod hooks;
 mod persist;
@@ -301,6 +305,8 @@ struct PendingDestination {
 }
 
 pub struct PapelApp {
+    #[cfg(not(target_arch = "wasm32"))]
+    assistant_rt: assistant::Runtime,
     /// Split view (`panes`); which pane shows each tab is its view's.
     pub panes: panes::Panes,
     /// Tools side and pane widths; which panes are open is `left_open` and `right`.

@@ -12,6 +12,7 @@ workspace = true
 [dependencies]
 nodalia-ui = { workspace = true }
 nodalia-caption = { workspace = true }
+nodalia-app-icon = { workspace = true }
 nodalia-theme = { workspace = true }
 # The menus: native on macOS, an egui bar elsewhere, from one definition (menus.rs).
 nodalia-menu = { workspace = true }
@@ -57,6 +58,9 @@ skrifa = "0.44"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 nodalia-update = { workspace = true }
+# The AI assistant's chat, providers and MCP door, shared by the Nodalia apps, and the tools it uses.
+nodalia-assistant = { workspace = true, features = ["egui"] }
+papel-automation = { workspace = true }
 # Control-channel tokens.
 getrandom = "0.4"
 # Create ▸ Clipboard (images; already in the tree through egui-winit).

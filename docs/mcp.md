@@ -8,6 +8,18 @@ Supply `--root` at most once, followed by a nonempty directory path. Missing ope
 repeated roots and another long option in place of the directory are refused before any
 script is read or server is started. Prefix a directory name beginning with `--` with `./`.
 
+## The open window: `papel --mcp`
+
+The desktop app answers agents too. Turn on **Preferences ▸ Assistant ▸ Let agents on this computer
+work in the Nodalia apps** (off by default), then register `papel` with the argument `--mcp`
+("Copy MCP configuration" in the same pane gives the entry). It is a stdio pipe to the window that
+is already open, over loopback with a new secret each run; it starts no window.
+
+It offers a subset of the tools below, on the documents that are open in that window, and each change
+is one step of Undo. It has no file access at all: nothing is opened, saved, exported, printed,
+signed or protected, no script or action runs, and redactions are only marked, for the person to apply.
+The chat panel in the window uses the same tools. `papel-cli mcp` remains the headless server.
+
 ## Install and register
 
 From the repository root, with Rust 1.95+ and a native linker installed

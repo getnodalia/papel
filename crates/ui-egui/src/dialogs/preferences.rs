@@ -513,15 +513,19 @@ pub(crate) fn pane_id() -> egui::Id {
 }
 
 /// The panes of the column beside the settings: id, label and NDL icon.
-pub(crate) fn panes() -> [(&'static str, String, &'static str); 6] {
-    [
+pub(crate) fn panes() -> Vec<(&'static str, String, &'static str)> {
+    #[allow(unused_mut)]
+    let mut panes = vec![
         ("general", tl!("General & Interface").to_string(), "settings"),
         ("appearance", tl_ctx!("theme", "Appearance").to_string(), "sun"),
         ("documents", tl!("Documents and view").to_string(), "file-text"),
         ("comment", tl!("Comment").to_string(), "comment"),
         ("sign", tl!("Fill & Sign").to_string(), "signature"),
         ("javascript", "JavaScript".to_string(), "code"),
-    ]
+    ];
+    #[cfg(not(target_arch = "wasm32"))]
+    panes.push(("assistant", crate::assistant::name(), "sparkle"));
+    panes
 }
 
 /// The body of the Preferences dialog with card layout and browser-style in-situ text scanning.
@@ -592,6 +596,16 @@ pub(crate) fn preferences_body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens
             card_javascript(ui, app, t, ctx);
         });
         ui.add_space(12.0);
+    }
+
+    // The assistant's pane is the suite's own page; the search looks for it by its name.
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let title = crate::assistant::name();
+        if pane == "assistant" && !searching || searching && title.to_lowercase().contains(&query.trim().to_lowercase()) {
+            preference_card(ui, t, &title, Some("sparkles"), &mut ctx, |ui, _| app.assistant_preferences(ui));
+            ui.add_space(12.0);
+        }
     }
 
     if ctx.first_match_scrolled {

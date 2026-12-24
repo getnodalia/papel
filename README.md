@@ -65,7 +65,7 @@ cargo run --release -p papel
 | Area | State |
 |---|---|
 | Package and binary names | Done: the desktop binary is called `papel` |
-| App icon | Done: portrait of Aldus Manutius |
+| App icon | Done: the face of Aldus Manutius, with two more drawings to choose in Preferences |
 | Nodalia interface | Done: rounded islands, Papel's accent and the suite's window controls on Linux |
 | Shared interface resources | Done: the interface comes from the shared Nodalia Design Language |
 | Installable packages | AppImage, .deb, .rpm and .tar.gz; a DMG; a Windows installer and portable zip |

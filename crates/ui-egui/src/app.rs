@@ -67,6 +67,8 @@ impl PapelApp {
     /// Construct an application with the default session, panels, theme and control state.
     pub fn new() -> Self {
         Self {
+            #[cfg(not(target_arch = "wasm32"))]
+            assistant_rt: Default::default(),
             panes: Default::default(),
             session: Session::new(),
             status_captions_lang: None,
@@ -730,6 +732,8 @@ impl PapelApp {
             control.tick(ctx, self);
             self.control = Some(control);
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        self.tick_assistant(ctx);
         self.guard_quit(ctx);
         // macOS: quit through `terminate:` instead of dropping the window (Touch Bar crash, #1136).
         #[cfg(target_os = "macos")]
@@ -901,6 +905,8 @@ impl PapelApp {
             }
             return;
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        self.assistant_panel(ui);
         // Whichever way another tab came to the front, it shows instead of the expanded view.
         if self.all_tools_full && self.all_tools_tab != self.shown_tab() {
             self.all_tools_full = false;

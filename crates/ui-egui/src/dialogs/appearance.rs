@@ -178,6 +178,14 @@ pub(crate) fn preferences_section_with_context(
         }
         ctx.scroll_if_first_match(&dark_resp, dark_matches);
     });
+    // The browser build installs no icon to choose.
+    if nodalia_app_icon::installed(ui.ctx()) {
+        ui.add_space(8.0);
+        let code = crate::i18n::current().code();
+        ctx.label(ui, nodalia_app_icon::texts(code).title, theme::semibold(13.0), t.text);
+        ui.add_space(4.0);
+        nodalia_app_icon::preferences(ui, code);
+    }
     ui.add_space(4.0);
     // Acrobat's "Highlight existing fields": shared with the toggle in the form bar.
     ctx.checkbox(ui, &mut app.view_defaults.highlight_fields, tl!("Highlight fields"), t);
