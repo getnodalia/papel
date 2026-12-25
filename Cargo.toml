@@ -14,7 +14,7 @@ repository = "https://github.com/getnodalia/papel"
 [workspace.dependencies]
 nodalia-region = { version = "0.1.0-alpha.1", git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
 # Shared frontend components; engines remain independent of egui.
-nodalia-ui = { git = "https://github.com/getnodalia/foundation", version = "0.1.0", rev = "d7130bd0ce460e49116c86a8b11a9824801be4bb", features = ["serde"] }
+nodalia-ui = { git = "https://github.com/getnodalia/foundation", version = "0.1.0", rev = "683a63151749f17f6462f990324aeb38e006eeda", features = ["serde"] }
 # Quit the macOS way (#1136): ⌘Q asks about unsaved changes, and closing quits through `terminate:`.
 nodalia-quit = { git = "https://github.com/getnodalia/foundation", version = "0.1.0", rev = "d7130bd0ce460e49116c86a8b11a9824801be4bb" }
 # One menu definition for the native macOS menu bar and the in-window bar elsewhere.
@@ -23,7 +23,7 @@ nodalia-keymap = { git = "https://github.com/getnodalia/foundation", version = "
 # Interface translations: lookup, fallback, CLDR plurals and language names over the nodalia-i18n
 # catalogs that `crates/ui-egui/build.rs` embeds from `NODALIA_I18N_DIR` (getnodalia/foundation (vendor/nodalia-i18n), at
 # the commit in `nodalia-i18n.rev`). Already in the tree through nodalia-ui.
-nodalia-i18n = { git = "https://github.com/getnodalia/foundation", version = "0.1.0", rev = "d7130bd0ce460e49116c86a8b11a9824801be4bb" }
+nodalia-i18n = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12", version = "1.0.0" }
 # Shared system spooler; document composition remains in papel-print.
 nodalia-print = { git = "https://github.com/getnodalia/foundation", version = "0.1.0", rev = "c8c76d140340266aa304607a10850f11fa9ee986" }
 # Whether a path stored in a document may be opened (GoToR link targets).
