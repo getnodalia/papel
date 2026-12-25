@@ -27,7 +27,7 @@ nodalia-i18n = { git = "https://github.com/getnodalia/foundation", version = "0.
 # Shared system spooler; document composition remains in papel-print.
 nodalia-print = { git = "https://github.com/getnodalia/foundation", version = "0.1.0", rev = "c8c76d140340266aa304607a10850f11fa9ee986" }
 # Whether a path stored in a document may be opened (GoToR link targets).
-nodalia-docpath = { version = "0.1.0", git = "https://github.com/getnodalia/foundation", rev = "d7130bd0ce460e49116c86a8b11a9824801be4bb" }
+nodalia-docpath = { version = "1.0.0", git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12" }
 # In-app updates from this app's GitHub releases, with the update windows for egui.
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", version = "0.1.0-alpha.1", features = ["egui"] }
 # The Nodalia Design Language: palette, icons, window controls and the office apps' shared parts.
