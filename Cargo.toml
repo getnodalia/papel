@@ -22,8 +22,8 @@ nodalia-menu = { git = "https://github.com/getnodalia/foundation", version = "0.
 nodalia-keymap = { git = "https://github.com/getnodalia/foundation", version = "0.1.0", rev = "d7130bd0ce460e49116c86a8b11a9824801be4bb", default-features = false }
 # Interface translations: lookup, fallback, CLDR plurals and language names over the nodalia-i18n
 # catalogs that `crates/ui-egui/build.rs` embeds from `NODALIA_I18N_DIR` (getnodalia/foundation (vendor/nodalia-i18n), at
-# the commit in `nodalia-i18n.rev`). Already in the tree through nodalia-ui.
-nodalia-i18n = { git = "https://github.com/getnodalia/foundation", version = "0.1.0", rev = "d7130bd0ce460e49116c86a8b11a9824801be4bb" }
+# the commit in `nodalia-i18n.rev`). The UI imports the same Foundation types.
+nodalia-i18n = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12", version = "=1.0.0" }
 # Shared system spooler; document composition remains in papel-print.
 nodalia-print = { git = "https://github.com/getnodalia/foundation", version = "0.1.0", rev = "c8c76d140340266aa304607a10850f11fa9ee986" }
 # Whether a path stored in a document may be opened (GoToR link targets).
@@ -175,3 +175,9 @@ eframe = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c
 egui_demo_lib = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
 egui_inspection = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
 winit = { git = "https://github.com/getnodalia/nodalia-ui", rev = "7977e172083c01a21dbc197ca9d4ef01fef43efb" }
+
+# Temporary re-exports for legacy transitive consumers. Remove each patch when
+# its last 0.1 caller moves to Foundation 1.0 (see nodalia-design/compat/foundation).
+[patch."https://github.com/getnodalia/foundation"]
+nodalia-fonts-build = { git = "https://github.com/getnodalia/nodalia-design", rev = "1dee88b886156b2c81a104b6a43820135b26ae7a", version = "=0.1.0" }
+nodalia-i18n = { git = "https://github.com/getnodalia/nodalia-design", rev = "1dee88b886156b2c81a104b6a43820135b26ae7a", version = "=0.1.0" }
