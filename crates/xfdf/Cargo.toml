@@ -14,8 +14,10 @@ papel-annot = { workspace = true }
 papel-forms = { workspace = true }
 papel-model = { workspace = true }
 roxmltree = "0.21"
-base64 = "0.23"
+nodalia-base64.workspace = true
 thiserror = { workspace = true }
 
 [dev-dependencies]
+# Independent reader for the wire-format tests.
+base64 = "0.23"
 proptest = { workspace = true }

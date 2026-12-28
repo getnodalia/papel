@@ -658,9 +658,8 @@ pub fn tiny_tiff(lzw: bool) -> Vec<u8> {
 /// [`TINY_GIF`]; `summary`, calculated (JavaScript) from `country`. `data` is the children of
 /// `xfa:data` (empty for none).
 pub fn fields_template(data: &str) -> String {
-    use base64::Engine;
-    let png = base64::engine::general_purpose::STANDARD.encode(tiny_png());
-    let gif = base64::engine::general_purpose::STANDARD.encode(TINY_GIF);
+    let png = nodalia_base64::encode(&tiny_png());
+    let gif = nodalia_base64::encode(TINY_GIF);
     let datasets = if data.is_empty() {
         String::new()
     } else {

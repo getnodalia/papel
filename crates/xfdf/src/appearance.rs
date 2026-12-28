@@ -13,8 +13,6 @@
 //! values. Anything unreadable makes the whole appearance unusable; the caller then records it and
 //! draws the comment from its other entries.
 
-use base64::Engine as _;
-
 use super::common::{check_form_xml_depth, esc, parse_form_xml};
 use super::{Dict, Document, ObjRef, Object, PdfString};
 
@@ -68,16 +66,20 @@ pub(crate) fn encode(doc: &Document, d: &Dict, budget: &mut usize) -> Option<Str
         return None;
     }
     *budget = budget.saturating_sub(writer.out.len());
-    let b64 = base64::engine::general_purpose::STANDARD.encode(writer.out.as_bytes());
-    // Line breaks every 76 characters, as base 64 text usually has them; the reader skips them.
-    let mut wrapped = String::with_capacity(b64.len() + b64.len() / 76 + 1);
-    for (i, c) in b64.chars().enumerate() {
-        if i > 0 && i % 76 == 0 {
-            wrapped.push('\n');
+    Some(encode_lines(writer.out.as_bytes()))
+}
+
+/// 57 bytes yield exactly 76 symbols. Only the last line can have padding.
+fn encode_lines(data: &[u8]) -> String {
+    let count = data.len().div_ceil(57);
+    let mut out = String::with_capacity(data.len().div_ceil(3) * 4 + count.saturating_sub(1));
+    for chunk in data.chunks(57) {
+        if !out.is_empty() {
+            out.push('\n');
         }
-        wrapped.push(c);
+        nodalia_base64::append(&mut out, chunk);
     }
-    Some(wrapped)
+    out
 }
 
 struct Writer<'a> {
@@ -227,29 +229,43 @@ pub(crate) enum Node {
     Stream(Vec<(Vec<u8>, Node)>, Vec<u8>),
 }
 
+/// XFDF also permits Unicode spacing and incomplete final padding. Keep
+/// those exceptions local to this format. Borrow ordinary wrapped input.
+fn appearance_bytes(text: &str, limit: usize) -> Result<Vec<u8>, String> {
+    let large = || format!("the appearance is larger than {} MiB", limit >> 20);
+    let invalid = || "the appearance is not base 64".to_owned();
+    let max = limit.div_ceil(3) * 4;
+    let visible = text.chars().filter(|ch| !ch.is_whitespace());
+    let count = visible.clone().take(max + 1).count();
+    if count > max {
+        return Err(large());
+    }
+    let padding = visible.rev().take(3).take_while(|ch| *ch == '=').count();
+    let digits = count - padding;
+    if digits % 4 == 1 || padding > (4 - digits % 4) % 4 {
+        return Err(invalid());
+    }
+    if digits / 4 * 3 + (digits % 4).saturating_sub(1) > limit {
+        return Err(large());
+    }
+    let body = text.trim_end_matches(|ch: char| ch == '=' || ch.is_whitespace());
+    let compact;
+    let input = if body.is_ascii() && !body.contains('\x0b') {
+        body
+    } else {
+        compact = body.chars().filter(|ch| !ch.is_whitespace()).collect::<String>();
+        &compact
+    };
+    nodalia_base64::decode_wrapped(input, limit).ok_or_else(invalid)
+}
+
 /// Read the text of an `<appearance>` element: base 64, then the XML it holds. `budget` is what
 /// the import may still read (decoded bytes) and is charged. The result is the `/AP` dictionary,
 /// with a normal appearance (`/N`) that is one stream: XFDF has no appearance state (`/AS`), so a
 /// dictionary of states would leave nothing selected to draw (ISO 32000-2 §12.5.5).
 pub(crate) fn decode(text: &str, budget: &mut usize) -> Result<Node, String> {
     let limit = MAX_APPEARANCE_BYTES.min(*budget);
-    // Base 64 is 4 characters for 3 bytes: refuse a text that decodes past the limit before
-    // decoding it.
-    let mut compact = String::new();
-    for c in text.chars().filter(|c| !c.is_whitespace()) {
-        if compact.len() / 4 * 3 > limit {
-            return Err(format!("the appearance is larger than {} MiB", limit >> 20));
-        }
-        compact.push(c);
-    }
-    let engine = base64::engine::GeneralPurpose::new(
-        &base64::alphabet::STANDARD,
-        base64::engine::GeneralPurposeConfig::new().with_decode_padding_mode(base64::engine::DecodePaddingMode::Indifferent),
-    );
-    let bytes = engine.decode(compact.as_bytes()).map_err(|e| format!("the appearance is not base 64: {e}"))?;
-    if bytes.len() > limit {
-        return Err(format!("the appearance is larger than {} MiB", limit >> 20));
-    }
+    let bytes = appearance_bytes(text, limit)?;
     *budget = budget.saturating_sub(bytes.len());
     let xml = std::str::from_utf8(&bytes).map_err(|_| "the appearance is not UTF-8 text".to_string())?;
     let xml = xml.trim_start_matches('\u{feff}');
@@ -373,5 +389,28 @@ pub(crate) fn has_appearance(doc: &Document, d: &Dict) -> bool {
         Object::Stream(_) => true,
         Object::Dict(states) => !states.is_empty() && states.iter().all(|(_, s)| matches!(doc.resolve(s).as_ref(), Object::Stream(_))),
         _ => false,
+    }
+}
+
+#[test]
+fn appearance_lines_keep_the_original_alphabet_and_budget() {
+    use base64::Engine as _;
+    for len in 0usize..=172 {
+        let data: Vec<_> = (0..len).map(|i| (i * 197) as u8).collect();
+        let expected = base64::engine::general_purpose::STANDARD.encode(&data);
+        let lines = encode_lines(&data);
+        assert!(lines.lines().all(|line| line.len() <= 76));
+        assert_eq!(lines.matches('\n').count(), len.saturating_sub(1) / 57);
+        assert_eq!(lines.replace('\n', ""), expected);
+        assert_eq!(appearance_bytes(&lines, len), Ok(data));
+        if len != 0 {
+            assert!(appearance_bytes(&lines, len - 1).is_err());
+        }
+    }
+    for text in ["YQ", "YQ=", "YQ==", "Y\u{2002}Q=\n=", "Y\x0bQ="] {
+        assert_eq!(appearance_bytes(text, 1), Ok(vec![97]));
+    }
+    for text in ["YQ===", "YR", "YQ=A", "AA==AA==", "==", "Y"] {
+        assert!(appearance_bytes(text, 20).is_err());
     }
 }

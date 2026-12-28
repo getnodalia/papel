@@ -29,17 +29,16 @@ pub(crate) fn ui(args: &[String]) -> Result<(), CliError> {
     let mut rpc = |id: u64, method: &str, params: serde_json::Value| -> Result<serde_json::Value, String> {
         writeln!(write, "{}", serde_json::json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params })).map_err(|e| e.to_string())?;
         let line = lines.next().ok_or("the app closed the connection")?.map_err(|e| e.to_string())?;
-        let reply: serde_json::Value = serde_json::from_str(&line).map_err(|e| e.to_string())?;
+        let mut reply: serde_json::Value = serde_json::from_str(&line).map_err(|e| e.to_string())?;
         match reply.get("error") {
             Some(e) => Err(e["message"].as_str().unwrap_or("error").to_string()),
-            None => Ok(reply["result"].clone()),
+            None => Ok(reply.get_mut("result").map(serde_json::Value::take).unwrap_or_default()),
         }
     };
     rpc(1, "auth", serde_json::json!({ "token": token }))?;
     let mut result = rpc(2, &method, serde_json::Value::Object(params))?;
     if let (Some(out), Some(data)) = (flag(args, "--out"), result.get("png_base64").and_then(|d| d.as_str())) {
-        use base64::Engine as _;
-        let png = base64::engine::general_purpose::STANDARD.decode(data).map_err(|e| e.to_string())?;
+        let png = nodalia_base64::decode(data).ok_or_else(|| "invalid base64 screenshot".to_string())?;
         std::fs::write(out, png).map_err(|e| format!("{out}: {e}"))?;
         result["png_base64"] = serde_json::json!(format!("written to {out}"));
     }
