@@ -2439,8 +2439,7 @@ fn pictures_are_embedded_once_across_relayouts_and_bad_data_pictures_are_reporte
     tall[20..24].copy_from_slice(&4_000_000_000u32.to_be_bytes());
     assert_eq!(size(&tall), None);
     assert!(decode(&tall).unwrap_err().contains("million pixels"));
-    use base64::Engine;
-    let b64 = base64::engine::general_purpose::STANDARD.encode(&tall);
+    let b64 = nodalia_base64::encode(&tall);
     let tpl = fields_template("").replace(
         r#"<draw name="logo" w="0.5in" h="0.5in">"#,
         &format!(
@@ -2557,14 +2556,14 @@ fn bmp_and_tiff_pictures_are_decoded_and_drawn() {
     cut.truncate(60);
     assert!(decode(&cut).is_err());
     // In a form: drawn, with no warning, whatever the declared type says.
-    use base64::Engine;
+    let template = fields_template("");
+    let gif = nodalia_base64::encode(TINY_GIF);
+    let placeholder = format!(r#"<image contentType="image/gif">{gif}"#);
     for (data, declared) in
         [(tiny_bmp(false), "image/bmp"), (tiny_bmp(true), "image/x-ms-bmp"), (tiny_tiff(false), "image/tif"), (tiny_tiff(true), "image/tiff")]
     {
-        let b64 = base64::engine::general_purpose::STANDARD.encode(&data);
-        let gif = base64::engine::general_purpose::STANDARD.encode(TINY_GIF);
-        let xml =
-            fields_template("").replace(&format!(r#"<image contentType="image/gif">{gif}"#), &format!(r#"<image contentType="{declared}">{b64}"#));
+        let b64 = nodalia_base64::encode(&data);
+        let xml = template.replace(&placeholder, &format!(r#"<image contentType="{declared}">{b64}"#));
         assert!(xml.contains(declared));
         let mut doc = Document::open(Arc::new(shell(&xml))).unwrap();
         let report = render_into(&mut doc).unwrap();
@@ -6889,7 +6888,7 @@ fn a_turned_draw_stands_past_the_edge_of_the_page() {
 fn text_pictures_and_borders_turn_with_their_draw() {
     let picture = format!(
         r#"<draw x="1in" y="1in" w="1in" h="1in" rotate="90"><value><image contentType="image/png">{}</image></value></draw>"#,
-        base64::Engine::encode(&base64::engine::general_purpose::STANDARD, tiny_png())
+        nodalia_base64::encode(&tiny_png())
     );
     for (draw, shows) in [
         (r#"<draw x="1in" y="1in" w="2in" h="0.5in" rotate="90"><value><text>upright</text></value></draw>"#.to_string(), "(upright) Tj"),
