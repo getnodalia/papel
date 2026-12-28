@@ -33,6 +33,9 @@ list (author, source, license) is in ATTRIBUTION.md.
   standard-14 Type 1 fonts under BSD-3-Clause ("Copyright 2014 PDFium Authors"), and hayro-cmap bundles
   Adobe CMap resources under BSD-3-Clause.
 - lopdf (bootstrap document inspection, via crates.io) — MIT.
+- Nodalia Arco 1.250, Arco Mono and Nodalia Emoji 1.0, Copyright 2026 The Nodalia Project Authors.
+  The fonts use SIL OFL 1.1 (licenses/nodalia-OFL.txt). The accompanying Unicode data notice is
+  in licenses/nodalia-emoji-unicode.txt.
 - egui default fonts (epaint_default_fonts, via eframe) — Ubuntu Light (Ubuntu Font Licence 1.0),
   Hack (MIT / Bitstream Vera licence), Noto Emoji (SIL OFL 1.1), emoji-icon-font (MIT).
 - Colour profile in hayro-interpret — CGATS001Compat-v2-micro.icc (CC0-1.0, Clinton Ingram).
