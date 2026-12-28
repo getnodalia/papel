@@ -320,6 +320,7 @@ pub fn installed_font_definitions(cjk: CjkPreference) -> FontDefinitions {
             }
         }
     }
+    nodalia_arco::install!(egui, fonts, UI);
     fonts
 }
 

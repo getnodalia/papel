@@ -16,7 +16,7 @@ sha256 = "cd7032ea33b71427f188e34ffb4aee9d6868a57fd196037c5c8b2be03a2a0352"
 [[document]]
 source = "NOTICE"
 destination = "NOTICE"
-sha256 = "d9ba162ad2bc95d22ab9885065e253bb823bd6795068828e7b39858344b660eb"
+sha256 = "04785aa9faf9496f71044a90aadc7e8f38bd0a609793832b097fa5ce93617c43"
 
 [[document]]
 source = "assets/app-icon/LICENSE-document.txt"
@@ -89,6 +89,20 @@ licences = ["MIT"]
 destination = "licenses/egui-emoji-icon-font-mit-license.txt"
 sha256 = "b9d2c1d909aa149996fd4c91dcb92b2362a04431640c1d200959da94caf8cde1"
 origin = "https://raw.githubusercontent.com/emilk/egui/0.36.2/crates/epaint_default_fonts/fonts/emoji-icon-font-mit-license.txt"
+
+[[document]]
+source = "licenses/nodalia-OFL.txt"
+licences = ["OFL-1.1"]
+destination = "licenses/nodalia-OFL.txt"
+sha256 = "d37eb93ebcfbd342736c8cc93a4f7807db311450d8826372fc8697d1cc40cac9"
+origin = "https://github.com/getnodalia/nodalia-design/blob/48b31a2c56e357e1d02616ac48fe7f03220eba20/packages/fonts/nodalia-arco/OFL.txt"
+
+[[document]]
+source = "licenses/nodalia-emoji-unicode.txt"
+licences = ["Unicode-3.0"]
+destination = "licenses/nodalia-emoji-unicode.txt"
+sha256 = "fe5c62b543e287981db198f2acfa0ca732d12591a1024536dc8fd85dacd77104"
+origin = "https://github.com/getnodalia/nodalia-design/blob/48b31a2c56e357e1d02616ac48fe7f03220eba20/packages/gtk/crate/fonts/nodalia-emoji/UNICODE-LICENSE.txt"
 
 [[document]]
 source = "licenses/prc-rs-LICENSE.txt"
@@ -172,3 +186,39 @@ crate = "icu_segmenter_data"
 path = "data/segmenter_dictionary_extended_v1.rs.data"
 licence = "Unicode-3.0"
 documents = ["licenses/ICU4X-LICENSE.txt"]
+
+[[bundled]]
+crate = "nodalia-arco"
+path = "packages/fonts/nodalia-arco/NodaliaArco-Regular.ttf"
+licence = "OFL-1.1"
+documents = ["licenses/nodalia-OFL.txt"]
+
+[[bundled]]
+crate = "nodalia-arco"
+path = "packages/fonts/nodalia-arco/NodaliaArco-Medium.ttf"
+licence = "OFL-1.1"
+documents = ["licenses/nodalia-OFL.txt"]
+
+[[bundled]]
+crate = "nodalia-arco"
+path = "packages/fonts/nodalia-arco/NodaliaArco-SemiBold.ttf"
+licence = "OFL-1.1"
+documents = ["licenses/nodalia-OFL.txt"]
+
+[[bundled]]
+crate = "nodalia-arco"
+path = "packages/fonts/nodalia-arco/NodaliaArco-Bold.ttf"
+licence = "OFL-1.1"
+documents = ["licenses/nodalia-OFL.txt"]
+
+[[bundled]]
+crate = "nodalia-arco"
+path = "packages/egui/crate/fonts/nodalia-arco-mono/NodaliaArcoMono-Regular.ttf"
+licence = "OFL-1.1"
+documents = ["licenses/nodalia-OFL.txt"]
+
+[[bundled]]
+crate = "nodalia-arco"
+path = "packages/gtk/crate/fonts/nodalia-emoji/NodaliaEmoji-Regular.ttf"
+licence = "OFL-1.1"
+documents = ["licenses/nodalia-OFL.txt"]
