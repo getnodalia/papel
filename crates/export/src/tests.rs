@@ -82,8 +82,18 @@ fn html_has_headings_paragraphs_and_images_in_order() {
         .collect();
     assert!(order.windows(2).all(|w| w[0] < w[1]), "{order:?}");
     assert_eq!(h.matches("<hr>").count(), 1);
-    assert_eq!(base64(b"Man"), "TWFu");
-    assert_eq!(base64(b"Ma"), "TWE=");
+    assert_eq!(h.matches(r#"<img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAAD">"#).count(), 2);
+}
+
+#[test]
+fn jpeg_html_preserves_padding_and_markup() {
+    for (bytes, text) in [(b"M".as_slice(), "TQ=="), (b"Ma", "TWE="), (b"Man", "TWFu")] {
+        let mut p = page();
+        p.images[0].ext = "jpg";
+        p.images[0].bytes = bytes.into();
+        let wanted = format!("<p><img alt=\"\" src=\"data:image/jpeg;base64,{text}\"></p>\n");
+        assert!(html_simple(&[p], "Example").contains(&wanted));
+    }
 }
 
 #[test]

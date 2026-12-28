@@ -21,7 +21,7 @@ papel-cos = { workspace = true }
 papel-preflight = { workspace = true }
 papel-automation = { workspace = true }
 papel-platform = { workspace = true }
-base64 = "0.23"
+nodalia-base64.workspace = true
 
 [dev-dependencies]
 # Decodes `render` output in tests/it/owner_password.rs; already a dependency of the engine.

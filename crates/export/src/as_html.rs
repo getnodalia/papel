@@ -57,17 +57,18 @@ pub(crate) fn esc(s: &str) -> String {
     o
 }
 
-pub(crate) fn base64(data: &[u8]) -> String {
-    const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut s = String::with_capacity(data.len().div_ceil(3) * 4);
-    for c in data.chunks(3) {
-        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
-        s.push(A[(n >> 18) as usize & 63] as char);
-        s.push(A[(n >> 12) as usize & 63] as char);
-        s.push(if c.len() > 1 { A[(n >> 6) as usize & 63] as char } else { '=' });
-        s.push(if c.len() > 2 { A[n as usize & 63] as char } else { '=' });
-    }
-    s
+/// Write into the page itself. Reserve space for the suffix too, so the final
+/// closing tag does not force a second allocation for a large image.
+fn append_image(out: &mut String, mime: &str, data: &[u8]) {
+    const START: &str = "<p><img alt=\"\" src=\"data:";
+    const MARKER: &str = ";base64,";
+    const END: &str = "\"></p>\n";
+    out.reserve(START.len() + mime.len() + MARKER.len() + data.len().div_ceil(3) * 4 + END.len());
+    out.push_str(START);
+    out.push_str(mime);
+    out.push_str(MARKER);
+    nodalia_base64::append(out, data);
+    out.push_str(END);
 }
 
 /// One HTML file: headings and paragraphs, tables as real `<table>` elements, images inline, a
@@ -173,7 +174,7 @@ fn html_with_mode(pages: &[Page], title: &str, simple: bool, language: Option<&s
             Item::Table(t) => s.push_str(&table_html(&t, simple)),
             Item::Img(im) => {
                 let mime = if im.ext == "jpg" { "image/jpeg" } else { "image/png" };
-                s.push_str(&format!("<p><img alt=\"\" src=\"data:{mime};base64,{}\"></p>\n", base64(&im.bytes)));
+                append_image(&mut s, mime, &im.bytes);
             }
             Item::PageBreak => s.push_str("<hr>\n"),
         }

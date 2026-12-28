@@ -157,7 +157,6 @@ pub fn write_data_image(
     bytes: &[u8],
     reuse: Option<ObjRef>,
 ) -> Result<DatasetsWrite, XfaError> {
-    use base64::Engine;
     if path.is_empty() {
         return Err(XfaError::Malformed("a picture needs a data path".into()));
     }
@@ -165,7 +164,7 @@ pub fn write_data_image(
         return Err(XfaError::TooLarge(format!("the picture is larger than {} MB", MAX_DATA_IMAGE >> 20)));
     }
     let ct: String = content_type.chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, '/' | '-' | '.' | '+')).take(64).collect();
-    let b64 = base64::engine::general_purpose::STANDARD.encode(bytes);
+    let b64 = nodalia_base64::encode(bytes);
     let ensure = [Want { som: String::new(), path: path.clone(), text: String::new(), ensure: true }];
     rewrite(doc, &[Op::Values(&ensure), Op::Picture(path, &ct, &b64)], reuse)
 }

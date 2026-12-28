@@ -39,16 +39,15 @@ pub const DEFAULT_LINE: &str = "By {name} at {time}, {date}";
 mod b64 {
     use std::sync::Arc;
 
-    use base64::Engine as _;
     use serde::{Deserialize, Deserializer, Serializer};
 
     pub fn serialize<S: Serializer>(v: &Arc<Vec<u8>>, s: S) -> Result<S::Ok, S::Error> {
-        s.serialize_str(&base64::engine::general_purpose::STANDARD.encode(v.as_slice()))
+        s.serialize_str(&nodalia_base64::encode(v.as_slice()))
     }
 
     pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Arc<Vec<u8>>, D::Error> {
         let s = String::deserialize(d)?;
-        base64::engine::general_purpose::STANDARD.decode(s).map(Arc::new).map_err(serde::de::Error::custom)
+        nodalia_base64::decode(&s).map(Arc::new).ok_or_else(|| serde::de::Error::custom("invalid base64 stamp"))
     }
 }
 

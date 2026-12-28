@@ -19,13 +19,13 @@ papel-prc-render = { workspace = true }
 serde_json = { workspace = true }
 sha2 = "0.11"
 tempfile = "3.27"
-base64 = { version = "0.23", optional = true }
+nodalia-base64 = { workspace = true, optional = true }
 
 
 [features]
 default = ["mcp"]
 # The MCP server module. Opt-in at run time either way; disable to leave it out of the build.
-mcp = ["dep:base64"]
+mcp = ["dep:nodalia-base64"]
 
 [dev-dependencies]
 papel-fonts = { workspace = true }
