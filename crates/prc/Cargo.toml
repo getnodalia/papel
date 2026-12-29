@@ -11,8 +11,9 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
-flate2.workspace = true
+nodalia-inflate.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+flate2.workspace = true
 proptest.workspace = true

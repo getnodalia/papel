@@ -2,7 +2,7 @@
 //!
 //! The twelve `winit_*` modules next to this one read the retained `vendor/winit` /
 //! `vendor/egui-wgpu` copies. They are provenance for W1–W13 and E2+E3, not proof of what the app
-//! runs: the root manifest pins both crates to immutable revisions of the forks vendored in getnodalia/foundation, and the retained
+//! runs: the root manifest pins both crates to immutable revisions of the forks vendored in getnodalia/nodui, and the retained
 //! copies are not path patches. These tests check the resolved graph and the retained evidence
 //! instead of treating the copies as the runtime source. The winit fork's own W17 tests own patch
 //! behaviour.
@@ -27,7 +27,7 @@ fn locked(name: &str) -> String {
     packages.remove(0)
 }
 
-/// The resolved package must be the exact canonical git source (getnodalia/foundation) at the reviewed
+/// The resolved package must be the exact canonical git source (getnodalia/nodui) at the reviewed
 /// 40-character revision, including the `Cargo.lock` URL and fragment. A path source (no `source`
 /// line) is refused: it would make the graph depend on a developer's checkout. A published path
 /// patch is refused as well.
@@ -48,8 +48,8 @@ fn assert_resolved(name: &str, version: &str, url: &str, rev: &str) {
 /// files remain.
 #[test]
 fn vendor_provenance_window_stack_graph_is_resolved() {
-    assert_resolved("winit", "0.30.13", "https://github.com/getnodalia/nodalia-ui", "7977e172083c01a21dbc197ca9d4ef01fef43efb");
-    assert_resolved("egui-wgpu", "0.37.0", "https://github.com/getnodalia/nodalia-ui", "7977e172083c01a21dbc197ca9d4ef01fef43efb");
+    assert_resolved("winit", "0.30.13", "https://github.com/getnodalia/nodui", "7977e172083c01a21dbc197ca9d4ef01fef43efb");
+    assert_resolved("egui-wgpu", "0.37.0", "https://github.com/getnodalia/nodui", "7977e172083c01a21dbc197ca9d4ef01fef43efb");
     // Retained provenance: the audited copies and their recorded W1–W13 / E2+E3 rows.
     let readme = std::fs::read_to_string(root().join("vendor/README.md")).expect("vendor/README.md");
     for marker in ["W1–W13", "surface_fit", "catch_errors", "e9809ef54b18499bb4f2cac945719ecc2a61061b"] {

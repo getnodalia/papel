@@ -11,9 +11,7 @@
 //! (miniz_oxide, flate2's backend here before zlib-rs, copied zeros and went on.) So is a dynamic
 //! block whose code has no end-of-block symbol, and nothing of that block is kept.
 
-use std::io::Write;
-
-use flate2::{Compression, Decompress, FlushDecompress, Status};
+use flate2::{Decompress, FlushDecompress, Status};
 
 use crate::{Failure, Step};
 
@@ -101,18 +99,31 @@ fn inflate(input: &[u8], max: usize) -> Step {
 }
 
 /// zlib at level 6.
-// The documented never-crash exception: writing into a `Vec` cannot fail.
-#[allow(clippy::expect_used)]
 pub(crate) fn encode(data: &[u8]) -> Vec<u8> {
-    let mut e = flate2::write::ZlibEncoder::new(Vec::with_capacity(data.len() / 2 + 64), Compression::new(6));
-    e.write_all(data).expect("in-memory write");
-    e.finish().expect("in-memory write")
+    nodalia_zlib::compress(data, 6)
 }
 
 #[cfg(test)]
 mod tests {
+    use std::io::{Read, Write};
+
+    use flate2::Compression;
+
     use super::*;
     use crate::FilterError;
+
+    #[test]
+    fn pdf_writer_emits_a_complete_zlib_member() {
+        let input = b"BT /F1 12 Tf (Nodalia) Tj ET\n".repeat(12_000);
+        for data in [input.as_slice(), b""] {
+            let bytes = encode(data);
+            let mut z = flate2::read::ZlibDecoder::new(bytes.as_slice());
+            let mut plain = Vec::new();
+            z.read_to_end(&mut plain).unwrap();
+            assert_eq!(plain, data);
+            assert_eq!(z.total_in(), bytes.len() as u64);
+        }
+    }
 
     fn dec(d: &[u8]) -> Result<Vec<u8>, FilterError> {
         decode(d, 1 << 24, Some(1 << 24)).0.map_err(|f| f.error)

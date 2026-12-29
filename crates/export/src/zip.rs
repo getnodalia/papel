@@ -2,27 +2,7 @@
 //! end-of-central-directory record's 16-bit entry count or 32-bit sizes are written with the
 //! ZIP64 records (APPNOTE 4.4), which every reader understands; small ones are unchanged.
 
-use std::io::Write;
-
-fn crc32(data: &[u8]) -> u32 {
-    static TABLE: std::sync::OnceLock<[u32; 256]> = std::sync::OnceLock::new();
-    let table = TABLE.get_or_init(|| {
-        let mut t = [0u32; 256];
-        for (i, e) in t.iter_mut().enumerate() {
-            let mut c = i as u32;
-            for _ in 0..8 {
-                c = if c & 1 != 0 { 0xEDB8_8320 ^ (c >> 1) } else { c >> 1 };
-            }
-            *e = c;
-        }
-        t
-    });
-    let mut c = 0xFFFF_FFFFu32;
-    for b in data {
-        c = table[((c ^ *b as u32) & 0xFF) as usize] ^ (c >> 8);
-    }
-    c ^ 0xFFFF_FFFF
-}
+use nodalia_inflate::crc32;
 
 /// The largest entry count the classic end-of-central-directory record holds (APPNOTE 4.3.12).
 const MAX_CLASSIC_COUNT: u64 = u16::MAX as u64;
@@ -126,17 +106,14 @@ impl Zip {
     /// Add a file. Already-compressed data (images) is stored; the rest is deflated.
     pub fn add(&mut self, name: &str, data: &[u8], compress: bool) {
         let crc = crc32(data);
-        let (method, body) = if compress {
-            let mut e = flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::default());
-            let _ = e.write_all(data);
-            (8u16, e.finish().unwrap_or_default())
-        } else {
-            (0u16, data.to_vec())
-        };
+        // Stored images can go straight into the archive without a temporary copy.
+        let encoded = compress.then(|| nodalia_deflate::compress(data, 6));
+        let body = encoded.as_deref().unwrap_or(data);
+        let method = if compress { 8 } else { 0 };
         let offset = self.out.len() as u64;
         let (local, central) = entry_headers(name, crc, method, body.len() as u64, data.len() as u64, offset);
         self.out.extend(local);
-        self.out.extend(&body);
+        self.out.extend_from_slice(body);
         self.central.extend(central);
         self.count += 1;
     }
@@ -182,6 +159,29 @@ mod tests {
     #[test]
     fn crc_matches_the_reference() {
         assert_eq!(crc32(b"123456789"), 0xCBF4_3926);
+    }
+
+    #[test]
+    fn office_parts_are_readable_by_an_independent_inflater() {
+        use std::io::Read;
+
+        let xml = b"<w:p><w:r><w:t>Nodalia</w:t></w:r></w:p>".repeat(10_000);
+        for data in [xml.as_slice(), b""] {
+            let mut z = Zip::default();
+            let name = "word/document.xml";
+            z.add(name, data, true);
+            let bytes = z.finish();
+            let start = 30 + name.len();
+            let compressed = u32::from_le_bytes(bytes[18..22].try_into().unwrap()) as usize;
+            assert_eq!(u16::from_le_bytes(bytes[8..10].try_into().unwrap()), 8);
+            assert_eq!(u32::from_le_bytes(bytes[14..18].try_into().unwrap()), crc32(data));
+            let mut reader = flate2::read::DeflateDecoder::new(&bytes[start..start + compressed]);
+            let mut plain = Vec::new();
+            reader.read_to_end(&mut plain).unwrap();
+            assert_eq!(plain, data);
+            assert_eq!(reader.total_in(), compressed as u64);
+            assert!(bytes[start + compressed..].starts_with(b"PK\x01\x02"));
+        }
     }
 
     #[test]
