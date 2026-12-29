@@ -47,7 +47,7 @@ impl PapelApp {
         }
         let bytes = self.session.save_full_bytes(id).map_err(|e| e.to_string())?;
         self.session.check_save(id, &bytes).map_err(|e| e.to_string())?;
-        Ok(bytes)
+        Ok(std::sync::Arc::unwrap_or_clone(bytes))
     }
 
     /// Save the active document. Returns `true` if it was written.
