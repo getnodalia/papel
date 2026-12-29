@@ -3630,7 +3630,7 @@ dependencies = [
 [[package]]
 name = "nodalia-deflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62#ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62"
+source = "git+https://github.com/getnodalia/foundation?rev=32a486d2791a0cc48504ca11db2deed1d0d4a104#32a486d2791a0cc48504ca11db2deed1d0d4a104"
 
 [[package]]
 name = "nodalia-docpath"
@@ -3676,7 +3676,7 @@ dependencies = [
 [[package]]
 name = "nodalia-inflate"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62#ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62"
+source = "git+https://github.com/getnodalia/foundation?rev=32a486d2791a0cc48504ca11db2deed1d0d4a104#32a486d2791a0cc48504ca11db2deed1d0d4a104"
 
 [[package]]
 name = "nodalia-keymap"
@@ -3816,7 +3816,7 @@ dependencies = [
 [[package]]
 name = "nodalia-zlib"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62#ae8bec72e7a5fff3a36fb013a3dbf9ed98c8fe62"
+source = "git+https://github.com/getnodalia/foundation?rev=32a486d2791a0cc48504ca11db2deed1d0d4a104#32a486d2791a0cc48504ca11db2deed1d0d4a104"
 dependencies = [
  "nodalia-deflate",
  "nodalia-inflate",
@@ -4639,6 +4639,7 @@ dependencies = [
  "flate2",
  "hayro-ccitt",
  "hayro-jbig2",
+ "nodalia-inflate",
  "nodalia-zlib",
  "proptest",
  "thiserror 2.0.21",

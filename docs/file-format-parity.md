@@ -110,6 +110,7 @@ features total).
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-29 | minor | Foundation reads PDF Flate streams with bounded partial recovery and explicit retry accounting. Format coverage and scores unchanged. |
 | 2026-12-29 | minor | Record DOCX and PPTX ZIP interoperability tests. Layout limits unchanged. |
 | 2026-10-19 | patch | Certificates row: `.p7b`/`.p7c` bundles (DER or PEM `PKCS7`/`CMS`) are read for trust import. |
 | 2026-10-12 | minor | XDP split into data (read and write for XFA forms, already shipped under `form.xfa-data`) and opening `.xdp` as a document (none). Create PDF reads BigTIFF; malformed GIF headers are no longer detected as images. |

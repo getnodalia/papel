@@ -301,6 +301,7 @@ licensed OCR or AI model.
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-29 | minor | Foundation reads PDF Flate streams with bounded partial recovery and explicit retry accounting. Format coverage and scores unchanged. |
 | 2026-12-29 | minor | Foundation writes PDF streams and DOCX/PPTX archive parts and validates PRC sections. No scope or score change. |
 | 2026-10-26 | minor | K Optimize and standards no longer lists monochrome downsampling as missing (black-and-white images above 450 ppi are averaged down to 300). Scores and estimates unchanged. |
 | 2026-10-26 | minor | `optimize.mono-compression` became partial (CCITT Group 4), counted on the table's own measurement: K Optimize and standards 15 shipped and 11 partial of 58 (35.3%), no longer listing CCITT as missing; breadth 57.0% unweighted (423 + 75 of 808), mainstream 63.3% (292 + 45 of 497). Estimates unchanged. |
