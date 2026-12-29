@@ -33,7 +33,7 @@ nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "
 # The Nodalia Design Language: palette, icons, window controls and the office apps' shared parts.
 nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev = "39bd314b7a2cb09b6634251e7f200e9ddbad7ec3", version = "0.1.0-alpha.1", features = ["egui"] }
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", version = "0.1.0-alpha.1", features = ["egui", "creator"] }
-nodalia-cloud-ui = { version = "0.1.0-alpha.1", git = "https://github.com/getnodalia/nodalia-design", rev = "cb29af750f03546e6056a7de9bfa78ca71e8e04b" }
+nodalia-cloud-ui = { version = "0.1.0-alpha.1", git = "https://github.com/getnodalia/nodalia-design", rev = "268888c7e0d7b21922feac9e083f64dff336e489" }
 nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", version = "0.1.0-alpha.1" }
 nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011", version = "0.1.0-alpha.1" }
 # internal
