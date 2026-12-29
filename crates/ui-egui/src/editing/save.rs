@@ -31,6 +31,25 @@ pub enum SaveTarget {
 }
 
 impl PapelApp {
+    /// A separate PDF, never a new save target. Keep the local Save As flow for signature
+    /// decisions and documents with pending or undone redactions.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn cloud_pdf_copy(&mut self) -> Result<Vec<u8>, String> {
+        let local = || tl!("Save As").to_string();
+        let view = self.active.and_then(|i| self.views.get(i)).ok_or_else(local)?;
+        let id = view.id;
+        if view.redactions_applied > 0 || restores_saved_redactions(view) || self.placed_signatures.contains(&id) || !self.commit_typing_in(id) {
+            return Err(local());
+        }
+        let doc = self.session.get(id).ok_or_else(local)?;
+        if doc.is_signed() || doc.read_only_reason.is_some() {
+            return Err(local());
+        }
+        let bytes = self.session.save_full_bytes(id).map_err(|e| e.to_string())?;
+        self.session.check_save(id, &bytes).map_err(|e| e.to_string())?;
+        Ok(std::sync::Arc::unwrap_or_clone(bytes))
+    }
+
     /// Save the active document. Returns `true` if it was written.
     pub fn save_active(&mut self, target: SaveTarget) -> bool {
         match self.active {

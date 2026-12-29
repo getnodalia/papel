@@ -229,7 +229,11 @@ fn page_body(app: &mut PapelApp, ui: &mut egui::Ui, page: Page) {
                 ("protect.password", "lock", ""),
             ];
             let look = look(ui);
-            office::page(ui, &look, tl!("Save As"), |ui| command_page(app, ui, &cards));
+            office::page(ui, &look, tl!("Save As"), |ui| {
+                #[cfg(not(target_arch = "wasm32"))]
+                nodalia_cloud_ui::copies::save_copy(ui, "papel", crate::i18n::current().code(), "pdf", |_| app.cloud_pdf_copy());
+                command_page(app, ui, &cards);
+            });
         }
         Page::Export => {
             let cards = [
@@ -286,6 +290,13 @@ fn new_page(app: &mut PapelApp, ui: &mut egui::Ui) {
 fn open_page(app: &mut PapelApp, ui: &mut egui::Ui) {
     let look = look(ui);
     office::page(ui, &look, tl!("Open"), |ui| {
+        #[cfg(not(target_arch = "wasm32"))]
+        if nodalia_cloud_ui::copies::open_copy(ui, "papel", crate::i18n::current().code(), "pdf", |name, data| {
+            app.open_bytes(name, None, data.to_vec())
+        }) {
+            app.leave_file_screen();
+            return;
+        }
         if theme::hand(office_file::button(ui, &look, "open", tl!("Browse…"), ButtonKind::Primary, true)).clicked() {
             app.open_dialog();
         }

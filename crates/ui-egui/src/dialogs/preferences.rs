@@ -548,6 +548,10 @@ pub(crate) fn preferences_body(ui: &mut egui::Ui, app: &mut PapelApp, t: &Tokens
     let title1 = tl!("General & Interface");
     if shows("general") {
         preference_card(ui, t, title1, Some("settings"), &mut ctx, |ui, ctx| {
+            #[cfg(not(target_arch = "wasm32"))]
+            if !searching {
+                nodalia_cloud_ui::preferences(ui, "papel", crate::i18n::current().code());
+            }
             card_general(ui, app, t, ctx);
         });
         ui.add_space(12.0);
