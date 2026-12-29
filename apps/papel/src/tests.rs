@@ -19,7 +19,7 @@ fn assert_window_stack_graph(root: &std::path::Path, name: &str, version: &str) 
     let package = locked_package(root, name);
     assert!(package.contains(&format!("\nversion = \"{version}\"\n")), "{name} must resolve to {version}: {package}");
     if let Some(source) = package.lines().find_map(|line| line.strip_prefix("source = ")) {
-        assert!(source.contains("github.com/getnodalia/nodalia-ui?"), "{name} must come from getnodalia/nodalia-ui, not {source}");
+        assert!(source.contains("github.com/getnodalia/nodui?"), "{name} must come from getnodalia/nodui, not {source}");
         assert!(
             source.split(|c: char| !c.is_ascii_hexdigit()).any(|part| part.len() == 40),
             "{name} must pin the fork's 40-character revision, not {source}"

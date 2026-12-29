@@ -94,6 +94,19 @@ fn damaged_containers_are_refused_by_name() {
 }
 
 #[test]
+fn a_padded_section_still_requires_its_complete_checksum() {
+    let mut bytes = build(SECTIONS, b"m", 3);
+    let next = u32::from_le_bytes(bytes[79..83].try_into().unwrap()) as usize;
+    bytes[next - 4] ^= 1;
+    assert!(matches!(PrcFile::parse(&bytes), Err(PrcError::Inflate { section: "globals", .. })));
+
+    let mut cut = build(SECTIONS, b"m", 0);
+    let next = u32::from_le_bytes(cut[79..83].try_into().unwrap());
+    cut[79..83].copy_from_slice(&(next - 1).to_le_bytes());
+    assert!(matches!(PrcFile::parse(&cut), Err(PrcError::Inflate { section: "globals", .. })));
+}
+
+#[test]
 fn the_inflation_ceiling_is_reported_not_exceeded() {
     // 1,200 inflated bytes and the 3-byte picture.
     let f = build([&[0u8; 600], &[0u8; 600], b"", b"", b""], b"", 0);
