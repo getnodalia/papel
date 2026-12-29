@@ -58,7 +58,7 @@ pub(crate) fn decode(p: &Params, data: Vec<u8>, name: &'static str, rows: Option
                     format!("PNG predictor {} declared, but its {rows} rows carry no filter-type bytes: read as unpredicted samples", p.predictor);
                 return Err(Failure::corrupt(name, detail, data));
             }
-            png_decode(&l, &data, name)
+            png_decode(&l, data, name)
         }
         other => Err(Failure::corrupt(name, format!("invalid Predictor {other}"), Vec::new())),
     }
@@ -159,8 +159,8 @@ fn paeth(a: u8, b: u8, c: u8) -> u8 {
 /// (bytes before `i`) and the prior row `up`.
 fn predict(tag: u8, cur: &[u8], up: &[u8], i: usize, bpp: usize) -> u8 {
     let a = if i >= bpp { cur[i - bpp] } else { 0 };
-    let b = up[i];
-    let c = if i >= bpp { up[i - bpp] } else { 0 };
+    let b = up.get(i).copied().unwrap_or(0);
+    let c = if i >= bpp { up.get(i - bpp).copied().unwrap_or(0) } else { 0 };
     match tag {
         1 => a,
         2 => b,
@@ -170,23 +170,40 @@ fn predict(tag: u8, cur: &[u8], up: &[u8], i: usize, bpp: usize) -> u8 {
     }
 }
 
-fn png_decode(l: &Layout, data: &[u8], name: &'static str) -> Step {
-    let mut out = Vec::with_capacity(data.len());
-    // The prior row: never longer than the input, even for absurd Columns values.
-    let mut up = vec![0u8; l.row.min(data.len())];
-    for chunk in data.chunks(l.row.saturating_add(1)) {
-        let (tag, src) = (chunk[0], &chunk[1..]);
+fn png_decode(l: &Layout, mut data: Vec<u8>, name: &'static str) -> Step {
+    let (mut read, mut written) = (0, 0);
+    while read < data.len() {
+        let tag = data[read];
+        read += 1;
         if tag > 4 {
-            return Err(Failure::corrupt(name, format!("invalid PNG filter type {tag}"), out));
+            data.truncate(written);
+            return Err(Failure::corrupt(name, format!("invalid PNG filter type {tag}"), data));
         }
-        let start = out.len();
-        for (i, &x) in src.iter().enumerate() {
-            let pred = predict(tag, &out[start..], &up, i, l.bpp);
-            out.push(x.wrapping_add(pred));
+        // Each tag leaves a gap. Compact only the current row, so no unread byte
+        // is overwritten. The previous row is already decoded directly before it.
+        let len = l.row.min(data.len() - read);
+        data.copy_within(read..read + len, written);
+        let (prefix, rest) = data.split_at_mut(written);
+        let up = &prefix[written.saturating_sub(l.row)..];
+        let cur = &mut rest[..len];
+        match tag {
+            0 => {}
+            2 => {
+                for (x, &above) in cur.iter_mut().zip(up) {
+                    *x = x.wrapping_add(above);
+                }
+            }
+            _ => {
+                for i in 0..len {
+                    cur[i] = cur[i].wrapping_add(predict(tag, cur, up, i, l.bpp));
+                }
+            }
         }
-        up[..src.len()].copy_from_slice(&out[start..]);
+        read += len;
+        written += len;
     }
-    Ok(out)
+    data.truncate(written);
+    Ok(data)
 }
 
 fn png_filter(tag: u8, cur: &[u8], up: &[u8], bpp: usize, dst: &mut Vec<u8>) {
@@ -203,16 +220,14 @@ fn cost(filtered: &[u8]) -> u64 {
 fn png_encode(l: &Layout, data: &[u8], predictor: i64) -> Vec<u8> {
     let rows = data.len().div_ceil(l.row.max(1));
     let mut out = Vec::with_capacity(data.len() + rows);
-    let zeros = vec![0u8; l.row.min(data.len())];
     let (mut best, mut trial) = (Vec::new(), Vec::new());
-    let mut up: &[u8] = &zeros;
+    let mut up: &[u8] = &[];
     for cur in data.chunks(l.row) {
-        let up_row = &up[..cur.len()];
         if predictor == 15 {
-            png_filter(0, cur, up_row, l.bpp, &mut best);
+            png_filter(0, cur, up, l.bpp, &mut best);
             let mut best_cost = cost(&best);
             for tag in 1..=4 {
-                png_filter(tag, cur, up_row, l.bpp, &mut trial);
+                png_filter(tag, cur, up, l.bpp, &mut trial);
                 let c = cost(&trial);
                 if c < best_cost {
                     best_cost = c;
@@ -220,7 +235,7 @@ fn png_encode(l: &Layout, data: &[u8], predictor: i64) -> Vec<u8> {
                 }
             }
         } else {
-            png_filter((predictor - 10) as u8, cur, up_row, l.bpp, &mut best);
+            png_filter((predictor - 10) as u8, cur, up, l.bpp, &mut best);
         }
         out.extend_from_slice(&best);
         up = cur;
@@ -282,6 +297,22 @@ mod tests {
         assert_eq!(dec(&p(12, 1, 8, 4), &enc).unwrap(), [1, 2, 3, 4, 2, 3]);
         // A lone tag byte at the end yields nothing.
         assert_eq!(dec(&p(12, 1, 8, 4), &[0, 1, 2, 3, 4, 2]).unwrap(), [1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn png_reuses_input_for_complete_and_damaged_streams() {
+        for damaged in [false, true] {
+            let mut input = vec![4, 10, 5, 2, 1, 2, 3, 5, 6];
+            if damaged {
+                input.push(5);
+            }
+            let start = input.as_ptr();
+            let result = decode(&p(15, 1, 8, 2), input, "FlateDecode", None);
+            assert_eq!(result.is_err(), damaged);
+            let pixels = result.unwrap_or_else(|failure| failure.partial);
+            assert_eq!(pixels, [10, 15, 11, 17, 10, 19]);
+            assert_eq!(pixels.as_ptr(), start);
+        }
     }
 
     #[test]
