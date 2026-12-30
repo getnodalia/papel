@@ -2191,7 +2191,7 @@ sha256 = "8e705c5cde6a3ef778e8aca69759e38845b228b3f7f12949e587b19855d2114c"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/fonts/nodalia-arco/NodaliaArco-Regular.ttf"
 title = "Nodalia Arco Regular"
 author = "The Nodalia Project Authors"
@@ -2203,7 +2203,7 @@ sha256 = "e302c6669b7cc1bb3fc0df47a33483a93366743462227291923666028ccd505e"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/fonts/nodalia-arco/NodaliaArco-Medium.ttf"
 title = "Nodalia Arco Medium"
 author = "The Nodalia Project Authors"
@@ -2215,7 +2215,7 @@ sha256 = "fe9a4374f2b6c55710af20d5577367a199c191dd9d997f5b6b6dcb9ed2434ae9"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/fonts/nodalia-arco/NodaliaArco-SemiBold.ttf"
 title = "Nodalia Arco SemiBold"
 author = "The Nodalia Project Authors"
@@ -2227,7 +2227,7 @@ sha256 = "4019b5fbd346fc565feb19ab345407e1c167e8de45b129ff679d80c4cb2f350b"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/fonts/nodalia-arco/NodaliaArco-Bold.ttf"
 title = "Nodalia Arco Bold"
 author = "The Nodalia Project Authors"
@@ -2239,7 +2239,7 @@ sha256 = "23f606e7dafaf7e5f922caa4b253319fd8ba0e343c4d9afc57e8e6fd3de8d397"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/egui/crate/fonts/nodalia-arco-mono/NodaliaArcoMono-Regular.ttf"
 title = "Nodalia Arco Mono Regular"
 author = "The Nodalia Project Authors"
@@ -2247,11 +2247,11 @@ source = "https://github.com/getnodalia/foundation/tree/nodalia/fonts"
 licence = "OFL-1.1"
 kind = "font"
 usage = "interface font"
-sha256 = "ba55a4689fdd42424eb03a28911495af3dc92b80f859c50b9c47e32dd6a6bc17"
+sha256 = "0aa37d364ac44eb9350ff766b70b2b97253276fb2abd1dfc239e44f6c61d301f"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/fonts/nodalia-arco-scripts/NodaliaArcoKR-Regular.ttf"
 title = "Nodalia Arco KR Regular"
 author = "The Nodalia Project Authors"
@@ -2263,7 +2263,7 @@ sha256 = "772e87a30c6a2ab8645503dd32fa836865b85d9a400454bf7ab58a8f17444bf3"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/fonts/nodalia-arco-scripts/NodaliaArcoKR-SemiBold.ttf"
 title = "Nodalia Arco KR SemiBold"
 author = "The Nodalia Project Authors"
@@ -2275,7 +2275,7 @@ sha256 = "b4b51b0732b32f6995674455e5f202f7475d8e160ccec547daf9004578880341"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/fonts/nodalia-arco-scripts/NodaliaArcoArabic-Regular.ttf"
 title = "Nodalia Arco Arabic Regular"
 author = "The Nodalia Project Authors"
@@ -2287,7 +2287,7 @@ sha256 = "610554c38383754f41661e8817f090110f90452dce7f7881ba053574786746aa"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/fonts/nodalia-arco-scripts/NodaliaArcoArabic-SemiBold.ttf"
 title = "Nodalia Arco Arabic SemiBold"
 author = "The Nodalia Project Authors"
@@ -2299,7 +2299,7 @@ sha256 = "d6c6b2ff94d5471670258d7f7b83bf06b58cc8142336191168bd2de282d596c6"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/fonts/nodalia-arco-scripts/NodaliaArcoArmenian-Regular.ttf"
 title = "Nodalia Arco Armenian Regular"
 author = "The Nodalia Project Authors"
@@ -2311,7 +2311,7 @@ sha256 = "cf8a24f697a4938138409d42feb3671aef6e11592992f0f60252b75d73cfca37"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/fonts/nodalia-arco-scripts/NodaliaArcoArmenian-SemiBold.ttf"
 title = "Nodalia Arco Armenian SemiBold"
 author = "The Nodalia Project Authors"
@@ -2323,7 +2323,7 @@ sha256 = "f79dea86a5200a4cc5d6682a77fb65a3010321f4f67c057f10e5e237aa40f790"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/fonts/nodalia-arco-scripts/NodaliaArcoMonoKR-Regular.ttf"
 title = "Nodalia Arco Mono KR Regular"
 author = "The Nodalia Project Authors"
@@ -2331,11 +2331,11 @@ source = "https://github.com/getnodalia/foundation/tree/nodalia/fonts"
 licence = "OFL-1.1"
 kind = "font"
 usage = "interface font for Korean"
-sha256 = "9bc383198132825a38875c8b32345b2c5c3d25397171fb26e90fe0261bad4134"
+sha256 = "87896af7d1b5819180f0da898769a5f5c572460bbe01d666e15ddbee6dc32d89"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/fonts/nodalia-arco-scripts/NodaliaArcoMonoArabic-Regular.ttf"
 title = "Nodalia Arco Mono Arabic Regular"
 author = "The Nodalia Project Authors"
@@ -2343,11 +2343,11 @@ source = "https://github.com/getnodalia/foundation/tree/nodalia/fonts"
 licence = "OFL-1.1"
 kind = "font"
 usage = "interface font for Arabic"
-sha256 = "c3b2479dc94568a5c640813b06d3ec68973c3463b4a6873a748a5d9fd5579122"
+sha256 = "0b1fc7b30169176d93070db2306bb91e71051c56303789b2c862addc7eac482f"
 
 [[bundled]]
 crate = "nodalia-arco"
-version = "1.301.0"
+version = "1.310.0"
 path = "packages/fonts/nodalia-arco-scripts/NodaliaArcoMonoArmenian-Regular.ttf"
 title = "Nodalia Arco Mono Armenian Regular"
 author = "The Nodalia Project Authors"
@@ -2355,7 +2355,7 @@ source = "https://github.com/getnodalia/foundation/tree/nodalia/fonts"
 licence = "OFL-1.1"
 kind = "font"
 usage = "interface font for Armenian"
-sha256 = "b70a58856591f26cb3d83b794cbeac78a3f635ad3921c5ba12ebc372390f5b21"
+sha256 = "5f5ce7b9cefd5cfc47103d8eb58b08649e794737ed8765323bdbed3aceffe530"
 
 [[bundled]]
 crate = "epaint_default_fonts"
