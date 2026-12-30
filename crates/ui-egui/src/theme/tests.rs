@@ -43,10 +43,10 @@ const HINTING_PPPS: [f32; 4] = [1.0, 1.25, 1.5, 2.0];
 
 fn primary_families() -> [(FontFamily, &'static str); 4] {
     [
-        (FontFamily::Proportional, "Inter"),
-        (FontFamily::Name("medium".into()), "Inter-Medium"),
-        (FontFamily::Name("semibold".into()), "Inter-SemiBold"),
-        (FontFamily::Monospace, "JetBrainsMono"),
+        (FontFamily::Proportional, "Arco"),
+        (FontFamily::Name("medium".into()), "Arco-Medium"),
+        (FontFamily::Name("semibold".into()), "Arco-SemiBold"),
+        (FontFamily::Monospace, "Arco-Mono"),
     ]
 }
 
@@ -190,7 +190,7 @@ fn windows_hinting_changes_only_the_jetbrains_symmetric_rendering_field() {
         let baseline_data = &baseline.font_data[name];
         let windows_data = &windows.font_data[name];
         assert_eq!(baseline_data.tweak, FontTweak::default(), "baseline {name}");
-        if name == "JetBrainsMono" {
+        if name == "Arco-Mono" {
             assert_eq!(
                 windows_data.tweak,
                 FontTweak {
@@ -205,13 +205,13 @@ fn windows_hinting_changes_only_the_jetbrains_symmetric_rendering_field() {
         assert_eq!(primary_font_tweak(FontPolicyPlatform::Other, name), baseline_data.tweak, "non-Windows policy for {family:?}");
     }
     for (name, data) in &baseline.font_data {
-        if !["Inter", "Inter-Medium", "Inter-SemiBold", "JetBrainsMono"].contains(&name.as_str()) {
+        if !["Arco", "Arco-Medium", "Arco-SemiBold", "Arco-Mono"].contains(&name.as_str()) {
             assert_eq!(windows.font_data[name].tweak, data.tweak, "Windows fallback {name}");
         }
     }
     assert_eq!(
-        font_definitions_for(false).font_data["JetBrainsMono"].tweak,
-        font_definitions_for_platform(false, current_font_policy_platform()).font_data["JetBrainsMono"].tweak
+        font_definitions_for(false).font_data["Arco-Mono"].tweak,
+        font_definitions_for_platform(false, current_font_policy_platform()).font_data["Arco-Mono"].tweak
     );
 }
 

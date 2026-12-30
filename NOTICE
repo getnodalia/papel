@@ -17,6 +17,9 @@ list (author, source, license) is in ATTRIBUTION.md.
   file-text outline and combines it with contributor-original artwork. See
   assets/app-icon/LICENSE-document.txt (ISC AND (MIT OR Apache-2.0)), packaged as
   LICENSE-document.txt beside the Windows executables.
+- Nodalia Arco and Nodalia Arco Mono, with their Korean, Arabic and Armenian faces (the interface typefaces, compiled in by nodalia-design's
+  nodalia-arco crate) — SIL Open Font License 1.1, Copyright 2026 The Nodalia Project Authors
+  (https://github.com/getnodalia/foundation). The licence text is nodalia_arco::LICENCE.
 - Inter typeface (assets/fonts/Inter-*.ttf) — SIL Open Font License 1.1. See assets/fonts/OFL-Inter.txt.
 - JetBrains Mono typeface (assets/fonts/JetBrainsMono-*.ttf) — SIL Open Font License 1.1. See assets/fonts/OFL-JetBrainsMono.txt.
 - Dancing Script typeface (assets/fonts/DancingScript.ttf), Copyright 2016 The Dancing Script Project Authors — SIL Open Font License 1.1 (Reserved Font Name "Dancing Script"). See assets/fonts/OFL-DancingScript.txt.

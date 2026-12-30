@@ -323,7 +323,8 @@ pub fn installed_font_definitions(cjk: CjkPreference) -> FontDefinitions {
     fonts
 }
 
-/// The interface fonts: Inter (and JetBrains Mono for code) first, then egui's defaults, then
+/// The interface fonts: Nodalia Arco (and Arco Mono for code) first, then Inter for the few signs
+/// Arco lacks, then egui's defaults, then
 /// the CJK, Arabic, Telugu, Hebrew and Thai faces of the optional nodalia-fonts build input as the
 /// last fallback in every family. Without nodalia-fonts there is no Japanese, Chinese, Arabic,
 /// Telugu, Hebrew or Thai face here.
@@ -351,7 +352,7 @@ fn current_font_policy_platform() -> FontPolicyPlatform {
 
 fn primary_font_tweak(platform: FontPolicyPlatform, name: &str) -> FontTweak {
     let mut tweak = FontTweak::default();
-    if platform == FontPolicyPlatform::Windows && name == "JetBrainsMono" {
+    if platform == FontPolicyPlatform::Windows && name == "Arco-Mono" {
         tweak.hinting_target = HintingTarget::Smooth(SmoothHinting { symmetric_rendering: false, ..SmoothHinting::default() });
     }
     tweak
@@ -372,22 +373,23 @@ fn font_definitions_for_platform(prefer_hans: bool, platform: FontPolicyPlatform
     let mut fonts = FontDefinitions::default();
     let add = |fonts: &mut FontDefinitions, name: &str, bytes: &'static [u8]| {
         let data = FontData::from_static(bytes);
-        let data = if ["Inter", "Inter-Medium", "Inter-SemiBold", "JetBrainsMono"].contains(&name) {
+        let data = if ["Arco", "Arco-Medium", "Arco-SemiBold", "Arco-Mono"].contains(&name) {
             data.tweak(primary_font_tweak(platform, name))
         } else {
             on_interface_baseline(data)
         };
         fonts.font_data.insert(name.to_owned(), Arc::new(data));
     };
+    let [regular, medium, semibold, _] = nodalia_arco::UI;
+    add(&mut fonts, "Arco", regular);
+    add(&mut fonts, "Arco-Medium", medium);
+    add(&mut fonts, "Arco-SemiBold", semibold);
+    add(&mut fonts, "Arco-Mono", nodalia_arco::MONO);
     // Shared with typed signatures' fallback glyphs, so the font is embedded once.
     add(&mut fonts, "Inter", papel_fonts::INTER_REGULAR);
-    add(&mut fonts, "Inter-Medium", include_bytes!("../../../assets/fonts/Inter-Medium.ttf"));
-    add(&mut fonts, "Inter-SemiBold", include_bytes!("../../../assets/fonts/Inter-SemiBold.ttf"));
-    add(&mut fonts, "JetBrainsMono", include_bytes!("../../../assets/fonts/JetBrainsMono-Regular.ttf"));
-    fonts.families.entry(FontFamily::Proportional).or_default().insert(0, "Inter".to_owned());
-    fonts.families.entry(FontFamily::Monospace).or_default().insert(0, "JetBrainsMono".to_owned());
-    // Keep missing Latin/Cyrillic letters in the app's own faces (for example Bulgarian ѝ,
-    // absent from JetBrains Mono), before egui's defaults or optional system/CJK fallbacks.
+    fonts.families.entry(FontFamily::Proportional).or_default().splice(0..0, ["Arco".to_owned(), "Inter".to_owned()]);
+    fonts.families.entry(FontFamily::Monospace).or_default().insert(0, "Arco-Mono".to_owned());
+    // Keep missing Latin/Cyrillic letters in the app's own faces, before egui's defaults or optional system/CJK fallbacks.
     fonts.families.entry(FontFamily::Monospace).or_default().insert(1, "Inter".to_owned());
     // The same static bytes papel-fonts uses for Japanese/Chinese text in PDFs: one copy, not two.
     for face in papel_fonts::ui_cjk_fonts(prefer_hans) {
@@ -422,10 +424,17 @@ fn font_definitions_for_platform(prefer_hans: bool, platform: FontPolicyPlatform
         }
     }
     let fallback: Vec<String> = fonts.families[&FontFamily::Proportional].clone();
-    for (fam, primary) in [("medium", "Inter-Medium"), ("semibold", "Inter-SemiBold")] {
+    for (fam, primary) in [("medium", "Arco-Medium"), ("semibold", "Arco-SemiBold")] {
         let mut stack = vec![primary.to_owned()];
         stack.extend(fallback.iter().cloned());
         fonts.families.insert(FontFamily::Name(fam.into()), stack);
+    }
+    // Korean, Arabic and Armenian in Arco's own drawing, right behind it.
+    nodalia_arco::scripts!(egui, fonts);
+    for (name, _) in nodalia_arco::SCRIPTS.into_iter().chain(nodalia_arco::SCRIPTS_STRONG).chain(nodalia_arco::SCRIPTS_MONO) {
+        if let Some(data) = fonts.font_data.get_mut(name) {
+            Arc::make_mut(data).tweak.fallback_align = FallbackAlign::Baseline;
+        }
     }
     fonts
 }

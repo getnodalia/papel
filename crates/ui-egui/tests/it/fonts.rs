@@ -52,7 +52,7 @@ fn japanese_ui_text_uses_nodalia_fonts() {
     for family in [FontFamily::Proportional, FontFamily::Monospace] {
         let stack = &defs.families[&family];
         let first_jp = stack.iter().position(|n| n.starts_with("BIZ UDPGothic")).expect("BIZ UDPGothic is a fallback");
-        let own = stack.iter().position(|n| n == "Inter" || n == "JetBrainsMono").expect("the app's own font");
+        let own = stack.iter().position(|n| n == "Arco" || n == "Arco-Mono").expect("the app's own font");
         assert!(own < first_jp, "{family:?}: {stack:?}");
         assert!(stack[first_jp..].iter().all(|n| papel_fonts::NODALIA_FONTS.iter().any(|f| f.name() == *n)), "{stack:?}");
     }
@@ -81,7 +81,7 @@ fn chinese_ui_text_prefers_the_chinese_face() {
         let stack = &defs.families[&family];
         let first_zh = stack.iter().position(|n| hans.iter().any(|h| h == n)).expect("a Hans face is a fallback");
         let first_ja = stack.iter().position(|n| n.starts_with("BIZ UDPGothic")).expect("BIZ UDPGothic is a fallback");
-        let own = stack.iter().position(|n| n == "Inter" || n == "JetBrainsMono").expect("the app's own font");
+        let own = stack.iter().position(|n| n == "Arco" || n == "Arco-Mono").expect("the app's own font");
         assert!(own < first_zh && first_zh < first_ja, "{family:?}: {stack:?}");
     }
     let mut fonts = Fonts::new(TextOptions::default(), defs);
@@ -106,7 +106,7 @@ fn arabic_ui_text_uses_nodalia_fonts() {
     for family in [FontFamily::Proportional, FontFamily::Monospace] {
         let stack = &defs.families[&family];
         let first_ar = stack.iter().position(|n| arabic.contains(n)).expect("an Arab face is a fallback");
-        let own = stack.iter().position(|n| n == "Inter" || n == "JetBrainsMono").expect("the app's own font");
+        let own = stack.iter().position(|n| n == "Arco" || n == "Arco-Mono").expect("the app's own font");
         assert!(own < first_ar, "{family:?}: {stack:?}");
     }
     let mut fonts = Fonts::new(TextOptions::default(), defs);
@@ -129,7 +129,7 @@ fn telugu_ui_text_uses_nodalia_fonts() {
     for family in [FontFamily::Proportional, FontFamily::Monospace] {
         let stack = &defs.families[&family];
         let first_te = stack.iter().position(|n| telugu.contains(n)).expect("a Telu face is a fallback");
-        let own = stack.iter().position(|n| n == "Inter" || n == "JetBrainsMono").expect("the app's own font");
+        let own = stack.iter().position(|n| n == "Arco" || n == "Arco-Mono").expect("the app's own font");
         assert!(own < first_te, "{family:?}: {stack:?}");
     }
     let mut fonts = Fonts::new(TextOptions::default(), defs);
@@ -202,7 +202,7 @@ fn devanagari_ui_text_uses_nodalia_fonts() {
     for family in [FontFamily::Proportional, FontFamily::Monospace] {
         let stack = &defs.families[&family];
         let first = stack.iter().position(|n| papel_fonts::ui_devanagari_fonts().iter().any(|f| f.name() == *n)).expect("a Deva face is a fallback");
-        let own = stack.iter().position(|n| n == "Inter" || n == "JetBrainsMono").expect("the app's own font");
+        let own = stack.iter().position(|n| n == "Arco" || n == "Arco-Mono").expect("the app's own font");
         assert!(own < first, "{family:?}: {stack:?}");
     }
     let mut fonts = Fonts::new(TextOptions::default(), defs);
@@ -313,7 +313,7 @@ fn installed_chinese_face_covers(cjk: theme::CjkPreference, catalog: &str, name:
     for (family, stack) in &defs.families {
         let system = stack.iter().position(|n| n == theme::SYSTEM_FALLBACK).expect("in every family");
         assert_eq!(stack.iter().filter(|n| *n == theme::SYSTEM_FALLBACK).count(), 1, "{family:?}");
-        let own = stack.iter().position(|n| n.starts_with("Inter") || n == "JetBrainsMono").expect("the app's own font");
+        let own = stack.iter().position(|n| n.starts_with("Arco")).expect("the app's own font");
         assert!(own < system, "{family:?}: {stack:?}");
         if let Some(first_ja) = stack.iter().position(|n| n.starts_with("BIZ UDPGothic")) {
             assert!(system < first_ja, "{family:?}: {stack:?}");
@@ -380,7 +380,7 @@ fn ui_fonts_work_without_nodalia_fonts() {
 }
 
 /// Latin- and Cyrillic-script catalogs (Czech, Brazilian Portuguese, German, Spanish, French, Russian, Bulgarian, Kazakh, Hungarian, Ukrainian, Italian, Slovene, Lithuanian, Greek, Turkish, Indonesian, Vietnamese, Albanian, Catalan) are drawn entirely by the app's own faces
-/// (Inter, JetBrains Mono with Inter fallback): no letter falls through to egui's defaults or a CJK fallback. (egui's
+/// (Nodalia Arco, Arco Mono): no letter falls through to egui's defaults or a CJK fallback. (egui's
 /// `has_glyphs` can't answer this: with only the primary face it is also the replacement face.)
 #[test]
 fn primary_ui_fonts_cover_latin_and_cyrillic_catalogs() {
@@ -389,10 +389,9 @@ fn primary_ui_fonts_cover_latin_and_cyrillic_catalogs() {
     }
     use skrifa::MetadataProvider as _;
     let defs = theme::font_definitions();
-    assert_eq!(&defs.families[&FontFamily::Monospace][..2], ["JetBrainsMono", "Inter"]);
-    let fallback = &defs.font_data["Inter"];
-    let fallback_font = skrifa::FontRef::from_index(fallback.font.as_ref().as_ref(), fallback.index).unwrap();
-    let fallback_charmap = fallback_font.charmap();
+    // Arco's own Korean, Arabic and Armenian faces sit between the two.
+    let latin: Vec<&String> = defs.families[&FontFamily::Monospace].iter().filter(|n| !n.starts_with("Nodalia-UI-")).collect();
+    assert_eq!(latin[..2], ["Arco-Mono", "Inter"]);
     for (code, catalog) in [
         ("cs", &catalog("cs")),
         ("el", &catalog("el")),
@@ -430,12 +429,11 @@ fn primary_ui_fonts_cover_latin_and_cyrillic_catalogs() {
                 text.extend(translation.chars().filter(|c| !c.is_whitespace() && !source.contains(*c)));
             }
         }
-        for name in ["Inter", "Inter-Medium", "Inter-SemiBold", "JetBrainsMono"] {
+        for name in ["Arco", "Arco-Medium", "Arco-SemiBold", "Arco-Mono", "Inter"] {
             let data = &defs.font_data[name];
             let font = skrifa::FontRef::from_index(data.font.as_ref().as_ref(), data.index).unwrap();
             let charmap = font.charmap();
-            let mut missing: Vec<char> =
-                text.chars().filter(|c| charmap.map(*c).is_none() && (name != "JetBrainsMono" || fallback_charmap.map(*c).is_none())).collect();
+            let mut missing: Vec<char> = text.chars().filter(|c| charmap.map(*c).is_none()).collect();
             missing.sort_unstable();
             missing.dedup();
             assert!(missing.is_empty(), "{code}: {name} lacks {missing:?}");
