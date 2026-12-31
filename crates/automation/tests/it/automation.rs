@@ -1647,9 +1647,8 @@ fn mcp_session_over_stdio() {
     assert_eq!(replies[2]["result"]["isError"], false);
     let img = &replies[3]["result"]["content"][0];
     assert_eq!((img["type"].as_str(), img["mimeType"].as_str()), (Some("image"), Some("image/png")));
-    use base64::Engine as _;
-    let png = base64::engine::general_purpose::STANDARD.decode(img["data"].as_str().unwrap()).unwrap();
-    assert_eq!(&png[1..4], b"PNG");
+    let png = nodalia_base64::decode(img["data"].as_str().unwrap()).unwrap();
+    assert!(png.starts_with(b"\x89PNG\r\n\x1a\n"));
 }
 
 #[cfg(feature = "mcp")]
@@ -1688,9 +1687,8 @@ fn mcp_resources_expose_open_documents() {
     let info: Value = serde_json::from_str(read(&mut s, "papel://doc/1/info")["text"].as_str().unwrap()).unwrap();
     assert_eq!(info["pages"].as_array().unwrap().len(), 3);
     let img = read(&mut s, "papel://doc/1/page/1/image?dpi=36");
-    use base64::Engine as _;
-    let png = base64::engine::general_purpose::STANDARD.decode(img["blob"].as_str().unwrap()).unwrap();
-    assert_eq!(&png[1..4], b"PNG");
+    let png = nodalia_base64::decode(img["blob"].as_str().unwrap()).unwrap();
+    assert!(png.starts_with(b"\x89PNG\r\n\x1a\n"));
     assert_eq!(rpc(&mut s, 7, "resources/read", json!({ "uri": "papel://doc/1/page/9/image" }))["error"]["code"], -32602);
 }
 
@@ -6655,7 +6653,7 @@ fn large_added_image_rotations_round_trip_through_mcp() {
     assert_eq!(image.rotation, 1);
     let png = reopened.call("page_render", &json!({ "doc": doc, "page": 1, "dpi": 72 })).unwrap();
     let Content::Png { data, .. } = &png[0] else { panic!("rendered PNG") };
-    assert_eq!(after["result"]["content"][0]["data"], base64::Engine::encode(&base64::engine::general_purpose::STANDARD, data));
+    assert_eq!(after["result"]["content"][0]["data"], nodalia_base64::encode(data));
 }
 
 /// Text styling on an added image is refused (#1331), as image transforms are on text, and the
@@ -11255,8 +11253,7 @@ fn conventions_core_tools_preserve_root_and_batch_errors() {
     let before = run(&mut s, "doc_info", json!({"doc":doc}));
     let r = run(&mut s, "render_preview", json!({"doc":doc,"page":1,"max_side":64}));
     assert_eq!(r["result"]["isError"], false, "{r}");
-    use base64::Engine as _;
-    let png = base64::engine::general_purpose::STANDARD.decode(r["result"]["content"][0]["data"].as_str().unwrap()).unwrap();
+    let png = nodalia_base64::decode(r["result"]["content"][0]["data"].as_str().unwrap()).unwrap();
     let image = image::load_from_memory(&png).unwrap();
     assert!(image.width().max(image.height()) <= 64);
     assert_eq!(before["result"], run(&mut s, "doc_info", json!({"doc":doc}))["result"]);

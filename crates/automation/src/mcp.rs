@@ -13,7 +13,6 @@
 
 use std::io::{BufRead, Write};
 
-use base64::Engine as _;
 use serde_json::{Value, json};
 
 use crate::{Automation, Content, ToolError};
@@ -541,7 +540,9 @@ impl McpServer {
                     .into_iter()
                     .find_map(|c| if let Content::Png { data, .. } = c { Some(data) } else { None });
                 let png = png.ok_or((INVALID_PARAMS, "the page could not be rendered".to_string()))?;
-                json!({ "uri": uri, "mimeType": "image/png", "blob": base64::engine::general_purpose::STANDARD.encode(png) })
+                let mut block = json!({ "uri": uri, "mimeType": "image/png" });
+                block["blob"] = Value::String(nodalia_base64::encode(&png));
+                block
             }
         })
     }
@@ -574,11 +575,14 @@ fn call_result(content: Vec<Content>) -> Value {
                 json!({ "type": "text", "text": text })
             }
             Content::Png { data, .. } => {
-                json!({ "type": "image", "mimeType": "image/png", "data": base64::engine::general_purpose::STANDARD.encode(data) })
+                let mut block = json!({ "type": "image", "mimeType": "image/png" });
+                block["data"] = Value::String(nodalia_base64::encode(&data));
+                block
             }
         })
         .collect();
-    let mut result = json!({ "content": blocks, "isError": false });
+    let mut result = json!({ "isError": false });
+    result["content"] = Value::Array(blocks);
     if let Some(s) = structured {
         result["structuredContent"] = s;
     }

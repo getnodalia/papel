@@ -6,14 +6,10 @@
 //! - streams without a valid zlib header are inflated as raw deflate;
 //! - data after the end of the deflate stream is ignored.
 //!
-//! A back-reference to before the start of the output points at nothing, and is damage, as zlib
-//! has it: read strictly the stream is refused, and read tolerantly what came before it is kept.
-//! (miniz_oxide, flate2's backend here before zlib-rs, copied zeros and went on.) So is a dynamic
-//! block whose code has no end-of-block symbol, and nothing of that block is kept.
+//! Foundation reports malformed blocks with the prefix already produced. Strict callers
+//! reject the stream. Tolerant callers may keep the prefix, unless a resource limit was hit.
 
-use std::io::Write;
-
-use flate2::{Compression, Decompress, FlushDecompress, Status};
+use nodalia_inflate::{Error, recover_deflate_record};
 
 use crate::{Failure, Step};
 
@@ -68,51 +64,39 @@ fn inflate_raw(input: &[u8], max: usize) -> Step {
 }
 
 fn inflate(input: &[u8], max: usize) -> Step {
-    let mut d = Decompress::new(false);
-    let mut out: Vec<u8> = Vec::new();
-    // One byte beyond the limit lets us tell "exactly max" from "more than max".
-    let cap = max.saturating_add(1);
-    loop {
-        if out.len() == out.capacity() {
-            if out.len() >= cap {
-                return Err(Failure::limit(max));
-            }
-            let grow = out.capacity().max(input.len().saturating_mul(2)).max(4096).min(cap - out.len());
-            out.reserve_exact(grow);
-        }
-        let consumed = d.total_in() as usize;
-        let produced = out.len();
-        let res = d.decompress_vec(&input[consumed.min(input.len())..], &mut out, FlushDecompress::None);
-        if out.len() > max {
-            return Err(Failure::limit(max));
-        }
-        match res {
-            Err(e) => return Err(Failure::corrupt(NAME, e.to_string(), out)),
-            Ok(Status::StreamEnd) => return Ok(out),
-            Ok(Status::Ok | Status::BufError) => {
-                let progressed = d.total_in() as usize != consumed || out.len() != produced;
-                let room_left = out.len() < out.capacity();
-                if room_left && (d.total_in() as usize >= input.len() || !progressed) {
-                    return Err(Failure::corrupt(NAME, "unexpected end of deflate data", out));
-                }
-            }
-        }
-    }
+    recover_deflate_record(input, max).map_err(|failure| match failure.error {
+        Error::Limit | Error::Capacity => Failure::limit(max),
+        Error::Input(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => Failure::corrupt(NAME, "unexpected end of deflate data", failure.partial),
+        other => Failure::corrupt(NAME, other.to_string(), failure.partial),
+    })
 }
 
 /// zlib at level 6.
-// The documented never-crash exception: writing into a `Vec` cannot fail.
-#[allow(clippy::expect_used)]
 pub(crate) fn encode(data: &[u8]) -> Vec<u8> {
-    let mut e = flate2::write::ZlibEncoder::new(Vec::with_capacity(data.len() / 2 + 64), Compression::new(6));
-    e.write_all(data).expect("in-memory write");
-    e.finish().expect("in-memory write")
+    nodalia_zlib::compress(data, 6)
 }
 
 #[cfg(test)]
 mod tests {
+    use std::io::{Read, Write};
+
+    use flate2::Compression;
+
     use super::*;
     use crate::FilterError;
+
+    #[test]
+    fn pdf_writer_emits_a_complete_zlib_member() {
+        let input = b"BT /F1 12 Tf (Nodalia) Tj ET\n".repeat(12_000);
+        for data in [input.as_slice(), b""] {
+            let bytes = encode(data);
+            let mut z = flate2::read::ZlibDecoder::new(bytes.as_slice());
+            let mut plain = Vec::new();
+            z.read_to_end(&mut plain).unwrap();
+            assert_eq!(plain, data);
+            assert_eq!(z.total_in(), bytes.len() as u64);
+        }
+    }
 
     fn dec(d: &[u8]) -> Result<Vec<u8>, FilterError> {
         decode(d, 1 << 24, Some(1 << 24)).0.map_err(|f| f.error)
@@ -275,9 +259,7 @@ mod tests {
     }
 
     /// A back-reference to before the start of the output points at nothing: read strictly the
-    /// stream is refused, and what came before it is what a tolerant reading keeps. miniz_oxide,
-    /// flate2's backend here before zlib-rs, copied zeros and went on, so this also shows which
-    /// backend inflates (the price of reading Flate, `FLATE_READ_WORK`, is set for zlib-rs).
+    /// stream is refused, and what came before it is what a tolerant reading keeps.
     #[test]
     fn a_copy_from_before_the_start_is_damage() {
         let literal = |bits: &mut Bits, b: u8| bits.code(0x30 + u32::from(b), 8);
@@ -299,6 +281,35 @@ mod tests {
                 assert_eq!(f.partial, b"AB");
             }
             Ok(out) => panic!("read as {out:?}"),
+        }
+    }
+
+    #[test]
+    fn stored_damage_keeps_the_received_prefix_without_zero_fill() {
+        let data = [0x78, 0x01, 1, 5, 0, 250, 255, b'h', b'e', b'l', b'l', b'o'];
+        for n in 1..5 {
+            let raw = &data[..7 + n];
+            let failure = decode(raw, 5, Some(5)).0.unwrap_err();
+            assert!(matches!(failure.error, FilterError::Corrupt { .. }));
+            assert_eq!(failure.partial, &b"hello"[..n]);
+            // The block already declares more than the remaining budget.
+            assert!(matches!(dec_limit(raw, n), Err(FilterError::LimitExceeded(limit)) if limit == n));
+        }
+    }
+
+    #[test]
+    fn independent_streams_preserve_exact_limits_and_suffixes() {
+        let mut data = b"BT /F1 14 Tf (Document) Tj ET\n".repeat(9000);
+        data.extend((0..70000).map(|i| (i % 251) as u8));
+        for level in [0, 1, 6, 9] {
+            let mut writer = flate2::write::ZlibEncoder::new(Vec::new(), Compression::new(level));
+            writer.write_all(&data).unwrap();
+            let z = writer.finish().unwrap();
+            for mut record in [z.clone(), z[2..z.len() - 4].to_vec()] {
+                record.extend_from_slice(b"\r\nendstream");
+                assert_eq!(dec_limit(&record, data.len()).unwrap(), data);
+                assert!(matches!(dec_limit(&record, data.len() - 1), Err(FilterError::LimitExceeded(_))));
+            }
         }
     }
 }

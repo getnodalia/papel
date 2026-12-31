@@ -190,6 +190,7 @@ pub(super) fn screenshot_png(image: &egui::ColorImage, region: Option<egui::Rect
     let mut writer = enc.write_header().map_err(|e| e.to_string())?;
     writer.write_image_data(&rgba).map_err(|e| e.to_string())?;
     writer.finish().map_err(|e| e.to_string())?;
+    drop(rgba);
     if out.len() > MAX_ENCODED_BYTES {
         return Err(format!("the encoded screenshot is {} bytes, over the {MAX_ENCODED_BYTES}-byte encode limit", out.len()));
     }
@@ -197,13 +198,13 @@ pub(super) fn screenshot_png(image: &egui::ColorImage, region: Option<egui::Rect
     if encoded > MAX_BASE64_BYTES {
         return Err(format!("the screenshot's base64 reply would be {encoded} bytes, over the {MAX_BASE64_BYTES}-byte limit"));
     }
-    use base64::Engine as _;
-    Ok(json!({
-        "png_base64": base64::engine::general_purpose::STANDARD.encode(out),
+    let mut reply = json!({
         "width": cw,
         "height": ch,
         "pixels_per_point": scale_x,
-    }))
+    });
+    reply["png_base64"] = serde_json::Value::String(nodalia_base64::encode(&out));
+    Ok(reply)
 }
 
 #[cfg(test)]

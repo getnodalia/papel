@@ -11,4 +11,9 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+nodalia-deflate.workspace = true
+nodalia-inflate.workspace = true
+nodalia-base64.workspace = true
+
+[dev-dependencies]
 flate2.workspace = true

@@ -1,7 +1,6 @@
 //! Template XML → [`model`](crate::model). Only what the layout engine uses is read; everything
 //! else in the template is ignored, never rejected.
 
-use base64::Engine;
 use roxmltree::Node as XmlNode;
 
 use crate::XfaError;
@@ -78,7 +77,7 @@ fn image_text_of(n: XmlNode) -> Option<Vec<u8>> {
         if d.is_text()
             && let Some(t) = d.text()
         {
-            out.extend(t.bytes().filter(|b| !b.is_ascii_whitespace()));
+            out.extend(t.bytes().filter(|b| !b.is_ascii_whitespace()).take(MAX_IMAGE / 3 * 4 + 5 - out.len()));
             if out.len() > MAX_IMAGE / 3 * 4 + 4 {
                 return None;
             }
@@ -696,9 +695,9 @@ fn parse_value(n: Option<XmlNode>, warnings: &mut Vec<String>) -> Value {
                     return Value::Empty;
                 };
                 let data = if c.attribute("transferEncoding").is_none_or(|e| e == "base64") {
-                    match base64::engine::general_purpose::STANDARD.decode(&raw) {
-                        Ok(d) => d,
-                        Err(_) => {
+                    match std::str::from_utf8(&raw).ok().and_then(nodalia_base64::decode) {
+                        Some(d) => d,
+                        None => {
                             warnings.push("an image's base64 data could not be decoded; it is left out".into());
                             return Value::Empty;
                         }

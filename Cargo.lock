@@ -1557,7 +1557,7 @@ dependencies = [
 [[package]]
 name = "ecolor"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 dependencies = [
  "bytemuck",
  "emath",
@@ -1589,7 +1589,7 @@ dependencies = [
 [[package]]
 name = "eframe"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1627,7 +1627,7 @@ dependencies = [
 [[package]]
 name = "egui"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 dependencies = [
  "accesskit",
  "ahash",
@@ -1648,7 +1648,7 @@ dependencies = [
 [[package]]
 name = "egui-wgpu"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1667,7 +1667,7 @@ dependencies = [
 [[package]]
 name = "egui-winit"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 dependencies = [
  "accesskit_winit",
  "arboard",
@@ -1694,7 +1694,7 @@ dependencies = [
 [[package]]
 name = "egui_extras"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 dependencies = [
  "ahash",
  "egui",
@@ -1708,7 +1708,7 @@ dependencies = [
 [[package]]
 name = "egui_glow"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 dependencies = [
  "bytemuck",
  "egui",
@@ -1721,7 +1721,7 @@ dependencies = [
 [[package]]
 name = "egui_kittest"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 dependencies = [
  "eframe",
  "egui",
@@ -1764,11 +1764,23 @@ dependencies = [
 [[package]]
 name = "emath"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 dependencies = [
  "bytemuck",
  "serde",
 ]
+
+[[package]]
+name = "embedded-io"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ef1a6892d9eef45c8fa6b9e0086428a2cca8491aca8f787c534a3d6d0bcb3ced"
+
+[[package]]
+name = "embedded-io"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
 
 [[package]]
 name = "encoding_rs"
@@ -1845,7 +1857,7 @@ dependencies = [
 [[package]]
 name = "epaint"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1872,7 +1884,7 @@ dependencies = [
 [[package]]
 name = "epaint_default_fonts"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 
 [[package]]
 name = "equator"
@@ -2903,7 +2915,6 @@ dependencies = [
  "icu_provider",
  "smallvec",
  "utf16_iter",
- "utf8_iter",
  "write16",
  "zerovec",
 ]
@@ -3589,6 +3600,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-arco"
+version = "1.320.0"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=9b0cbafc101ee15a931d1e24282c58ba44459e0b#9b0cbafc101ee15a931d1e24282c58ba44459e0b"
+
+[[package]]
 name = "nodalia-assistant"
 version = "0.1.0-alpha.1"
 source = "git+https://github.com/getnodalia/nodalia-design?rev=011120c7b1f10d776bd5383918013b0120861979#011120c7b1f10d776bd5383918013b0120861979"
@@ -3603,6 +3619,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-base64"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=f6b0d4b8d9d351cff5cf51bd17f13c395f4933c0#f6b0d4b8d9d351cff5cf51bd17f13c395f4933c0"
+
+[[package]]
 name = "nodalia-caption"
 version = "0.1.0-alpha.1"
 source = "git+https://github.com/getnodalia/nodalia-design?rev=e862fd8e6151bde3903a45d0f659fd0087652011#e862fd8e6151bde3903a45d0f659fd0087652011"
@@ -3612,14 +3633,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-deflate"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=32a486d2791a0cc48504ca11db2deed1d0d4a104#32a486d2791a0cc48504ca11db2deed1d0d4a104"
+
+[[package]]
 name = "nodalia-docpath"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d7130bd0ce460e49116c86a8b11a9824801be4bb#d7130bd0ce460e49116c86a8b11a9824801be4bb"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 
 [[package]]
 name = "nodalia-fonts-build"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d7130bd0ce460e49116c86a8b11a9824801be4bb#d7130bd0ce460e49116c86a8b11a9824801be4bb"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 
 [[package]]
 name = "nodalia-global-menu"
@@ -3632,8 +3658,8 @@ dependencies = [
 
 [[package]]
 name = "nodalia-i18n"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d7130bd0ce460e49116c86a8b11a9824801be4bb#d7130bd0ce460e49116c86a8b11a9824801be4bb"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 dependencies = [
  "fixed_decimal",
  "icu_decimal",
@@ -3646,17 +3672,21 @@ dependencies = [
  "icu_provider_adapters",
  "icu_provider_blob",
  "log",
+ "memchr",
  "objc2-foundation 0.3.2",
  "sys-locale",
- "unicode-bidi",
  "windows-registry",
- "writeable",
 ]
+
+[[package]]
+name = "nodalia-inflate"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=32a486d2791a0cc48504ca11db2deed1d0d4a104#32a486d2791a0cc48504ca11db2deed1d0d4a104"
 
 [[package]]
 name = "nodalia-keymap"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d7130bd0ce460e49116c86a8b11a9824801be4bb#d7130bd0ce460e49116c86a8b11a9824801be4bb"
+source = "git+https://github.com/getnodalia/foundation?rev=48734b84f6900f357295d96b01b68369e3e0c147#48734b84f6900f357295d96b01b68369e3e0c147"
 dependencies = [
  "egui",
  "serde",
@@ -3666,7 +3696,7 @@ dependencies = [
 [[package]]
 name = "nodalia-menu"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d7130bd0ce460e49116c86a8b11a9824801be4bb#d7130bd0ce460e49116c86a8b11a9824801be4bb"
+source = "git+https://github.com/getnodalia/foundation?rev=48734b84f6900f357295d96b01b68369e3e0c147#48734b84f6900f357295d96b01b68369e3e0c147"
 dependencies = [
  "egui",
  "muda",
@@ -3693,7 +3723,7 @@ dependencies = [
 [[package]]
 name = "nodalia-quit"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d7130bd0ce460e49116c86a8b11a9824801be4bb#d7130bd0ce460e49116c86a8b11a9824801be4bb"
+source = "git+https://github.com/getnodalia/foundation?rev=48734b84f6900f357295d96b01b68369e3e0c147#48734b84f6900f357295d96b01b68369e3e0c147"
 dependencies = [
  "dispatch2",
  "egui",
@@ -3730,7 +3760,7 @@ dependencies = [
 [[package]]
 name = "nodalia-ui"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=d7130bd0ce460e49116c86a8b11a9824801be4bb#d7130bd0ce460e49116c86a8b11a9824801be4bb"
+source = "git+https://github.com/getnodalia/foundation?rev=48734b84f6900f357295d96b01b68369e3e0c147#48734b84f6900f357295d96b01b68369e3e0c147"
 dependencies = [
  "egui",
  "epaint",
@@ -3761,8 +3791,8 @@ dependencies = [
 
 [[package]]
 name = "nodalia-web-api"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=a5ba368c1313d208fe927b5bbdf06bddf38b1b2f#a5ba368c1313d208fe927b5bbdf06bddf38b1b2f"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 dependencies = [
  "js-sys",
  "serde_json",
@@ -3772,9 +3802,10 @@ dependencies = [
 
 [[package]]
 name = "nodalia-web-host"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=a5ba368c1313d208fe927b5bbdf06bddf38b1b2f#a5ba368c1313d208fe927b5bbdf06bddf38b1b2f"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 dependencies = [
+ "js-sys",
  "wasm-bindgen",
  "web-sys",
 ]
@@ -3785,6 +3816,15 @@ version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=5a9c69b611f181d50655758b6eb1fb49fb3737e8#5a9c69b611f181d50655758b6eb1fb49fb3737e8"
 dependencies = [
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "nodalia-zlib"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=32a486d2791a0cc48504ca11db2deed1d0d4a104#32a486d2791a0cc48504ca11db2deed1d0d4a104"
+dependencies = [
+ "nodalia-deflate",
+ "nodalia-inflate",
 ]
 
 [[package]]
@@ -4359,7 +4399,7 @@ dependencies = [
 
 [[package]]
 name = "papel"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "chrono",
  "eframe",
@@ -4388,7 +4428,7 @@ dependencies = [
 
 [[package]]
 name = "papel-a11y"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "papel-content",
  "papel-cos",
@@ -4399,7 +4439,7 @@ dependencies = [
 
 [[package]]
 name = "papel-annot"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "hayro-syntax",
  "papel-cos",
@@ -4411,7 +4451,7 @@ dependencies = [
 
 [[package]]
 name = "papel-audit"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "papel-content",
  "papel-cos",
@@ -4422,11 +4462,11 @@ dependencies = [
 
 [[package]]
 name = "papel-automation"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
- "base64 0.23.1",
  "flate2",
  "image",
+ "nodalia-base64",
  "papel-cos",
  "papel-engine",
  "papel-fonts",
@@ -4446,9 +4486,9 @@ dependencies = [
 
 [[package]]
 name = "papel-cli"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
- "base64 0.23.1",
+ "nodalia-base64",
  "papel-audit",
  "papel-automation",
  "papel-cos",
@@ -4464,11 +4504,11 @@ dependencies = [
 
 [[package]]
 name = "papel-compare"
-version = "0.9.0"
+version = "0.10.0"
 
 [[package]]
 name = "papel-content"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "hayro-syntax",
  "papel-cos",
@@ -4476,7 +4516,7 @@ dependencies = [
 
 [[package]]
 name = "papel-cos"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "chrono",
  "hayro-syntax",
@@ -4493,7 +4533,7 @@ dependencies = [
 
 [[package]]
 name = "papel-create"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "encoding_rs",
  "hayro-ccitt",
@@ -4512,7 +4552,7 @@ dependencies = [
 
 [[package]]
 name = "papel-crypt"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "aes",
  "md-5",
@@ -4525,7 +4565,7 @@ dependencies = [
 
 [[package]]
 name = "papel-edit"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "hayro-syntax",
  "icu_segmenter",
@@ -4544,7 +4584,7 @@ dependencies = [
 
 [[package]]
 name = "papel-engine"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "chrono",
  "getrandom 0.4.3",
@@ -4588,19 +4628,24 @@ dependencies = [
 
 [[package]]
 name = "papel-export"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "flate2",
+ "nodalia-base64",
+ "nodalia-deflate",
+ "nodalia-inflate",
 ]
 
 [[package]]
 name = "papel-filters"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "fax",
  "flate2",
  "hayro-ccitt",
  "hayro-jbig2",
+ "nodalia-inflate",
+ "nodalia-zlib",
  "proptest",
  "thiserror 2.0.21",
  "weezl 0.2.1",
@@ -4608,7 +4653,7 @@ dependencies = [
 
 [[package]]
 name = "papel-fonts"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "harfrust",
  "papel-cos",
@@ -4618,7 +4663,7 @@ dependencies = [
 
 [[package]]
 name = "papel-forms"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "hayro-syntax",
  "papel-content",
@@ -4631,11 +4676,11 @@ dependencies = [
 
 [[package]]
 name = "papel-geom"
-version = "0.9.0"
+version = "0.10.0"
 
 [[package]]
 name = "papel-js"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "boa_engine",
  "chrono",
@@ -4643,7 +4688,7 @@ dependencies = [
 
 [[package]]
 name = "papel-measure"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "papel-annot",
  "papel-content",
@@ -4656,14 +4701,14 @@ dependencies = [
 
 [[package]]
 name = "papel-model"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "papel-cos",
 ]
 
 [[package]]
 name = "papel-ocr"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "ocrs",
  "papel-fonts",
@@ -4678,7 +4723,7 @@ dependencies = [
 
 [[package]]
 name = "papel-ocr-worker"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "js-sys",
  "papel-ocr",
@@ -4688,7 +4733,7 @@ dependencies = [
 
 [[package]]
 name = "papel-optimize"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "image",
  "papel-annot",
@@ -4705,11 +4750,11 @@ dependencies = [
 
 [[package]]
 name = "papel-oracle"
-version = "0.9.0"
+version = "0.10.0"
 
 [[package]]
 name = "papel-organize"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "hayro-syntax",
  "papel-content",
@@ -4720,7 +4765,7 @@ dependencies = [
 
 [[package]]
 name = "papel-platform"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "async-channel",
  "futures-lite",
@@ -4730,16 +4775,17 @@ dependencies = [
 
 [[package]]
 name = "papel-prc"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "flate2",
+ "nodalia-inflate",
  "proptest",
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "papel-prc-render"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "flate2",
  "papel-prc",
@@ -4748,7 +4794,7 @@ dependencies = [
 
 [[package]]
 name = "papel-preflight"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "flate2",
  "papel-content",
@@ -4759,7 +4805,7 @@ dependencies = [
 
 [[package]]
 name = "papel-print"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "log",
  "nodalia-print",
@@ -4773,7 +4819,7 @@ dependencies = [
 
 [[package]]
 name = "papel-redact"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "aho-corasick",
  "papel-annot",
@@ -4797,7 +4843,7 @@ dependencies = [
 
 [[package]]
 name = "papel-render"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "bytemuck",
  "flate2",
@@ -4821,7 +4867,7 @@ dependencies = [
 
 [[package]]
 name = "papel-sign"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "aes",
  "aws-lc-rs",
@@ -4860,11 +4906,11 @@ dependencies = [
 
 [[package]]
 name = "papel-testkit"
-version = "0.9.0"
+version = "0.10.0"
 
 [[package]]
 name = "papel-ui-egui"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "arboard",
  "base64 0.23.1",
@@ -4882,7 +4928,9 @@ dependencies = [
  "js-sys",
  "log",
  "nodalia-app-icon",
+ "nodalia-arco",
  "nodalia-assistant",
+ "nodalia-base64",
  "nodalia-caption",
  "nodalia-i18n",
  "nodalia-keymap",
@@ -4926,7 +4974,7 @@ dependencies = [
 
 [[package]]
 name = "papel-web"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "eframe",
  "egui",
@@ -4941,10 +4989,10 @@ dependencies = [
 
 [[package]]
 name = "papel-xfa"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
- "base64 0.23.1",
  "image",
+ "nodalia-base64",
  "papel-cos",
  "papel-fonts",
  "png 0.18.1",
@@ -4955,9 +5003,10 @@ dependencies = [
 
 [[package]]
 name = "papel-xfdf"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "base64 0.23.1",
+ "nodalia-base64",
  "papel-annot",
  "papel-cos",
  "papel-forms",
@@ -5336,6 +5385,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6764c3b5dd454e283a30e6dfe78e9b31096d9e32036b5d1eaac7a6119ccb9a24"
 dependencies = [
  "cobs",
+ "embedded-io 0.4.0",
+ "embedded-io 0.6.1",
  "serde",
 ]
 
@@ -7079,7 +7130,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.61.2",
@@ -8432,7 +8483,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 dependencies = [
  "ahash",
  "android-activity",
@@ -8729,9 +8780,9 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "5.19.0"
+version = "5.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5db4be7c075cb421e4b7ee645541604239bd243ba7c357511f4ff3a74b555907"
+checksum = "ab2f4ff70bd33dde7eeb4f4cc8d227d919fdbb45227c26ea72e4e343fb9ffd7b"
 dependencies = [
  "async-broadcast",
  "async-executor",
@@ -8799,9 +8850,9 @@ dependencies = [
 
 [[package]]
 name = "zbus_macros"
-version = "5.19.0"
+version = "5.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2990635d09ade6df1868f72f8cac69a876a90981e8bd3c40b1be413f8dc88f40"
+checksum = "c7c03dd632319a517712c52b4839b3ea69b4fe702dc4d695886db808dc5307bd"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -8971,9 +9022,9 @@ dependencies = [
 
 [[package]]
 name = "zvariant"
-version = "5.15.0"
+version = "5.15.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c1d34c27cc6cdd1f458427519dd6b8612f7b7e3f7b9a0b2355d041dda9869147"
+checksum = "e00fd8728c81d48b67a05acc60dae50faeefd3e22affd54593d1012f6d766346"
 dependencies = [
  "endi",
  "enumflags2",
@@ -8999,9 +9050,9 @@ dependencies = [
 
 [[package]]
 name = "zvariant_utils"
-version = "4.2.0"
+version = "4.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bad0294361a320b694a328460dc73add56c306150f5cb6bfafc44446120008a3"
+checksum = "4ffb822eb6f6c1e6270fb5b36ed350e44ac6ae864ac333f9e055d72007b507da"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -9013,14 +9064,14 @@ dependencies = [
 [[patch.unused]]
 name = "egui_demo_lib"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 
 [[patch.unused]]
 name = "egui_inspection"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
 
 [[patch.unused]]
 name = "egui_system_font_provider"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"
+source = "git+https://github.com/getnodalia/nodui?rev=7977e172083c01a21dbc197ca9d4ef01fef43efb#7977e172083c01a21dbc197ca9d4ef01fef43efb"

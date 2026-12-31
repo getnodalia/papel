@@ -58,12 +58,11 @@ impl SavedSig {
 }
 
 pub(crate) mod image_data {
-    use base64::Engine as _;
     use papel_engine::{SignatureImage, signature_image::MAX_SIGNATURE_IMAGE_BYTES};
     use serde::{Deserialize, Deserializer, Serializer};
 
     pub fn serialize<S: Serializer>(image: &SignatureImage, s: S) -> Result<S::Ok, S::Error> {
-        s.serialize_str(&base64::engine::general_purpose::STANDARD.encode(image.bytes().as_slice()))
+        s.serialize_str(&nodalia_base64::encode(image.bytes().as_slice()))
     }
 
     pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<SignatureImage, D::Error> {
@@ -71,7 +70,7 @@ pub(crate) mod image_data {
         if encoded.len() > MAX_SIGNATURE_IMAGE_BYTES.div_ceil(3) * 4 {
             return Err(serde::de::Error::custom("signature image exceeds 4 MiB"));
         }
-        let bytes = base64::engine::general_purpose::STANDARD.decode(encoded).map_err(serde::de::Error::custom)?;
+        let bytes = nodalia_base64::decode(&encoded).ok_or_else(|| serde::de::Error::custom("invalid base64 signature image"))?;
         SignatureImage::from_bytes(&bytes).map_err(serde::de::Error::custom)
     }
 }

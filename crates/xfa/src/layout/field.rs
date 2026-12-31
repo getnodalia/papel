@@ -1,8 +1,8 @@
 use super::common::{button_action, date_pattern};
 use super::items::{BorderShape, Item, Widget, WidgetBorder, WidgetKind};
 use super::{
-    Access, Border, Ctx, Engine, Face, Field, HAlign, Layouter, MAX_DATA_IMAGE, Margin, Para, Placement, Presence, Rect, Ui, VAlign, Value, Views,
-    XfaError, data_date_letters, data_path, data_to_iso, is_on, iso_to_pattern, text,
+    Access, Border, Ctx, Face, Field, HAlign, Layouter, MAX_DATA_IMAGE, Margin, Para, Placement, Presence, Rect, Ui, VAlign, Value, Views, XfaError,
+    data_date_letters, data_path, data_to_iso, is_on, iso_to_pattern, text,
 };
 
 impl Layouter<'_> {
@@ -74,24 +74,23 @@ impl Layouter<'_> {
             Ui::ImageEdit => {
                 // The picture the data holds (base64, as Designer saves it) or the template's.
                 let field_name = f.common.name.clone().unwrap_or_else(|| "an image field".into());
-                let text: Vec<u8> = self
-                    .data
-                    .and_then(|d| d.text_at(&data_path(self.tpl, &som_path())))
-                    .map(|t| t.bytes().filter(|b| !b.is_ascii_whitespace()).collect())
-                    .unwrap_or_default();
-                let from_data = if text.is_empty() {
+                let value = self.data.and_then(|d| d.text_at(&data_path(self.tpl, &som_path())));
+                let text = value.unwrap_or_default();
+                let count = text.bytes().filter(|b| !b.is_ascii_whitespace()).take(MAX_DATA_IMAGE.div_ceil(3) * 4 + 1).count();
+                let from_data = if count == 0 {
                     None
-                } else if text.len() > MAX_DATA_IMAGE / 3 * 4 + 4 {
+                } else if count > MAX_DATA_IMAGE.div_ceil(3) * 4 {
                     self.warn_once(format!("{field_name}: the picture in the data is larger than 32 MB and is left out"));
                     None
                 } else {
-                    match base64::engine::general_purpose::STANDARD.decode(&text) {
-                        Ok(d) if crate::image::kind(&d).is_some() => Some(d),
-                        Ok(_) => {
+                    // XFA requires complete padding, even when the XML wraps the data.
+                    match count.is_multiple_of(4).then(|| nodalia_base64::decode_wrapped(text, MAX_DATA_IMAGE)).flatten() {
+                        Some(d) if crate::image::kind(&d).is_some() => Some(d),
+                        Some(_) => {
                             self.warn_once(format!("{field_name}: the picture in the data is not a JPEG, PNG, GIF, BMP or TIFF and is left out"));
                             None
                         }
-                        Err(_) => {
+                        None => {
                             self.warn_once(format!("{field_name}: the data holds no readable picture (not base64) and is left out"));
                             None
                         }

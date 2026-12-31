@@ -5,8 +5,6 @@
 //! last one to the model file's start. Inflation stops at the zlib stream's end, so padding
 //! between sections is tolerated.
 
-use std::io::Read;
-
 use crate::PrcError;
 use crate::bits::BitReader;
 use crate::schema::Schema;
@@ -263,10 +261,11 @@ impl Budget {
             return Ok(Vec::new());
         }
         let src = data.get(start..end).ok_or_else(|| PrcError::Malformed(format!("{section} section {start}..{end} is outside the data")))?;
-        let mut out = Vec::new();
-        // One byte past the budget is enough to know it was exceeded.
-        let cap = u64::try_from(self.left).unwrap_or(u64::MAX).saturating_add(1);
-        flate2::read::ZlibDecoder::new(src).take(cap).read_to_end(&mut out).map_err(|e| PrcError::Inflate { section, reason: e.to_string() })?;
+        // A PRC section can carry alignment padding after the zlib checksum.
+        let (out, _) = nodalia_inflate::read_zlib_bounded_record(src, self.left).map_err(|error| match error {
+            nodalia_inflate::Error::Limit => PrcError::TooLarge { limit: self.limit },
+            _ => PrcError::Inflate { section, reason: error.to_string() },
+        })?;
         self.charge(out.len())?;
         Ok(out)
     }

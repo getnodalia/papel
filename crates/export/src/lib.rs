@@ -28,9 +28,9 @@ pub(crate) use as_docx::hex;
 #[cfg(test)]
 use as_docx::{MAX_MEDIA, docx_table};
 pub use as_docx::{docx, docx_with_language};
-pub(crate) use as_html::esc;
 #[cfg(test)]
-use as_html::{allowed, base64};
+use as_html::allowed;
+pub(crate) use as_html::esc;
 pub use as_html::{html, html_simple, html_simple_with_language, html_with_language};
 pub use as_markdown::markdown;
 #[cfg(test)]
